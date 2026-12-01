@@ -70,4 +70,4 @@ SQLite-ветка плагина миграции индексы не синхр
 
 ## Тесты
 
-Поведение ядра покрывается `packages/core/test` (vitest). Схему меняют одновременно в `schema.ts` обоих движков, в `.sql`-копии и в `database/client/schema.ts`, затем гоняют `pnpm --filter @katecms/core test`.
+Поведение ядра покрывается `packages/core/test` (vitest). Новый шаг схемы добавляют по [следующей миграции](07-shema.md#следующая-миграция), затем гоняют `pnpm --filter @katecms/core test`.

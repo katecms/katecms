@@ -1,6 +1,10 @@
 import pg from 'pg'
 import type { ClientConfig, Pool } from 'pg'
-import { SCHEMA_SQL } from './schema'
+import {
+  LEGACY_INITIAL_MIGRATION_ID,
+  isMigrationApplied,
+} from '../plan'
+import { migrations } from './migrations'
 
 interface MigrationResult {
   applied: string[]
@@ -13,7 +17,10 @@ interface MigrateOptions extends ClientConfig {
   schemaSql?: string
 }
 
-const SCHEMA_ID = 'katecms'
+const RESERVED_SCHEMA_IDS = new Set([
+  LEGACY_INITIAL_MIGRATION_ID,
+  ...migrations.map(migration => migration.id),
+])
 
 // Arbitrary but stable key for pg_advisory_xact_lock, preventing two processes
 // (server instances or CLI runs) from migrating concurrently.
@@ -68,9 +75,9 @@ function resolveExtraSchema(options: MigrateOptions): SchemaJob | undefined {
   if (!id || !sql) {
     throw new Error('[KateCMS] schemaId and schemaSql must be non-empty.')
   }
-  if (id === SCHEMA_ID) {
+  if (RESERVED_SCHEMA_IDS.has(id)) {
     throw new Error(
-      `[KateCMS] schemaId "${SCHEMA_ID}" is reserved for the core schema. Choose another id for add-on SQL.`,
+      `[KateCMS] schemaId "${id}" is reserved for a core migration. Choose another id for add-on SQL.`,
     )
   }
   return { id, sql }
@@ -124,7 +131,7 @@ async function applySchemas(
     await client.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
 
     const jobs: SchemaJob[] = [
-      { id: SCHEMA_ID, sql: SCHEMA_SQL },
+      ...migrations,
       ...extra ? [extra] : [],
     ]
     const done = await loadAppliedIds(client)
@@ -136,13 +143,19 @@ async function applySchemas(
         alreadyApplied.push(job.id)
         continue
       }
+      if (isMigrationApplied(done, job.id)) {
+        await client.query(
+          'INSERT INTO _katecms_migrations (id) VALUES ($1)',
+          [job.id],
+        )
+        alreadyApplied.push(job.id)
+        done.add(job.id)
+        continue
+      }
       await applyOne(client, job.id, job.sql)
       applied.push(job.id)
       done.add(job.id)
     }
-    await client.query(
-      'ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version integer NOT NULL DEFAULT 0',
-    )
 
     await client.query('COMMIT')
     return { applied, alreadyApplied, database: db }
@@ -189,18 +202,10 @@ function postgresDatabaseLabel(name: string | undefined): string {
 
 function logMigrationResult(result: MigrationResult, database: string): void {
   for (const id of result.applied) {
-    console.log(
-      id === SCHEMA_ID
-        ? `[KateCMS] The ${database} has been imported successfully.`
-        : `[KateCMS] Schema «${id}» imported successfully into the ${database}.`,
-    )
+    console.log(`[KateCMS] Migration «${id}» applied to the ${database}.`)
   }
   for (const id of result.alreadyApplied) {
-    console.log(
-      id === SCHEMA_ID
-        ? `[KateCMS] The ${database} has already been imported previously.`
-        : `[KateCMS] Schema «${id}» has already been imported previously into the ${database}.`,
-    )
+    console.log(`[KateCMS] Migration «${id}» has already been applied to the ${database}.`)
   }
 }
 

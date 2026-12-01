@@ -6,9 +6,10 @@ export type { MediaVariantsStatus }
 /**
  * Kysely types for the CMS tables.
  *
- * Canonical DDL lives in `migrations/postgres/schema.ts` and `migrations/sqlite/schema.ts`.
- * The `.sql` files next to them are generated copies for reading. Keep all three in sync
- * when the schema changes: schema.ts (source), the `.sql` copy, and this file.
+ * Canonical DDL starts at `migrations/postgres/001_initial_schema.ts` and
+ * `migrations/sqlite/001_initial_schema.ts`. Later changes are new numbered files
+ * registered in `migrations.ts`. The `.sql` files are readable copies of the initial
+ * step. Keep the SQL, the `.sql` copy, and this file in sync.
  *
  * Select types describe the shared JS shape: `Date`, parsed JSON, `boolean`.
  * SQLite/D1 store dates as ISO text and JSON as text; `createSqliteDb()` maps

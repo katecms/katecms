@@ -41,9 +41,9 @@ Postgres: `migratePostgres(url)` и `createPostgresDb(url | { connectionString }
 
 D1: `migrateSqlite({ d1 })` и `createSqliteDb({ d1 })`. `db.transaction()` на D1 не работает: нет сессии между запросами. `PRAGMA foreign_keys` между запросами Worker тоже не держит, хотя каскады в DDL описаны.
 
-Схема CMS применяется один раз (id в `_katecms_migrations`). Дополнение передаёт свой `schemaId` и `schemaSql` в тот же раннер. Версионированных миграций ядра нет: изменение DDL после первого прогона требует нового id или ручного SQL.
+Раннер применяет шаги по порядку и пишет id в `_katecms_migrations`. Повторный старт пропускает уже записанные. Первый шаг — `001_initial_schema`. Как добавить `002_…`: [схема базы](../back/07-shema.md#следующая-миграция). Дополнение передаёт свой `schemaId` и `schemaSql` в тот же раннер.
 
-Канонический DDL — `packages/core/src/database/migrations/postgres/schema.ts` и `.../sqlite/schema.ts`. Файлы `.sql` рядом — копия для чтения, раннер их не выполняет.
+Канонический DDL первого шага — `packages/core/src/database/migrations/postgres/001_initial_schema.ts` и `.../sqlite/001_initial_schema.ts`. Файлы `.sql` рядом — копия для чтения, раннер их не выполняет.
 
 ## Запросы
 

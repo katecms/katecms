@@ -391,7 +391,7 @@ Kysely, миграции, запросы. Подключение передаё�
 
 Уникальность среди соседей: коллекции и словари — `(type, parent_id, slug)` (Postgres `NULLS NOT DISTINCT`, SQLite `COALESCE(parent_id, 0)`). Email пользователя и `media.filename` уникальны. Циклы `parent_id` на коллекциях и словарях режет триггер в БД (на D1 FK/триггеры между запросами не держатся).
 
-Типы таблиц — `database/client/schema.ts`. Канонический DDL — `migrations/*/schema.ts`. Файлы `.sql` рядом — копия для чтения; раннер их не выполняет. Меняя схему, правьте `schema.ts`, копию `.sql` и типы Kysely вместе.
+Типы таблиц — `database/client/schema.ts`. Первый шаг — `migrations/*/001_initial_schema.ts`, список шагов — `migrations.ts` рядом. Файлы `.sql` — копия первого шага для чтения; раннер их не выполняет. Новое изменение схемы — следующий номер в обоих движках и типы Kysely.
 
 JSON-колонки всегда через `JSON.stringify` / `JSON.parse`, поэтому `false`, числа и строки одинаковы на SQLite и Postgres. Даты в JS — `Date`. Не оборачивайте `Json<T>` в `Generated<>`: `Selectable` снимает только один `ColumnType`.
 
@@ -513,7 +513,30 @@ const db = createSqliteDb({ d1: env.DB })
 <a id="db-migrations"></a>
 ### Миграции
 
-Схема CMS применяется **один раз** (bootstrap), затем SQL дополнений. Журнал — `_katecms_migrations`. Повторный запуск пропускает уже записанные id. Результат: `{ applied, alreadyApplied }`. Правка DDL после первого применения **не попадёт** в живую базу: нужен новый `schemaId` или ручной SQL. Версионированных миграций ядра нет.
+Шаги ядра применяются по порядку, затем SQL дополнений. Журнал — `_katecms_migrations` (`id`, `applied_at`). Повторный запуск пропускает уже записанные id. Результат: `{ applied, alreadyApplied }`. Дополнение по-прежнему передаёт свой `schemaId` и `schemaSql`.
+
+#### Следующий шаг
+
+Раннер не ищет файлы по имени. Уже выполненный `001_initial_schema` не правят. Новый шаг — файл в каждом движке и строка в его `migrations.ts`.
+
+`migrations/sqlite/002_add_user_locale.ts` и `migrations/postgres/002_add_user_locale.ts`. `id` равен имени файла: три цифры, подчёркивание, дальше `a-z`, цифры и `_`. Номер больше предыдущего. Один и тот же `id` в обоих движках, SQL внутри свой.
+
+```ts
+export const id = '002_add_user_locale'
+
+export const sql = `ALTER TABLE users ADD COLUMN locale text NOT NULL DEFAULT 'en'`
+```
+
+```ts
+import { id as addUserLocaleId, sql as addUserLocaleSql } from './002_add_user_locale'
+
+export const migrations = [
+  { id, sql },
+  { id: addUserLocaleId, sql: addUserLocaleSql },
+]
+```
+
+Эту регистрацию повторяют в `migrations/sqlite/migrations.ts` и `migrations/postgres/migrations.ts`. Если меняется форма строки, обновляют `database/client/schema.ts`. `sqlite.sql` и `postgres.sql` остаются копией первого шага.
 
 #### PostgreSQL
 
@@ -531,7 +554,7 @@ await migratePostgres({ pool })
 // этот пул не закрывается
 ```
 
-Схема: `migrations/postgres/schema.ts`. Параллельные прогоны сериализует `pg_advisory_xact_lock`.
+Шаги: `migrations/postgres/001_initial_schema.ts` и следующие файлы из `migrations.ts`. Параллельные прогоны сериализует `pg_advisory_xact_lock`.
 
 #### Vercel Postgres
 
@@ -566,7 +589,7 @@ await migrateSqlite({ d1: env.DB })
 
 #### Таблицы дополнения
 
-`schemaId` стабильный и не равен `katecms`.
+`schemaId` стабильный и не совпадает с id шага ядра (`001_initial_schema` и дальше) или со старым id `katecms`.
 
 ```ts
 await migratePostgres({

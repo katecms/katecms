@@ -2,14 +2,59 @@
 
 Канонический DDL ядра:
 
-- `packages/core/src/database/migrations/postgres/schema.ts` — константа `SCHEMA_SQL`, её исполняет `migratePostgres`;
-- `packages/core/src/database/migrations/sqlite/schema.ts` — то же для SQLite и D1;
-- рядом `postgres.sql` и `sqlite.sql` — копии для чтения, раннер их не открывает;
+- `packages/core/src/database/migrations/postgres/001_initial_schema.ts` — первый шаг; `migratePostgres` выполняет его и следующие файлы из `migrations.ts`;
+- `packages/core/src/database/migrations/sqlite/001_initial_schema.ts` — то же для SQLite и D1;
+- рядом `postgres.sql` и `sqlite.sql` — копии первого шага для чтения, раннер их не открывает;
+- `schema.ts` реэкспортирует SQL первого шага;
 - типы строк — `packages/core/src/database/client/schema.ts`.
 
-Журнал `_katecms_migrations` хранит id применённой схемы. Id ядра фиксированный. Повторный старт его пропускает. Изменение колонки в живой базе само не произойдёт: нужен новый SQL у дополнения со своим `schemaId` или ручной скрипт. Версий «001, 002» у ядра нет.
+Журнал `_katecms_migrations` хранит id каждого выполненного шага. Повторный старт пропускает id, которые уже записаны. Старая строка `katecms` считается выполненным `001_initial_schema`. Дополнение по-прежнему передаёт свой `schemaId` и `schemaSql`.
 
 Postgres дополнительно создаёт функции `cms_set_updated_at` и `cms_prevent_hierarchy_cycle` и триггеры на `collections` и `dictionaries`.
+
+## Следующая миграция
+
+Раннер не ищет файлы по имени. Новый шаг — пара файлов и строка в обоих списках. Уже выполненный `001_initial_schema` не правят: на базе, где этот id записан, его SQL больше не запустится.
+
+Имена, один и тот же номер в обоих движках:
+
+- `packages/core/src/database/migrations/sqlite/002_add_user_locale.ts`
+- `packages/core/src/database/migrations/postgres/002_add_user_locale.ts`
+
+`id` совпадает с именем файла: три цифры, подчёркивание, дальше только `a-z`, цифры и `_`. Номер больше предыдущего шага. SQL у движков разный.
+
+SQLite:
+
+```ts
+export const id = '002_add_user_locale'
+
+export const sql = `ALTER TABLE users ADD COLUMN locale TEXT NOT NULL DEFAULT 'en'`
+```
+
+Postgres:
+
+```ts
+export const id = '002_add_user_locale'
+
+export const sql = `ALTER TABLE users ADD COLUMN locale text NOT NULL DEFAULT 'en'`
+```
+
+Тот же шаг в `packages/core/src/database/migrations/sqlite/migrations.ts` и в `postgres/migrations.ts`, после уже существующих:
+
+```ts
+import { id as addUserLocaleId, sql as addUserLocaleSql } from './002_add_user_locale'
+
+export const migrations = [
+  { id, sql },
+  { id: addUserLocaleId, sql: addUserLocaleSql },
+]
+```
+
+При старте сервера и при вызове `migrateSqlite` / `migratePostgres` выполнятся id, которых ещё нет в `_katecms_migrations`. Повторный старт их пропустит.
+
+Если меняется форма строки, правьте `packages/core/src/database/client/schema.ts`. Файлы `sqlite.sql` и `postgres.sql` остаются копией только первого шага, `002` в них не дописывают. Затем `pnpm --filter @katecms/core test`.
+
+`schemaId` дополнения не должен совпадать с id шага ядра и со старым id `katecms`.
 
 ## Таблицы ядра
 

@@ -43,6 +43,7 @@ import {
   validateCollectionParent,
   isUniqueConstraintError,
 } from '../src'
+import { assertMigrationList, isMigrationApplied } from '../src/database/migrations/plan'
 import { SCHEMA_SQL as postgresSchemaSql } from '../src/database/migrations/postgres/schema'
 import { SCHEMA_SQL as sqliteSchemaSql } from '../src/database/migrations/sqlite/schema'
 
@@ -123,6 +124,76 @@ describe('database layer', () => {
     )
     expect(sqliteSql.replaceAll('\r\n', '\n')).toBe(sqliteSchemaSql.replaceAll('\r\n', '\n'))
     expect(postgresSql.replaceAll('\r\n', '\n')).toBe(postgresSchemaSql.replaceAll('\r\n', '\n'))
+  })
+
+  it('requires numbered migration ids in ascending order', () => {
+    expect(() => assertMigrationList([
+      { id: '002_later', sql: 'SELECT 1' },
+      { id: '001_earlier', sql: 'SELECT 1' },
+    ])).toThrow(/out of order/)
+    expect(isMigrationApplied(new Set(['katecms']), '001_initial_schema')).toBe(true)
+    expect(isMigrationApplied(new Set(['katecms']), '002_later')).toBe(false)
+  })
+
+  it('records 001_initial_schema and skips it on the next run', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    try {
+      const first = await migrateSqlite({ database: sqlite })
+      expect(first.applied).toEqual(['001_initial_schema'])
+      const second = await migrateSqlite({ database: sqlite })
+      expect(second.applied).toEqual([])
+      expect(second.alreadyApplied).toEqual(['001_initial_schema'])
+      const rows = sqlite.prepare('SELECT id FROM _katecms_migrations').all() as { id: string }[]
+      expect(rows.map(row => row.id)).toEqual(['001_initial_schema'])
+    }
+    finally {
+      sqlite.close()
+    }
+  })
+
+  it('treats a legacy katecms ledger row as 001_initial_schema', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    try {
+      await migrateSqlite({ database: sqlite })
+      sqlite.prepare('DELETE FROM _katecms_migrations').run()
+      sqlite.prepare(`INSERT INTO _katecms_migrations (id) VALUES ('katecms')`).run()
+      const result = await migrateSqlite({ database: sqlite })
+      expect(result.applied).toEqual([])
+      expect(result.alreadyApplied).toEqual(['001_initial_schema'])
+      const rows = sqlite.prepare('SELECT id FROM _katecms_migrations ORDER BY id').all() as { id: string }[]
+      expect(rows.map(row => row.id)).toEqual(['001_initial_schema', 'katecms'])
+    }
+    finally {
+      sqlite.close()
+    }
+  })
+
+  it('records add-on SQL after the core steps and rejects a reserved id', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    try {
+      await expect(migrateSqlite({
+        database: sqlite,
+        schemaId: '001_initial_schema',
+        schemaSql: 'SELECT 1',
+      })).rejects.toThrow(/reserved/)
+
+      const first = await migrateSqlite({
+        database: sqlite,
+        schemaId: 'addon_probe',
+        schemaSql: 'CREATE TABLE IF NOT EXISTS addon_probe (id INTEGER PRIMARY KEY)',
+      })
+      expect(first.applied).toEqual(['001_initial_schema', 'addon_probe'])
+      const again = await migrateSqlite({
+        database: sqlite,
+        schemaId: 'addon_probe',
+        schemaSql: 'CREATE TABLE IF NOT EXISTS addon_probe (id INTEGER PRIMARY KEY)',
+      })
+      expect(again.applied).toEqual([])
+      expect(again.alreadyApplied).toEqual(['001_initial_schema', 'addon_probe'])
+    }
+    finally {
+      sqlite.close()
+    }
   })
 
   it('round-trips JSON primitives on SQLite', async () => {

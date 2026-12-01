@@ -1,6 +1,10 @@
-import { SCHEMA_SQL } from './schema'
 import { nodeRequire } from '../../client/node-require'
 import { isMemorySqliteFilename, resolveSqliteFilename } from '../../client/sqlite-filename'
+import {
+  LEGACY_INITIAL_MIGRATION_ID,
+  isMigrationApplied,
+} from '../plan'
+import { migrations } from './migrations'
 
 const require = nodeRequire
 
@@ -39,8 +43,12 @@ interface MigrateSqliteOptions {
   schemaSql?: string
 }
 
-const SCHEMA_ID = 'katecms'
 const LEDGER_TABLE = '_katecms_migrations'
+
+const RESERVED_SCHEMA_IDS = new Set([
+  LEGACY_INITIAL_MIGRATION_ID,
+  ...migrations.map(migration => migration.id),
+])
 
 type SchemaJob = { id: string, sql: string }
 
@@ -80,9 +88,9 @@ function resolveExtraSchema(options: MigrateSqliteOptions): SchemaJob | undefine
   if (!id || !sql) {
     throw new Error('[KateCMS] schemaId and schemaSql must be non-empty.')
   }
-  if (id === SCHEMA_ID) {
+  if (RESERVED_SCHEMA_IDS.has(id)) {
     throw new Error(
-      `[KateCMS] schemaId "${SCHEMA_ID}" is reserved for the core schema. Choose another id for add-on SQL.`,
+      `[KateCMS] schemaId "${id}" is reserved for a core migration. Choose another id for add-on SQL.`,
     )
   }
   return { id, sql }
@@ -243,12 +251,14 @@ async function applyOne(driver: SqliteDriver, id: string, sql: string): Promise<
   )
 }
 
-async function ensureSqliteUserSessionVersion(driver: SqliteDriver): Promise<void> {
-  const columns = await driver.all<{ name: string }>(`PRAGMA table_info(users)`)
-  if (columns.length === 0 || columns.some(column => column.name === 'session_version')) {
+async function recordApplied(driver: SqliteDriver, id: string): Promise<void> {
+  if (driver.sessionTransaction) {
+    await driver.run(`INSERT INTO ${LEDGER_TABLE} (id) VALUES (?)`, [id])
     return
   }
-  await driver.exec('ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0')
+
+  const escapedId = id.replaceAll('\'', '\'\'')
+  await driver.exec(`INSERT INTO ${LEDGER_TABLE} (id) VALUES ('${escapedId}')`)
 }
 
 async function applySchemas(driver: SqliteDriver, extra?: SchemaJob): Promise<MigrationResult> {
@@ -258,7 +268,7 @@ async function applySchemas(driver: SqliteDriver, extra?: SchemaJob): Promise<Mi
   }
   try {
     const jobs: SchemaJob[] = [
-      { id: SCHEMA_ID, sql: SCHEMA_SQL },
+      ...migrations,
       ...extra ? [extra] : [],
     ]
     const done = await loadAppliedIds(driver)
@@ -270,11 +280,16 @@ async function applySchemas(driver: SqliteDriver, extra?: SchemaJob): Promise<Mi
         alreadyApplied.push(job.id)
         continue
       }
+      if (isMigrationApplied(done, job.id)) {
+        await recordApplied(driver, job.id)
+        alreadyApplied.push(job.id)
+        done.add(job.id)
+        continue
+      }
       await applyOne(driver, job.id, job.sql)
       applied.push(job.id)
       done.add(job.id)
     }
-    await ensureSqliteUserSessionVersion(driver)
 
     if (driver.sessionTransaction) {
       await driver.exec('COMMIT')
@@ -306,18 +321,10 @@ function sqliteDatabaseLabel(options: MigrateSqliteOptions): string {
 
 function logMigrationResult(result: MigrationResult, database: string): void {
   for (const id of result.applied) {
-    console.log(
-      id === SCHEMA_ID
-        ? `[KateCMS] The ${database} has been imported successfully.`
-        : `[KateCMS] Schema «${id}» imported successfully into the ${database}.`,
-    )
+    console.log(`[KateCMS] Migration «${id}» applied to the ${database}.`)
   }
   for (const id of result.alreadyApplied) {
-    console.log(
-      id === SCHEMA_ID
-        ? `[KateCMS] The ${database} has already been imported previously.`
-        : `[KateCMS] Schema «${id}» has already been imported previously into the ${database}.`,
-    )
+    console.log(`[KateCMS] Migration «${id}» has already been applied to the ${database}.`)
   }
 }
 

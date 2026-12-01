@@ -473,10 +473,6 @@
     {
       "side": "server",
       "p": "packages/katecms-seo/src/runtime/server/plugins/migrate.ts"
-    },
-    {
-      "side": "server",
-      "p": "packages/katecms/src/runtime/server/plugins/auto-migrate.ts"
     }
   ],
   "middleware": [

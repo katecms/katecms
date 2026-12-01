@@ -939,9 +939,9 @@
     }
   ],
   "ddl": [
+    "packages/core/src/database/migrations/postgres/001_initial_schema.ts",
     "packages/core/src/database/migrations/postgres/postgres.sql",
-    "packages/core/src/database/migrations/postgres/schema.ts",
-    "packages/core/src/database/migrations/sqlite/schema.ts",
+    "packages/core/src/database/migrations/sqlite/001_initial_schema.ts",
     "packages/core/src/database/migrations/sqlite/sqlite.sql",
     "packages/katecms-form-builder/src/runtime/server/utils/schema.ts",
     "packages/katecms-seo/src/runtime/server/utils/documents.ts",

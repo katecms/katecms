@@ -1,6 +1,6 @@
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
-import { buildPublicUrl } from './interface'
+import { buildPublicUrl, isUnsafeStorageKey } from './interface'
 import type { MediaStorage } from './interface'
 
 export interface CreateLocalMediaStorageOptions {
@@ -8,17 +8,6 @@ export interface CreateLocalMediaStorageOptions {
   dir: string
   /** Public URL prefix, e.g. `/uploads`. Required — core does not pick a default. */
   publicPrefix: string
-}
-
-function isUnsafeKey(key: string): boolean {
-  const normalized = key.replace(/\\/g, '/')
-  if (!normalized || normalized.includes('\0')) {
-    return true
-  }
-  if (normalized.startsWith('/') || /^[a-z]:/i.test(normalized)) {
-    return true
-  }
-  return normalized.split('/').some(segment => segment === '..' || segment === '')
 }
 
 /**
@@ -30,7 +19,7 @@ export function createLocalMediaStorage(options: CreateLocalMediaStorageOptions)
   const publicPrefix = options.publicPrefix
 
   function resolvePath(key: string): string {
-    if (isUnsafeKey(key)) {
+    if (isUnsafeStorageKey(key)) {
       throw new Error(`Refusing to access path outside the storage directory: ${key}`)
     }
     const full = resolve(baseDir, key)

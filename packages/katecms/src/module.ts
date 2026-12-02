@@ -13,6 +13,7 @@ import {
 import type {
   KateCmsConfig,
   ResolvedKateCmsConfig,
+  S3MediaConfig,
 } from '@katecms/core'
 import {
   hasImageWork,
@@ -27,6 +28,25 @@ const require = createRequire(import.meta.url)
 /** Leaflet's `main` is a UMD file. Vite serves it as ESM, so `L.map` is missing. */
 function leafletEsmEntry(): string {
   return require.resolve('leaflet/dist/leaflet-src.esm.js')
+}
+
+function envText(name: string): string | undefined {
+  const value = process.env[name]
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+/** Config wins. Empty env is ignored. Core does not read the process environment. */
+function s3ConfigFromEnv(config: S3MediaConfig | undefined): S3MediaConfig {
+  return {
+    ...config,
+    bucket: config?.bucket || envText('S3_BUCKET'),
+    region: config?.region || envText('S3_REGION'),
+    endpoint: config?.endpoint || envText('S3_ENDPOINT'),
+    accessKeyId: config?.accessKeyId || envText('S3_ACCESS_KEY_ID') || envText('AWS_ACCESS_KEY_ID'),
+    secretAccessKey: config?.secretAccessKey || envText('S3_SECRET_ACCESS_KEY') || envText('AWS_SECRET_ACCESS_KEY'),
+    publicUrl: config?.publicUrl || envText('S3_PUBLIC_URL'),
+    forcePathStyle: config?.forcePathStyle,
+  }
 }
 
 function resolveModuleSqliteFilename(rootDir: string, filename: string): string {
@@ -115,6 +135,10 @@ export default defineNuxtModule<KateCmsConfig>({
         url: options.database?.url ?? existingDatabase?.url,
         sqliteFilename: options.database?.sqliteFilename ?? existingDatabase?.sqliteFilename,
       },
+      media: {
+        ...options.media,
+        s3: s3ConfigFromEnv(options.media?.s3),
+      },
     })
     const resolved = resolveKateCmsConfig(config)
 
@@ -172,7 +196,7 @@ export default defineNuxtModule<KateCmsConfig>({
         route: '',
         handle(req: { url?: string }, res: { statusCode: number, setHeader: (name: string, value: string) => void, end: () => void }, next: () => void) {
           const raw = (req.url || '').split('?')[0] || ''
-          if (!raw.startsWith('/uploads/')) {
+          if (!raw.startsWith('/uploads/') || resolved.media.driver !== 'local') {
             next()
             return
           }

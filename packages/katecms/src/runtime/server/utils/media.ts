@@ -32,8 +32,9 @@ export function getMediaStorage(): MediaStorage {
   const media = getMediaConfig()
   storage = createMediaStorage({
     driver: media.driver,
-    dir: media.dir!,
-    publicPrefix: UPLOADS_PUBLIC_PATH,
+    dir: media.dir ?? '',
+    publicPrefix: media.s3?.publicUrl || UPLOADS_PUBLIC_PATH,
+    s3: media.s3,
   })
   return storage
 }

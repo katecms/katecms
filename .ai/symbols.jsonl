@@ -157,6 +157,7 @@
 {"n":"CreateMediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/index.ts"}
 {"n":"createPostgresDb","k":"fn","p":"packages/core/src/database/client/postgres.ts"}
 {"n":"CreatePostgresDbOptions","k":"iface","p":"packages/core/src/database/client/postgres.ts"}
+{"n":"createS3MediaStorage","k":"fn","p":"packages/core/src/media/storage/s3.ts"}
 {"n":"createSqliteDb","k":"fn","p":"packages/core/src/database/client/sqlite.ts"}
 {"n":"CreateSqliteDbOptions","k":"iface","p":"packages/core/src/database/client/sqlite.ts"}
 {"n":"createUser","k":"fn","p":"packages/core/src/database/queries/users.ts"}
@@ -462,6 +463,7 @@
 {"n":"isTruthyQueryParam","k":"fn","p":"packages/katecms/src/runtime/utils/preview.ts"}
 {"n":"isUniqueConstraintError","k":"fn","p":"packages/core/src/database/queries/errors.ts"}
 {"n":"isUnlimitedPerPage","k":"fn","p":"packages/core/src/config/types/collection.ts"}
+{"n":"isUnsafeStorageKey","k":"fn","p":"packages/core/src/media/storage/interface.ts"}
 {"n":"isUserFieldValue","k":"fn","p":"packages/core/src/fields/user.ts"}
 {"n":"isValidBlockId","k":"fn","p":"packages/core/src/blocks.ts"}
 {"n":"isValidRole","k":"fn","p":"packages/core/src/permissions/can.ts"}
@@ -813,6 +815,7 @@
 {"n":"ResolvedRedirect","k":"iface","p":"packages/katecms-seo/src/runtime/server/utils/redirects.ts"}
 {"n":"ResolvedRole","k":"iface","p":"packages/core/src/config/types/roles.ts"}
 {"n":"ResolvedRoleRights","k":"iface","p":"packages/core/src/config/types/roles.ts"}
+{"n":"ResolvedS3MediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
 {"n":"ResolveEntryResponse","k":"iface","p":"packages/katecms/src/runtime/utils/collections.ts"}
 {"n":"resolveExtension","k":"fn","p":"packages/core/src/media/filename.ts"}
 {"n":"resolveField","k":"fn","p":"packages/katecms/src/runtime/utils/helpers.ts"}
@@ -853,6 +856,11 @@
 {"n":"rollbackTarget","k":"fn","p":"packages/core/src/database/migrations/plan.ts"}
 {"n":"ROW_COLLAPSED_KEY","k":"const","p":"packages/core/src/fields/structure.ts"}
 {"n":"ROW_HEIGHT","k":"const","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
+{"n":"S3MediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
+{"n":"S3MediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/s3.ts"}
+{"n":"S3ObjectApi","k":"iface","p":"packages/core/src/media/storage/s3.ts"}
+{"n":"s3PublicBase","k":"fn","p":"packages/core/src/media/storage/s3-url.ts"}
+{"n":"S3PublicUrlInput","k":"iface","p":"packages/core/src/media/storage/s3-url.ts"}
 {"n":"safeFileName","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/uploads.ts"}
 {"n":"SafeUser","k":"iface","p":"packages/core/src/auth/types.ts"}
 {"n":"sanitizeFilename","k":"fn","p":"packages/core/src/media/filename.ts"}

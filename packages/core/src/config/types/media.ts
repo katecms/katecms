@@ -6,11 +6,15 @@
  */
 export interface MediaConfig {
   /**
-   * Where file bytes are written. `local` stores them under `dir`.
-   * That is the only implemented driver. Any other name warns and stays `local`
-   * until that provider exists. Metadata stays in the `media` table either way.
+   * Where file bytes are written. `local` uses `dir`. `s3` uses `s3`.
+   * Any other name warns and stays `local`. The `media` row stores the key, not the bytes.
    */
   driver?: string
+  /**
+   * Bucket settings when `driver` is `s3`.
+   * Missing bucket or keys keep the driver on `local` and warn.
+   */
+  s3?: S3MediaConfig
   /** Maximum upload size in megabytes. Defaults to 10. */
   maxFileSize?: number
   /**
@@ -84,13 +88,41 @@ export interface ResolvedImageSize {
   crop: boolean
 }
 
+/** Bucket connection. Secrets stay on the server config, not in the public runtime config. */
+export interface S3MediaConfig {
+  bucket?: string
+  /** Defaults to `us-east-1` when omitted. */
+  region?: string
+  /** Custom S3 endpoint. Path-style requests are used unless `forcePathStyle` is false. */
+  endpoint?: string
+  accessKeyId?: string
+  secretAccessKey?: string
+  /**
+   * Browser origin for object URLs, without a trailing slash.
+   * Omit to use the bucket hostname. This is not a separate CDN driver.
+   */
+  publicUrl?: string
+  forcePathStyle?: boolean
+}
+
+export interface ResolvedS3MediaConfig {
+  bucket: string
+  region: string
+  endpoint?: string
+  accessKeyId: string
+  secretAccessKey: string
+  publicUrl: string
+  forcePathStyle: boolean
+}
+
 /**
  * Media config after defaults and format/size normalisation.
  * `dir` is optional: the Nuxt/Next adapter sets the absolute upload directory.
  */
 export interface ResolvedMediaConfig {
-  /** Always `local` until another driver is implemented. */
-  driver: 'local'
+  driver: 'local' | 's3'
+  /** Present only when `driver` is `s3`. */
+  s3?: ResolvedS3MediaConfig
   dir?: string
   maxFileSize: number
   allowedMimeTypes: string[]

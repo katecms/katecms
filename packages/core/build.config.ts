@@ -8,6 +8,7 @@ export default defineBuildConfig({
     emitCJS: false,
   },
   externals: [
+    '@aws-sdk/client-s3',
     'kysely',
     'pg',
     'better-sqlite3',

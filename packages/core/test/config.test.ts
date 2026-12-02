@@ -119,9 +119,35 @@ describe('resolveMediaConfig', () => {
   })
 
   it('keeps local storage when the driver is not implemented yet', () => {
-    const { media, warnings } = resolveMediaConfig({ driver: 's3' })
+    const { media, warnings } = resolveMediaConfig({ driver: 'r2' })
     expect(media.driver).toBe('local')
-    expect(warnings.some(w => w.includes('s3'))).toBe(true)
+    expect(media.s3).toBeUndefined()
+    expect(warnings.some(w => w.includes('r2'))).toBe(true)
+  })
+
+  it('accepts a complete s3 config and falls back when the bucket is missing', () => {
+    const ready = resolveMediaConfig({
+      driver: 's3',
+      s3: {
+        bucket: 'media',
+        region: 'eu-central-1',
+        accessKeyId: 'key',
+        secretAccessKey: 'secret',
+        publicUrl: 'https://media.example/',
+      },
+    })
+    expect(ready.warnings).toEqual([])
+    expect(ready.media.driver).toBe('s3')
+    expect(ready.media.s3).toMatchObject({
+      bucket: 'media',
+      region: 'eu-central-1',
+      publicUrl: 'https://media.example',
+      forcePathStyle: false,
+    })
+
+    const missing = resolveMediaConfig({ driver: 's3', s3: { region: 'eu-central-1' } })
+    expect(missing.media.driver).toBe('local')
+    expect(missing.warnings.some(w => w.includes('bucket'))).toBe(true)
   })
 
   it('treats an empty MIME allow-list as deny-all', () => {

@@ -22,3 +22,15 @@ export function buildPublicUrl(key: string, publicPrefix: string): string {
   const encoded = key.split('/').filter(Boolean).map(encodeURIComponent).join('/')
   return `${prefix}/${encoded}`
 }
+
+/** Reject absolute paths, drive letters, and `..` segments. Shared by every driver. */
+export function isUnsafeStorageKey(key: string): boolean {
+  const normalized = key.replace(/\\/g, '/')
+  if (!normalized || normalized.includes('\0')) {
+    return true
+  }
+  if (normalized.startsWith('/') || /^[a-z]:/i.test(normalized)) {
+    return true
+  }
+  return normalized.split('/').some(segment => segment === '..' || segment === '')
+}

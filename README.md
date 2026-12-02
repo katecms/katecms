@@ -188,7 +188,8 @@ database: {
 
 | Field | Default | Meaning |
 |---|---|---|
-| `driver` | `local` | Where file bytes go. Only `local` is implemented. Another name warns and stays `local`. The `media` row stores the key and metadata, not the bytes |
+| `driver` | `local` | Where bytes go. `local` uses `dir`. `s3` uses the `s3` bucket settings. Another name warns and stays `local`. The `media` row stores the key and metadata, not the bytes |
+| `s3` | — | For `driver: 's3'`: `bucket`, `accessKeyId`, `secretAccessKey` are required, otherwise the driver stays `local`. `region` defaults to `us-east-1`. `endpoint` turns on path-style. `publicUrl` is the browser origin, not a CDN driver |
 | `maxFileSize` | `10` | Limit in MB |
 | `allowedMimeTypes` | jpeg, png, webp, gif, pdf, mp4 | An empty array rejects every file. Omit keeps the default list. `svg+xml` is not in the default; if you add it, the file is downloaded instead of opened as a page |
 | `maxInputPixels` | `50_000_000` | Pixel budget for variants. A larger source is scaled down |

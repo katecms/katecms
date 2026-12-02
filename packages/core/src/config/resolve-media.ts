@@ -1,5 +1,6 @@
-import type { ImageFormatOptions, ImageSize, MediaConfig, ResolvedImageFormat, ResolvedImageSize, ResolvedMediaConfig } from './types'
+import type { ImageFormatOptions, ImageSize, MediaConfig, ResolvedImageFormat, ResolvedImageSize, ResolvedMediaConfig, ResolvedS3MediaConfig, S3MediaConfig } from './types'
 import { defaults } from './defaults'
+import { s3PublicBase } from '../media/storage/s3-url'
 
 /** Default encoder quality used when a format is enabled with `true`. */
 export const DEFAULT_IMAGE_QUALITY = 80
@@ -62,13 +63,62 @@ function resolveImageSizes(sizes: ImageSize[] | undefined): { sizes: ResolvedIma
   return { sizes: resolved, warnings }
 }
 
-function resolveStorageDriver(driver: unknown, warnings: string[]): 'local' {
+function text(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function resolveS3(config: S3MediaConfig | undefined, warnings: string[]): ResolvedS3MediaConfig | undefined {
+  const bucket = text(config?.bucket)
+  const accessKeyId = text(config?.accessKeyId)
+  const secretAccessKey = text(config?.secretAccessKey)
+  const missing = [
+    !bucket ? 'bucket' : '',
+    !accessKeyId ? 'accessKeyId' : '',
+    !secretAccessKey ? 'secretAccessKey' : '',
+  ].filter(Boolean)
+  if (missing.length > 0) {
+    warnings.push(`media.driver "s3" is missing ${missing.join(', ')}; using local.`)
+    return undefined
+  }
+  const region = text(config?.region) || 'us-east-1'
+  const endpoint = text(config?.endpoint) || undefined
+  const forcePathStyle = config?.forcePathStyle ?? Boolean(endpoint)
+  const publicUrl = s3PublicBase({
+    bucket,
+    region,
+    endpoint,
+    publicUrl: text(config?.publicUrl) || undefined,
+    forcePathStyle,
+  })
+  return {
+    bucket,
+    region,
+    endpoint,
+    accessKeyId,
+    secretAccessKey,
+    publicUrl,
+    forcePathStyle,
+  }
+}
+
+function resolveStorageDriver(
+  driver: unknown,
+  s3: S3MediaConfig | undefined,
+  warnings: string[],
+): { driver: 'local' | 's3', s3?: ResolvedS3MediaConfig } {
   if (driver == null || driver === 'local') {
-    return 'local'
+    return { driver: 'local' }
+  }
+  if (driver === 's3') {
+    const resolved = resolveS3(s3, warnings)
+    if (!resolved) {
+      return { driver: 'local' }
+    }
+    return { driver: 's3', s3: resolved }
   }
   const label = typeof driver === 'string' && driver.trim() ? driver.trim() : String(driver)
   warnings.push(`media.driver "${label}" is not implemented; using local.`)
-  return 'local'
+  return { driver: 'local' }
 }
 
 /** Whether `mimeType` is in the allow-list. An empty list allows nothing. */
@@ -86,10 +136,12 @@ export function resolveMediaConfig(config?: MediaConfig): ResolveMediaResult {
     warnings.push(`maxFileSize must be greater than 0; using ${defaultMaxFileSize}.`)
     maxFileSize = defaultMaxFileSize
   }
+  const storage = resolveStorageDriver(media.driver, media.s3, warnings)
   const maxInputPixels = media.maxInputPixels ?? DEFAULT_MAX_INPUT_PIXELS
   return {
     media: {
-      driver: resolveStorageDriver(media.driver, warnings),
+      driver: storage.driver,
+      s3: storage.s3,
       maxFileSize,
       allowedMimeTypes: media.allowedMimeTypes ?? defaults.media.allowedMimeTypes,
       maxInputPixels: Number.isFinite(maxInputPixels) && maxInputPixels > 0

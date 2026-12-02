@@ -56,6 +56,8 @@ export type {
   ResolvedImageFormat,
   ResolvedImageSize,
   ResolvedMediaConfig,
+  ResolvedS3MediaConfig,
+  S3MediaConfig,
 } from './media'
 export type {
   ResolvedRole,

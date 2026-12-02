@@ -199,6 +199,7 @@
 {"n":"deleteStoredFile","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/uploads.ts"}
 {"n":"deleteTrashedCollections","k":"fn","p":"packages/core/src/database/queries/collections.ts"}
 {"n":"deleteUser","k":"fn","p":"packages/core/src/database/queries/users.ts"}
+{"n":"describeDatabaseError","k":"fn","p":"packages/katecms/src/runtime/server/utils/database-error-message.ts"}
 {"n":"DesiredFieldIndex","k":"iface","p":"packages/core/src/indexes/types.ts"}
 {"n":"Dictionaries","k":"type","p":"packages/core/src/config/types/dictionary.ts"}
 {"n":"dictionariesForCollection","k":"fn","p":"packages/katecms/src/runtime/server/utils/dictionaries.ts"}
@@ -832,6 +833,7 @@
 {"n":"ResourceRights","k":"type","p":"packages/core/src/config/types/roles.ts"}
 {"n":"RESOURCES","k":"const","p":"packages/core/src/permissions/can.ts"}
 {"n":"rethrowCollectionWriteError","k":"fn","p":"packages/katecms/src/runtime/server/utils/collections.ts"}
+{"n":"rethrowDatabaseError","k":"fn","p":"packages/katecms/src/runtime/server/utils/database-error.ts"}
 {"n":"rethrowDictionaryWriteError","k":"fn","p":"packages/katecms/src/runtime/server/utils/dictionaries.ts"}
 {"n":"revisionAuthorId","k":"fn","p":"packages/katecms/src/runtime/server/utils/revisions.ts"}
 {"n":"rewriteAdminComponents","k":"fn","p":"packages/katecms/src/admin-components.ts"}

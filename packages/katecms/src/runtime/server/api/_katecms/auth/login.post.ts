@@ -7,6 +7,7 @@ import {
 } from '@katecms/core'
 import type { SafeUser } from '@katecms/core'
 import { getDb } from '../../../utils/db'
+import { rethrowDatabaseError } from '../../../utils/database-error'
 import { setUserSession } from '../../../utils/session'
 import {
   assertAuthAttemptAllowed,
@@ -46,7 +47,13 @@ export default defineEventHandler(async (event): Promise<{ user: SafeUser }> => 
     fail()
   }
 
-  const user = await findUserByEmail(getDb(), email)
+  let user
+  try {
+    user = await findUserByEmail(getDb(), email)
+  }
+  catch (error) {
+    rethrowDatabaseError(error)
+  }
   if (!user || user.status === 'banned') {
     fail()
   }

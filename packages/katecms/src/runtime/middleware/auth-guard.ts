@@ -1,5 +1,6 @@
-import { defineNuxtRouteMiddleware, navigateTo, useRequestFetch, useRuntimeConfig } from '#imports'
+import { abortNavigation, createError, defineNuxtRouteMiddleware, navigateTo, useRequestFetch, useRuntimeConfig } from '#imports'
 import type { AuthState } from '@katecms/core'
+import { parseAuthError } from '../utils/auth-error'
 import { cmsAdminChildPath, cmsRoutePath, isCmsAdminPath } from '../utils/cms-paths'
 
 /**
@@ -8,6 +9,7 @@ import { cmsAdminChildPath, cmsRoutePath, isCmsAdminPath } from '../utils/cms-pa
  * 1. First-run — an empty users table sends guests to `/admin/register`.
  * 2. Guests hitting other `/admin` pages go to `/admin/login` once accounts exist.
  * 3. Authenticated users are kept out of login and register (sent to `/admin`).
+ * 4. A failed auth snapshot (database down or missing) is an error page, not first-run registration.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const paths = useRuntimeConfig().public.katecms
@@ -25,9 +27,21 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   const request = useRequestFetch()
-  const auth = await request<AuthState>('/api/_katecms/auth/state').catch(() => null)
-  const user = auth?.user ?? null
-  const hasUsers = auth?.hasUsers ?? false
+  let auth: AuthState
+  try {
+    auth = await request<AuthState>('/api/_katecms/auth/state')
+  }
+  catch (error) {
+    const parsed = parseAuthError(error, 'The database is unavailable.')
+    return abortNavigation(createError({
+      statusCode: 503,
+      statusMessage: parsed.message,
+      message: parsed.message,
+      fatal: true,
+    }))
+  }
+  const user = auth.user ?? null
+  const hasUsers = auth.hasUsers === true
   const admin = cmsRoutePath(adminPath)
 
   if (user) {

@@ -155,6 +155,7 @@ export default defineNuxtModule<KateCmsConfig>({
     }
 
     addNitroPlugin(resolver.resolve('./runtime/server/plugins/auto-migrate'))
+    addNitroPlugin(resolver.resolve('./runtime/server/plugins/database-error'))
     addServerHandler({
       middleware: true,
       handler: resolver.resolve('./runtime/server/middleware/admin-headers'),

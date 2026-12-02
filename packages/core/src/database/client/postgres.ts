@@ -41,8 +41,21 @@ function toClientConfig(options: CreatePostgresDbOptions): ClientConfig {
   const { pool: _pool, ...clientConfig } = options
   return {
     ...clientConfig,
+    options: utf8ClientOptions(clientConfig.options),
     types: cmsInt8Types(),
   }
+}
+
+function utf8ClientOptions(options: ClientConfig['options']): string {
+  const encoding = '-c client_encoding=UTF8'
+  const current = typeof options === 'string' ? options.trim() : ''
+  if (!current) {
+    return encoding
+  }
+  if (current.includes('client_encoding')) {
+    return current
+  }
+  return `${current} ${encoding}`
 }
 
 function toKyselyPool(pool: Pool, endOnDestroy: boolean): PostgresPool {

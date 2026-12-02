@@ -2,9 +2,12 @@ import pg from 'pg'
 import type { ClientConfig, Pool } from 'pg'
 import {
   LEGACY_INITIAL_MIGRATION_ID,
+  assertMigrationList,
   isMigrationApplied,
+  rollbackTarget,
 } from '../plan'
-import { migrations } from './migrations'
+import type { SqlMigration } from '../plan'
+import { migrations as coreMigrations } from './migrations'
 
 interface MigrationResult {
   applied: string[]
@@ -15,12 +18,24 @@ interface MigrateOptions extends ClientConfig {
   pool?: Pool
   schemaId?: string
   schemaSql?: string
+  /** Replaces the built-in core list. Used to test a step that is not shipped. */
+  migrations?: SqlMigration[]
 }
 
-const RESERVED_SCHEMA_IDS = new Set([
-  LEGACY_INITIAL_MIGRATION_ID,
-  ...migrations.map(migration => migration.id),
-])
+function resolveMigrationList(override: SqlMigration[] | undefined): SqlMigration[] {
+  if (!override) {
+    return coreMigrations
+  }
+  assertMigrationList(override)
+  return override
+}
+
+function reservedSchemaIds(list: readonly SqlMigration[]): Set<string> {
+  return new Set([
+    LEGACY_INITIAL_MIGRATION_ID,
+    ...list.map(migration => migration.id),
+  ])
+}
 
 // Arbitrary but stable key for pg_advisory_xact_lock, preventing two processes
 // (server instances or CLI runs) from migrating concurrently.
@@ -47,6 +62,7 @@ function toClientConfig(options: MigrateOptions): pg.ClientConfig {
     pool: _pool,
     schemaSql: _schemaSql,
     schemaId: _schemaId,
+    migrations: _migrations,
     ...clientConfig
   } = options
   return clientConfig
@@ -59,7 +75,7 @@ function resolveOptions(input: string | MigrateOptions): MigrateOptions {
   return input
 }
 
-function resolveExtraSchema(options: MigrateOptions): SchemaJob | undefined {
+function resolveExtraSchema(options: MigrateOptions, list: readonly SqlMigration[]): SchemaJob | undefined {
   const { schemaId, schemaSql } = options
   if (schemaId == null && schemaSql == null) {
     return undefined
@@ -75,7 +91,7 @@ function resolveExtraSchema(options: MigrateOptions): SchemaJob | undefined {
   if (!id || !sql) {
     throw new Error('[KateCMS] schemaId and schemaSql must be non-empty.')
   }
-  if (RESERVED_SCHEMA_IDS.has(id)) {
+  if (reservedSchemaIds(list).has(id)) {
     throw new Error(
       `[KateCMS] schemaId "${id}" is reserved for a core migration. Choose another id for add-on SQL.`,
     )
@@ -112,7 +128,8 @@ async function applyOne(
 
 async function applySchemas(
   client: Queryable,
-  extra?: SchemaJob,
+  extra: SchemaJob | undefined,
+  list: readonly SqlMigration[],
 ): Promise<MigrationResult & { database: string }> {
   await client.query('BEGIN')
   try {
@@ -131,7 +148,7 @@ async function applySchemas(
     await client.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
 
     const jobs: SchemaJob[] = [
-      ...migrations,
+      ...list,
       ...extra ? [extra] : [],
     ]
     const done = await loadAppliedIds(client)
@@ -217,10 +234,55 @@ export async function migratePostgres(input: string | MigrateOptions): Promise<M
     )
   }
 
+  const list = resolveMigrationList(options.migrations)
   const { database, ...result } = await withClient(
     options,
-    client => applySchemas(client, resolveExtraSchema(options)),
+    client => applySchemas(client, resolveExtraSchema(options, list), list),
   )
   logMigrationResult(result, postgresDatabaseLabel(database))
   return result
+}
+
+export async function rollbackPostgres(input: string | MigrateOptions): Promise<{ rolledBack: string }> {
+  const options = resolveOptions(input)
+  if (!options.pool && !hasConnectionConfig(options)) {
+    throw new Error(
+      '[KateCMS] rollbackPostgres() needs a database connection: pass a URL string, `connectionString`, host/database credentials, or an existing `pool`.',
+    )
+  }
+
+  const list = resolveMigrationList(options.migrations)
+  const { database, rolledBack } = await withClient(options, async (client) => {
+    await client.query('BEGIN')
+    try {
+      const version = await client.query<{ num: string, label: string, db: string }>(`
+        SELECT current_setting('server_version_num') AS num,
+               current_setting('server_version') AS label,
+               current_database() AS db
+      `)
+      const row = version.rows[0]!
+      if (Number(row.num) < MIN_SERVER_VERSION_NUM) {
+        throw new Error(
+          `[KateCMS] PostgreSQL 15 or newer is required to roll back CMS migrations (found ${row.label}).`,
+        )
+      }
+      await client.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
+      const target = rollbackTarget(await loadAppliedIds(client), list)
+      await client.query(target.down)
+      await client.query('DELETE FROM _katecms_migrations WHERE id = $1', [target.id])
+      await client.query('COMMIT')
+      return { database: row.db, rolledBack: target.id }
+    }
+    catch (error) {
+      try {
+        await client.query('ROLLBACK')
+      }
+      catch {
+        // Keep the original failure.
+      }
+      throw error
+    }
+  })
+  console.log(`[KateCMS] Rolled back migration «${rolledBack}» on the ${postgresDatabaseLabel(database)}.`)
+  return { rolledBack }
 }

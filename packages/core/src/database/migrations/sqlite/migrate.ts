@@ -2,9 +2,12 @@ import { nodeRequire } from '../../client/node-require'
 import { isMemorySqliteFilename, resolveSqliteFilename } from '../../client/sqlite-filename'
 import {
   LEGACY_INITIAL_MIGRATION_ID,
+  assertMigrationList,
   isMigrationApplied,
+  rollbackTarget,
 } from '../plan'
-import { migrations } from './migrations'
+import type { SqlMigration } from '../plan'
+import { migrations as coreMigrations } from './migrations'
 
 const require = nodeRequire
 
@@ -41,14 +44,26 @@ interface MigrateSqliteOptions {
   d1?: D1Database
   schemaId?: string
   schemaSql?: string
+  /** Replaces the built-in core list. Used to test a step that is not shipped. */
+  migrations?: SqlMigration[]
 }
 
 const LEDGER_TABLE = '_katecms_migrations'
 
-const RESERVED_SCHEMA_IDS = new Set([
-  LEGACY_INITIAL_MIGRATION_ID,
-  ...migrations.map(migration => migration.id),
-])
+function resolveMigrationList(override: SqlMigration[] | undefined): SqlMigration[] {
+  if (!override) {
+    return coreMigrations
+  }
+  assertMigrationList(override)
+  return override
+}
+
+function reservedSchemaIds(list: readonly SqlMigration[]): Set<string> {
+  return new Set([
+    LEGACY_INITIAL_MIGRATION_ID,
+    ...list.map(migration => migration.id),
+  ])
+}
 
 type SchemaJob = { id: string, sql: string }
 
@@ -72,7 +87,7 @@ function countTargets(options: MigrateSqliteOptions): number {
     + Number(Boolean(options.d1))
 }
 
-function resolveExtraSchema(options: MigrateSqliteOptions): SchemaJob | undefined {
+function resolveExtraSchema(options: MigrateSqliteOptions, list: readonly SqlMigration[]): SchemaJob | undefined {
   const { schemaId, schemaSql } = options
   if (schemaId == null && schemaSql == null) {
     return undefined
@@ -88,7 +103,7 @@ function resolveExtraSchema(options: MigrateSqliteOptions): SchemaJob | undefine
   if (!id || !sql) {
     throw new Error('[KateCMS] schemaId and schemaSql must be non-empty.')
   }
-  if (RESERVED_SCHEMA_IDS.has(id)) {
+  if (reservedSchemaIds(list).has(id)) {
     throw new Error(
       `[KateCMS] schemaId "${id}" is reserved for a core migration. Choose another id for add-on SQL.`,
     )
@@ -261,14 +276,18 @@ async function recordApplied(driver: SqliteDriver, id: string): Promise<void> {
   await driver.exec(`INSERT INTO ${LEDGER_TABLE} (id) VALUES ('${escapedId}')`)
 }
 
-async function applySchemas(driver: SqliteDriver, extra?: SchemaJob): Promise<MigrationResult> {
+async function applySchemas(
+  driver: SqliteDriver,
+  extra: SchemaJob | undefined,
+  list: readonly SqlMigration[],
+): Promise<MigrationResult> {
   await driver.exec('PRAGMA foreign_keys = ON')
   if (driver.sessionTransaction) {
     await driver.exec('BEGIN IMMEDIATE')
   }
   try {
     const jobs: SchemaJob[] = [
-      ...migrations,
+      ...list,
       ...extra ? [extra] : [],
     ]
     const done = await loadAppliedIds(driver)
@@ -336,7 +355,63 @@ export async function migrateSqlite(input: string | MigrateSqliteOptions): Promi
     )
   }
 
-  const result = await withDriver(options, driver => applySchemas(driver, resolveExtraSchema(options)))
+  const list = resolveMigrationList(options.migrations)
+  const result = await withDriver(
+    options,
+    driver => applySchemas(driver, resolveExtraSchema(options, list), list),
+  )
   logMigrationResult(result, sqliteDatabaseLabel(options))
   return result
+}
+
+async function undoOne(driver: SqliteDriver, id: string, down: string): Promise<void> {
+  if (driver.sessionTransaction) {
+    await driver.exec(down)
+    await driver.run(`DELETE FROM ${LEDGER_TABLE} WHERE id = ?`, [id])
+    return
+  }
+
+  const escapedId = id.replaceAll('\'', '\'\'')
+  await driver.exec(
+    `BEGIN IMMEDIATE;\n${down}\nDELETE FROM ${LEDGER_TABLE} WHERE id = '${escapedId}';\nCOMMIT;`,
+  )
+}
+
+export async function rollbackSqlite(input: string | MigrateSqliteOptions): Promise<{ rolledBack: string }> {
+  const options = resolveOptions(input)
+  if (countTargets(options) !== 1) {
+    throw new Error(
+      '[KateCMS] rollbackSqlite() needs exactly one target: a file path, `{ filename }`, `{ database }`, or `{ d1 }`.',
+    )
+  }
+
+  const list = resolveMigrationList(options.migrations)
+  const database = sqliteDatabaseLabel(options)
+  const rolledBack = await withDriver(options, async (driver) => {
+    await driver.exec('PRAGMA foreign_keys = ON')
+    if (driver.sessionTransaction) {
+      await driver.exec('BEGIN IMMEDIATE')
+    }
+    try {
+      const target = rollbackTarget(await loadAppliedIds(driver), list)
+      await undoOne(driver, target.id, target.down)
+      if (driver.sessionTransaction) {
+        await driver.exec('COMMIT')
+      }
+      return target.id
+    }
+    catch (error) {
+      if (driver.sessionTransaction) {
+        try {
+          await driver.exec('ROLLBACK')
+        }
+        catch {
+          // Keep the original failure.
+        }
+      }
+      throw error
+    }
+  })
+  console.log(`[KateCMS] Rolled back migration «${rolledBack}» on the ${database}.`)
+  return { rolledBack }
 }

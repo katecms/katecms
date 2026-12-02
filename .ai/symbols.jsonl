@@ -65,6 +65,7 @@
 {"n":"CanOnEntryOptions","k":"iface","p":"packages/core/src/permissions/can.ts"}
 {"n":"CanOptions","k":"iface","p":"packages/core/src/permissions/can.ts"}
 {"n":"CheckboxField","k":"cmp","p":"packages/katecms/src/runtime/internal/fields/CheckboxField.vue"}
+{"n":"checkDatabaseIntegrity","k":"fn","p":"packages/core/src/database/integrity.ts"}
 {"n":"CheckPosition","k":"type","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"checkPositionStyle","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"ChoiceArrayValue","k":"iface","p":"packages/core/src/config/types/fields.ts"}
@@ -414,6 +415,8 @@
 {"n":"INPUT_MODE_CHOICES","k":"const","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"InputControl","k":"cmp","p":"packages/katecms/src/runtime/internal/parts/InputControl.vue"}
 {"n":"installFormHtmlSanitizer","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/html-sanitize.ts"}
+{"n":"IntegrityIssue","k":"iface","p":"packages/core/src/database/integrity.ts"}
+{"n":"IntegrityReport","k":"iface","p":"packages/core/src/database/integrity.ts"}
 {"n":"invalidCredentialsError","k":"fn","p":"packages/katecms/src/runtime/server/utils/auth-rate-limit.ts"}
 {"n":"invalidErrorText","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"isAdminConsumerId","k":"fn","p":"packages/katecms/src/admin-components.ts"}
@@ -840,6 +843,9 @@
 {"n":"roleOptions","k":"fn","p":"packages/katecms/src/runtime/server/utils/users.ts"}
 {"n":"RoleRights","k":"iface","p":"packages/core/src/config/types/roles.ts"}
 {"n":"Roles","k":"type","p":"packages/core/src/config/types/roles.ts"}
+{"n":"rollbackPostgres","k":"fn","p":"packages/core/src/database/migrations/postgres/migrate.ts"}
+{"n":"rollbackSqlite","k":"fn","p":"packages/core/src/database/migrations/sqlite/migrate.ts"}
+{"n":"rollbackTarget","k":"fn","p":"packages/core/src/database/migrations/plan.ts"}
 {"n":"ROW_COLLAPSED_KEY","k":"const","p":"packages/core/src/fields/structure.ts"}
 {"n":"ROW_HEIGHT","k":"const","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
 {"n":"safeFileName","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/uploads.ts"}

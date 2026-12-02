@@ -1,6 +1,8 @@
 export interface SqlMigration {
   id: string
   sql: string
+  /** Inverse SQL. Absent when the step cannot be rolled back safely. */
+  down?: string
 }
 
 /** Ledger id written before migrations were numbered. It means 001_initial_schema. */
@@ -31,7 +33,39 @@ export function assertMigrationList(migrations: SqlMigration[]): void {
     if (!migration.sql.trim()) {
       throw new Error(`[KateCMS] Migration "${migration.id}" has empty SQL.`)
     }
+    if (migration.down != null && !migration.down.trim()) {
+      throw new Error(`[KateCMS] Migration "${migration.id}" has empty down SQL.`)
+    }
   }
+}
+
+/**
+ * The latest applied core step that may be undone.
+ * The initial schema is never a target. A step without `down` is refused.
+ */
+export function rollbackTarget(
+  applied: ReadonlySet<string>,
+  migrations: readonly SqlMigration[],
+): SqlMigration & { down: string } {
+  let latest: SqlMigration | undefined
+  for (const migration of migrations) {
+    if (applied.has(migration.id)) {
+      latest = migration
+    }
+  }
+  if (!latest) {
+    throw new Error('[KateCMS] No core migration to roll back.')
+  }
+  if (latest.id === INITIAL_MIGRATION_ID) {
+    throw new Error('[KateCMS] The initial schema cannot be rolled back.')
+  }
+  const down = latest.down?.trim()
+  if (!down) {
+    throw new Error(
+      `[KateCMS] Migration "${latest.id}" has no down SQL and cannot be rolled back.`,
+    )
+  }
+  return { ...latest, down }
 }
 
 export function isMigrationApplied(applied: ReadonlySet<string>, id: string): boolean {

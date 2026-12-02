@@ -1,2 +1,2 @@
-export { migratePostgres } from './postgres/migrate'
-export { migrateSqlite } from './sqlite/migrate'
+export { migratePostgres, rollbackPostgres } from './postgres/migrate'
+export { migrateSqlite, rollbackSqlite } from './sqlite/migrate'

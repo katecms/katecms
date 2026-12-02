@@ -18,7 +18,9 @@ export { createSqliteDb } from './client'
 export type { CreateSqliteDbOptions } from './client'
 export type { D1Database } from './client'
 
-export { migratePostgres, migrateSqlite } from './migrations'
+export { migratePostgres, migrateSqlite, rollbackPostgres, rollbackSqlite } from './migrations'
+export { checkDatabaseIntegrity } from './integrity'
+export type { IntegrityIssue, IntegrityReport } from './integrity'
 export { resolveDatabaseTarget } from './client'
 export type {
   DatabaseTarget,

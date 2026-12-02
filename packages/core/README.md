@@ -525,6 +525,8 @@ const db = createSqliteDb({ d1: env.DB })
 export const id = '002_add_user_locale'
 
 export const sql = `ALTER TABLE users ADD COLUMN locale text NOT NULL DEFAULT 'en'`
+
+export const down = `ALTER TABLE users DROP COLUMN locale`
 ```
 
 ```ts
@@ -537,6 +539,10 @@ export const migrations = [
 ```
 
 Эту регистрацию повторяют в `migrations/sqlite/migrations.ts` и `migrations/postgres/migrations.ts`. Если меняется форма строки, обновляют `database/client/schema.ts`. `sqlite.sql` и `postgres.sql` остаются копией первого шага.
+
+`down` необязателен. `rollbackSqlite` / `rollbackPostgres` снимают один последний шаг и удаляют его id из журнала. `001_initial_schema` не откатывается. Если у последнего шага нет `down`, функция бросает ошибку и базу не меняет.
+
+`checkDatabaseIntegrity(db)` читает базу и возвращает `{ ok, issues }`. Ничего не записывает: битые ссылки, родитель другого типа или из корзины, цикл иерархии, опубликованная запись без `published_at`.
 
 #### PostgreSQL
 

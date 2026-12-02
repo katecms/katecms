@@ -29,7 +29,9 @@ import {
   listCollectionsByDictionary,
   listDictionariesByCollection,
   loadCollectionSlugPath,
+  checkDatabaseIntegrity,
   migrateSqlite,
+  rollbackSqlite,
   queryCollections,
   queryTerms,
   countQueryCollections,
@@ -164,6 +166,72 @@ describe('database layer', () => {
       expect(rows.map(row => row.id)).toEqual(['001_initial_schema', 'katecms'])
     }
     finally {
+      sqlite.close()
+    }
+  })
+
+  it('rolls back the latest reversible step and refuses the initial schema', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    const ledger = `CREATE TABLE _katecms_migrations (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )`
+    const steps = [
+      {
+        id: '001_initial_schema',
+        sql: `${ledger}; CREATE TABLE demo (id INTEGER PRIMARY KEY)`,
+      },
+      {
+        id: '002_probe',
+        sql: 'CREATE TABLE probe (id INTEGER PRIMARY KEY)',
+        down: 'DROP TABLE probe',
+      },
+    ]
+    try {
+      await migrateSqlite({ database: sqlite, migrations: steps })
+      const rolled = await rollbackSqlite({ database: sqlite, migrations: steps })
+      expect(rolled.rolledBack).toBe('002_probe')
+      const tables = sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'probe'`).all()
+      expect(tables).toEqual([])
+      const ids = sqlite.prepare('SELECT id FROM _katecms_migrations').all() as { id: string }[]
+      expect(ids.map(row => row.id)).toEqual(['001_initial_schema'])
+      await expect(rollbackSqlite({ database: sqlite, migrations: steps })).rejects.toThrow(/initial schema/)
+
+      const irreversible = [
+        steps[0]!,
+        { id: '002_probe', sql: 'CREATE TABLE probe (id INTEGER PRIMARY KEY)' },
+      ]
+      await migrateSqlite({ database: sqlite, migrations: irreversible })
+      await expect(rollbackSqlite({ database: sqlite, migrations: irreversible })).rejects.toThrow(/no down SQL/)
+    }
+    finally {
+      sqlite.close()
+    }
+  })
+
+  it('reports orphan authors and a parent of another type without writing', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    await migrateSqlite({ database: sqlite })
+    const db = createSqliteDb({ database: sqlite })
+    try {
+      expect((await checkDatabaseIntegrity(db)).ok).toBe(true)
+      sqlite.exec('PRAGMA foreign_keys = OFF')
+      sqlite.prepare(`INSERT INTO users (email, password_hash) VALUES ('ada@example.com', 'hash')`).run()
+      const page = sqlite.prepare(
+        `INSERT INTO collections (type, slug, title, status) VALUES ('page', 'about', 'About', 'draft')`,
+      ).run()
+      sqlite.prepare(
+        `INSERT INTO collections (type, slug, title, status, author_id, parent_id)
+         VALUES ('post', 'news', 'News', 'draft', 999, ?)`,
+      ).run(page.lastInsertRowid)
+      const report = await checkDatabaseIntegrity(db)
+      expect(report.ok).toBe(false)
+      expect(report.issues.map(item => item.code).sort()).toEqual(['orphan-author', 'parent-type'])
+      const stillThere = sqlite.prepare('SELECT COUNT(*) AS n FROM collections').get() as { n: number }
+      expect(stillThere.n).toBe(2)
+    }
+    finally {
+      await db.destroy()
       sqlite.close()
     }
   })

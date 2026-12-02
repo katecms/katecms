@@ -5,6 +5,12 @@
  * Core only knows upload limits, MIME types, and image-variant presets.
  */
 export interface MediaConfig {
+  /**
+   * Where file bytes are written. `local` stores them under `dir`.
+   * That is the only implemented driver. Any other name warns and stays `local`
+   * until that provider exists. Metadata stays in the `media` table either way.
+   */
+  driver?: string
   /** Maximum upload size in megabytes. Defaults to 10. */
   maxFileSize?: number
   /**
@@ -83,6 +89,8 @@ export interface ResolvedImageSize {
  * `dir` is optional: the Nuxt/Next adapter sets the absolute upload directory.
  */
 export interface ResolvedMediaConfig {
+  /** Always `local` until another driver is implemented. */
+  driver: 'local'
   dir?: string
   maxFileSize: number
   allowedMimeTypes: string[]

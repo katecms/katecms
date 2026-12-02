@@ -1,29 +1,7 @@
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
-import type { Buffer } from 'node:buffer'
-
-export interface MediaStorage {
-  /** Persist binary data under `key` (e.g. `my-photo.png`). */
-  put(key: string, data: Buffer | Uint8Array): Promise<void>
-  /** Read the raw bytes stored at `key`. Rejects if the object is missing. */
-  get(key: string): Promise<Buffer>
-  /** Remove the object at `key`. Does not throw if it is already gone. */
-  delete(key: string): Promise<void>
-  /** Whether an object already exists at `key`. */
-  exists(key: string): Promise<boolean>
-  /** Public, browser-reachable URL for the object at `key`. */
-  publicUrl(key: string): string
-}
-
-/**
- * Encode a storage key as a URL path under `publicPrefix`.
- * The prefix is required: adapters choose `/uploads`, `/media`, a CDN origin, etc.
- */
-export function buildPublicUrl(key: string, publicPrefix: string): string {
-  const prefix = publicPrefix.replace(/\/+$/, '') || ''
-  const encoded = key.split('/').filter(Boolean).map(encodeURIComponent).join('/')
-  return `${prefix}/${encoded}`
-}
+import { buildPublicUrl } from './interface'
+import type { MediaStorage } from './interface'
 
 export interface CreateLocalMediaStorageOptions {
   /** Absolute directory where files are written. */
@@ -45,6 +23,7 @@ function isUnsafeKey(key: string): boolean {
 
 /**
  * Local filesystem storage. Keys are confined to `dir`; path traversal is refused.
+ * File bytes stay here. The `media` table stores the key and metadata, not the bytes.
  */
 export function createLocalMediaStorage(options: CreateLocalMediaStorageOptions): MediaStorage {
   const baseDir = resolve(options.dir)

@@ -19,8 +19,13 @@ export {
   incrementFilename,
   variantFilename,
 } from './filename'
-export { buildPublicUrl, createLocalMediaStorage } from './storage'
-export type { CreateLocalMediaStorageOptions, MediaStorage } from './storage'
+export { buildPublicUrl, createLocalMediaStorage, createMediaStorage } from './storage'
+export type {
+  CreateLocalMediaStorageOptions,
+  CreateMediaStorageOptions,
+  MediaStorage,
+  MediaStorageDriver,
+} from './storage'
 export {
   FULL_SIZE,
   generateVariants,

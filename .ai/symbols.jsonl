@@ -54,7 +54,7 @@
 {"n":"buildIndexName","k":"fn","p":"packages/core/src/indexes/definitions.ts"}
 {"n":"buildOembedEndpoint","k":"fn","p":"packages/core/src/oembed.ts"}
 {"n":"buildPublicPath","k":"fn","p":"packages/core/src/rewrite.ts"}
-{"n":"buildPublicUrl","k":"fn","p":"packages/core/src/media/storage.ts"}
+{"n":"buildPublicUrl","k":"fn","p":"packages/core/src/media/storage/interface.ts"}
 {"n":"buildSlugPathMap","k":"fn","p":"packages/core/src/rewrite.ts"}
 {"n":"BUILT_IN_ROLES","k":"const","p":"packages/core/src/config/resolve-roles.ts"}
 {"n":"ButtonAlign","k":"type","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
@@ -150,9 +150,11 @@
 {"n":"createFieldDefault","k":"fn","p":"packages/core/src/fields/defaults.ts"}
 {"n":"createForm","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/forms.ts"}
 {"n":"createGroupDefaults","k":"fn","p":"packages/core/src/fields/defaults.ts"}
-{"n":"createLocalMediaStorage","k":"fn","p":"packages/core/src/media/storage.ts"}
-{"n":"CreateLocalMediaStorageOptions","k":"iface","p":"packages/core/src/media/storage.ts"}
+{"n":"createLocalMediaStorage","k":"fn","p":"packages/core/src/media/storage/local.ts"}
+{"n":"CreateLocalMediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/local.ts"}
 {"n":"createMedia","k":"fn","p":"packages/core/src/database/queries/media.ts"}
+{"n":"createMediaStorage","k":"fn","p":"packages/core/src/media/storage/index.ts"}
+{"n":"CreateMediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/index.ts"}
 {"n":"createPostgresDb","k":"fn","p":"packages/core/src/database/client/postgres.ts"}
 {"n":"CreatePostgresDbOptions","k":"iface","p":"packages/core/src/database/client/postgres.ts"}
 {"n":"createSqliteDb","k":"fn","p":"packages/core/src/database/client/sqlite.ts"}
@@ -594,7 +596,8 @@
 {"n":"MediaListFilter","k":"iface","p":"packages/katecms/src/runtime/server/utils/media-list.ts"}
 {"n":"mediaMatchesFilters","k":"fn","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
 {"n":"MediaSort","k":"type","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
-{"n":"MediaStorage","k":"iface","p":"packages/core/src/media/storage.ts"}
+{"n":"MediaStorage","k":"iface","p":"packages/core/src/media/storage/interface.ts"}
+{"n":"MediaStorageDriver","k":"type","p":"packages/core/src/media/storage/index.ts"}
 {"n":"MediaTable","k":"iface","p":"packages/core/src/database/client/schema.ts"}
 {"n":"MediaTypeFilter","k":"type","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
 {"n":"MediaUpdate","k":"type","p":"packages/core/src/database/queries/media.ts"}

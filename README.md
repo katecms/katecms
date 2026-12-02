@@ -188,6 +188,7 @@ database: {
 
 | Field | Default | Meaning |
 |---|---|---|
+| `driver` | `local` | Where file bytes go. Only `local` is implemented. Another name warns and stays `local`. The `media` row stores the key and metadata, not the bytes |
 | `maxFileSize` | `10` | Limit in MB |
 | `allowedMimeTypes` | jpeg, png, webp, gif, pdf, mp4 | An empty array rejects every file. Omit keeps the default list. `svg+xml` is not in the default; if you add it, the file is downloaded instead of opened as a page |
 | `maxInputPixels` | `50_000_000` | Pixel budget for variants. A larger source is scaled down |

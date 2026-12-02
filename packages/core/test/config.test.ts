@@ -85,6 +85,7 @@ describe('resolveMediaConfig', () => {
     expect(media.avif).toBe(false)
     expect(media.imageSizes).toEqual([])
     expect(media.dir).toBeUndefined()
+    expect(media.driver).toBe('local')
     expect(media.maxInputPixels).toBe(50_000_000)
   })
 
@@ -115,6 +116,12 @@ describe('resolveMediaConfig', () => {
     expect(media.maxFileSize).toBe(defaults.media?.maxFileSize)
     expect(warnings.some(w => w.includes('duplicated'))).toBe(true)
     expect(warnings.some(w => w.includes('maxFileSize'))).toBe(true)
+  })
+
+  it('keeps local storage when the driver is not implemented yet', () => {
+    const { media, warnings } = resolveMediaConfig({ driver: 's3' })
+    expect(media.driver).toBe('local')
+    expect(warnings.some(w => w.includes('s3'))).toBe(true)
   })
 
   it('treats an empty MIME allow-list as deny-all', () => {

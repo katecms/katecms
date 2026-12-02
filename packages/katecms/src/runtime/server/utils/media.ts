@@ -2,7 +2,7 @@ import { useRuntimeConfig } from '#imports'
 import type { H3Event } from 'h3'
 import { createError } from 'h3'
 import {
-  createLocalMediaStorage,
+  createMediaStorage,
   findUserById,
   toMediaItem,
 } from '@katecms/core'
@@ -29,8 +29,10 @@ export function getMediaStorage(): MediaStorage {
   if (storage) {
     return storage
   }
-  storage = createLocalMediaStorage({
-    dir: getMediaConfig().dir!,
+  const media = getMediaConfig()
+  storage = createMediaStorage({
+    driver: media.driver,
+    dir: media.dir!,
     publicPrefix: UPLOADS_PUBLIC_PATH,
   })
   return storage

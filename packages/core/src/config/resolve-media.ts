@@ -62,6 +62,15 @@ function resolveImageSizes(sizes: ImageSize[] | undefined): { sizes: ResolvedIma
   return { sizes: resolved, warnings }
 }
 
+function resolveStorageDriver(driver: unknown, warnings: string[]): 'local' {
+  if (driver == null || driver === 'local') {
+    return 'local'
+  }
+  const label = typeof driver === 'string' && driver.trim() ? driver.trim() : String(driver)
+  warnings.push(`media.driver "${label}" is not implemented; using local.`)
+  return 'local'
+}
+
 /** Whether `mimeType` is in the allow-list. An empty list allows nothing. */
 export function isMimeAllowed(mimeType: string, allowed: string[]): boolean {
   return allowed.length > 0 && allowed.includes(mimeType)
@@ -80,6 +89,7 @@ export function resolveMediaConfig(config?: MediaConfig): ResolveMediaResult {
   const maxInputPixels = media.maxInputPixels ?? DEFAULT_MAX_INPUT_PIXELS
   return {
     media: {
+      driver: resolveStorageDriver(media.driver, warnings),
       maxFileSize,
       allowedMimeTypes: media.allowedMimeTypes ?? defaults.media.allowedMimeTypes,
       maxInputPixels: Number.isFinite(maxInputPixels) && maxInputPixels > 0

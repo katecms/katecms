@@ -55,7 +55,11 @@ export type {
   MediaConfig,
   ResolvedImageFormat,
   ResolvedImageSize,
+  CdnMediaConfig,
+  R2MediaConfig,
+  ResolvedCdnMediaConfig,
   ResolvedMediaConfig,
+  ResolvedR2MediaConfig,
   ResolvedS3MediaConfig,
   S3MediaConfig,
 } from './media'

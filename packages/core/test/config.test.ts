@@ -119,10 +119,11 @@ describe('resolveMediaConfig', () => {
   })
 
   it('keeps local storage when the driver is not implemented yet', () => {
-    const { media, warnings } = resolveMediaConfig({ driver: 'r2' })
+    const { media, warnings } = resolveMediaConfig({ driver: 'gcs' })
     expect(media.driver).toBe('local')
     expect(media.s3).toBeUndefined()
-    expect(warnings.some(w => w.includes('r2'))).toBe(true)
+    expect(media.r2).toBeUndefined()
+    expect(warnings.some(w => w.includes('gcs'))).toBe(true)
   })
 
   it('accepts a complete s3 config and falls back when the bucket is missing', () => {
@@ -148,6 +149,59 @@ describe('resolveMediaConfig', () => {
     const missing = resolveMediaConfig({ driver: 's3', s3: { region: 'eu-central-1' } })
     expect(missing.media.driver).toBe('local')
     expect(missing.warnings.some(w => w.includes('bucket'))).toBe(true)
+  })
+
+  it('accepts r2 when a public URL or a CDN origin is set', () => {
+    const ready = resolveMediaConfig({
+      driver: 'r2',
+      r2: {
+        accountId: 'account',
+        bucket: 'media',
+        accessKeyId: 'key',
+        secretAccessKey: 'secret',
+        publicUrl: 'https://media.example/',
+      },
+    })
+    expect(ready.warnings).toEqual([])
+    expect(ready.media.driver).toBe('r2')
+    expect(ready.media.r2).toMatchObject({
+      accountId: 'account',
+      bucket: 'media',
+      publicUrl: 'https://media.example',
+    })
+
+    const viaCdn = resolveMediaConfig({
+      driver: 'r2',
+      r2: {
+        accountId: 'account',
+        bucket: 'media',
+        accessKeyId: 'key',
+        secretAccessKey: 'secret',
+      },
+      cdn: { baseUrl: 'https://cdn.example/' },
+    })
+    expect(viaCdn.media.driver).toBe('r2')
+    expect(viaCdn.media.r2?.publicUrl).toBeUndefined()
+    expect(viaCdn.media.cdn).toEqual({ baseUrl: 'https://cdn.example' })
+
+    const closed = resolveMediaConfig({
+      driver: 'r2',
+      r2: {
+        accountId: 'account',
+        bucket: 'media',
+        accessKeyId: 'key',
+        secretAccessKey: 'secret',
+      },
+    })
+    expect(closed.media.driver).toBe('local')
+    expect(closed.warnings.some(w => w.includes('public URL'))).toBe(true)
+
+    const relative = resolveMediaConfig({
+      driver: 'local',
+      cdn: { baseUrl: 'cdn.example' },
+    })
+    expect(relative.media.cdn).toBeUndefined()
+    expect(relative.warnings.some(w => w.includes('cdn.baseUrl'))).toBe(true)
   })
 
   it('treats an empty MIME allow-list as deny-all', () => {

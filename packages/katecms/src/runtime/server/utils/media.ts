@@ -33,8 +33,10 @@ export function getMediaStorage(): MediaStorage {
   storage = createMediaStorage({
     driver: media.driver,
     dir: media.dir ?? '',
-    publicPrefix: media.s3?.publicUrl || UPLOADS_PUBLIC_PATH,
+    publicPrefix: UPLOADS_PUBLIC_PATH,
     s3: media.s3,
+    r2: media.r2,
+    cdn: media.cdn,
   })
   return storage
 }

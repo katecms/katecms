@@ -64,6 +64,9 @@
 {"n":"canOnEntry","k":"fn","p":"packages/core/src/permissions/can.ts"}
 {"n":"CanOnEntryOptions","k":"iface","p":"packages/core/src/permissions/can.ts"}
 {"n":"CanOptions","k":"iface","p":"packages/core/src/permissions/can.ts"}
+{"n":"cdnBase","k":"fn","p":"packages/core/src/media/storage/cdn.ts"}
+{"n":"CdnMediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
+{"n":"CdnMediaOptions","k":"iface","p":"packages/core/src/media/storage/cdn.ts"}
 {"n":"CheckboxField","k":"cmp","p":"packages/katecms/src/runtime/internal/fields/CheckboxField.vue"}
 {"n":"checkDatabaseIntegrity","k":"fn","p":"packages/core/src/database/integrity.ts"}
 {"n":"CheckPosition","k":"type","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
@@ -157,6 +160,7 @@
 {"n":"CreateMediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/index.ts"}
 {"n":"createPostgresDb","k":"fn","p":"packages/core/src/database/client/postgres.ts"}
 {"n":"CreatePostgresDbOptions","k":"iface","p":"packages/core/src/database/client/postgres.ts"}
+{"n":"createR2MediaStorage","k":"fn","p":"packages/core/src/media/storage/r2.ts"}
 {"n":"createS3MediaStorage","k":"fn","p":"packages/core/src/media/storage/s3.ts"}
 {"n":"createSqliteDb","k":"fn","p":"packages/core/src/database/client/sqlite.ts"}
 {"n":"CreateSqliteDbOptions","k":"iface","p":"packages/core/src/database/client/sqlite.ts"}
@@ -711,6 +715,9 @@
 {"n":"queryTerms","k":"fn","p":"packages/core/src/database/queries/terms-query.ts"}
 {"n":"QueryTermsOptions","k":"iface","p":"packages/core/src/database/queries/terms-query.ts"}
 {"n":"QueryTermsResult","k":"iface","p":"packages/core/src/database/queries/terms-query.ts"}
+{"n":"r2ApiEndpoint","k":"fn","p":"packages/core/src/media/storage/r2-url.ts"}
+{"n":"R2MediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
+{"n":"R2MediaStorageOptions","k":"iface","p":"packages/core/src/media/storage/r2.ts"}
 {"n":"RadioField","k":"cmp","p":"packages/katecms/src/runtime/internal/fields/RadioField.vue"}
 {"n":"RangeField","k":"cmp","p":"packages/katecms/src/runtime/internal/fields/RangeField.vue"}
 {"n":"RATING_FILTER_OFF","k":"const","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
@@ -805,6 +812,7 @@
 {"n":"ResolveDatabaseResult","k":"iface","p":"packages/core/src/config/resolve-database.ts"}
 {"n":"resolveDatabaseTarget","k":"fn","p":"packages/core/src/database/client/resolve-target.ts"}
 {"n":"ResolveDatabaseTargetInput","k":"iface","p":"packages/core/src/database/client/resolve-target.ts"}
+{"n":"ResolvedCdnMediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
 {"n":"ResolvedDatabaseConfig","k":"iface","p":"packages/core/src/config/types/database.ts"}
 {"n":"ResolvedFormBreakpoint","k":"iface","p":"packages/core/src/config/types/form.ts"}
 {"n":"ResolvedFormConfig","k":"iface","p":"packages/core/src/config/types/form.ts"}
@@ -812,6 +820,7 @@
 {"n":"ResolvedImageSize","k":"iface","p":"packages/core/src/config/types/media.ts"}
 {"n":"ResolvedKateCmsConfig","k":"iface","p":"packages/core/src/config/types/cms.ts"}
 {"n":"ResolvedMediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
+{"n":"ResolvedR2MediaConfig","k":"iface","p":"packages/core/src/config/types/media.ts"}
 {"n":"ResolvedRedirect","k":"iface","p":"packages/katecms-seo/src/runtime/server/utils/redirects.ts"}
 {"n":"ResolvedRole","k":"iface","p":"packages/core/src/config/types/roles.ts"}
 {"n":"ResolvedRoleRights","k":"iface","p":"packages/core/src/config/types/roles.ts"}
@@ -1013,6 +1022,7 @@
 {"n":"walkSelectChoices","k":"fn","p":"packages/core/src/fields/choices.ts"}
 {"n":"WindowRateLimiter","k":"iface","p":"packages/core/src/auth/rate-limit.ts"}
 {"n":"WindowRateLimitOptions","k":"iface","p":"packages/core/src/auth/rate-limit.ts"}
+{"n":"withCdn","k":"fn","p":"packages/core/src/media/storage/cdn.ts"}
 {"n":"writeEntrySeo","k":"fn","p":"packages/katecms-seo/src/runtime/server/utils/documents.ts"}
 {"n":"writeMailSettings","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/mail.ts"}
 {"n":"writeSite","k":"fn","p":"packages/katecms-seo/src/runtime/server/utils/documents.ts"}

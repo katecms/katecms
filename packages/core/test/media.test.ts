@@ -8,7 +8,11 @@ import type { MediaStorage } from '../src'
 import {
   buildPublicUrl,
   createLocalMediaStorage,
+  createMediaStorage,
+  createR2MediaStorage,
   createS3MediaStorage,
+  r2ApiEndpoint,
+  withCdn,
   generateVariants,
   isImageMedia,
   isMediaItem,
@@ -199,6 +203,71 @@ describe('createS3MediaStorage', () => {
     const storage = createS3MediaStorage({ ...options, api })
     await expect(storage.put('../escape.txt', Buffer.from('x'))).rejects.toThrow(/unsafe/)
     expect(api.files.size).toBe(0)
+  })
+})
+
+describe('createR2MediaStorage', () => {
+  function memoryApi() {
+    const files = new Map<string, Buffer>()
+    return {
+      files,
+      async put(key: string, data: Buffer | Uint8Array) {
+        files.set(key, Buffer.from(data))
+      },
+      async get(key: string) {
+        const found = files.get(key)
+        if (!found) {
+          throw new Error('missing')
+        }
+        return found
+      },
+      async delete(key: string) {
+        files.delete(key)
+      },
+      async exists(key: string) {
+        return files.has(key)
+      },
+    }
+  }
+
+  const options = {
+    accountId: 'account',
+    bucket: 'media',
+    accessKeyId: 'key',
+    secretAccessKey: 'secret',
+    publicUrl: 'https://media.example/',
+  }
+
+  it('stores bytes through the S3 client and publishes the R2 public origin', async () => {
+    expect(r2ApiEndpoint('account')).toBe('https://account.r2.cloudflarestorage.com')
+    const api = memoryApi()
+    const storage = createR2MediaStorage({ ...options, api })
+    await storage.put('photo.png', Buffer.from('png'))
+    expect((await storage.get('photo.png')).toString()).toBe('png')
+    expect(storage.publicUrl('photo.png')).toBe('https://media.example/photo.png')
+  })
+
+  it('publishes the CDN origin without moving the bytes', async () => {
+    const api = memoryApi()
+    const storage = withCdn(
+      createR2MediaStorage({ ...options, api }),
+      { baseUrl: 'https://cdn.example/' },
+    )
+    await storage.put('photo.png', Buffer.from('png'))
+    expect(api.files.has('photo.png')).toBe(true)
+    expect(storage.publicUrl('photo.png')).toBe('https://cdn.example/photo.png')
+  })
+
+  it('keeps a local file URL on the CDN when that origin is configured', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'katecms-media-'))
+    tempDirs.push(dir)
+    const storage = createMediaStorage({
+      driver: 'local',
+      dir,
+      publicPrefix: '/uploads',
+      cdn: { baseUrl: 'https://cdn.example' },
+    })
+    expect(storage.publicUrl('photo.png')).toBe('https://cdn.example/photo.png')
   })
 })
 

@@ -35,12 +35,14 @@ SQLite-файл открывается через `better-sqlite3`, для фа�
 
 ## Медиа
 
-Каталог локальных файлов — `<rootDir>/public/uploads`. Модуль прописывает его в resolved config и не копирует `public/uploads` в серверный бандл (`nitro.ignore`). Для `driver: 's3'` байты уходят в бакет, а ссылка берётся из `s3.publicUrl` или из адреса бакета. Ядро само env не читает. Nuxt-адаптер, если поле пустое, подставляет `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID` или `AWS_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` или `AWS_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`.
+Каталог локальных файлов — `<rootDir>/public/uploads`. Модуль прописывает его в resolved config и не копирует `public/uploads` в серверный бандл (`nitro.ignore`). Для `driver: 's3'` байты уходят в бакет, а ссылка берётся из `s3.publicUrl` или из адреса бакета. Для `driver: 'r2'` байты уходят в Cloudflare R2, а ссылка берётся из `r2.publicUrl`. `cdn.baseUrl`, если задан, подменяет ссылку у любого драйвера и сам файлы не хранит. Ядро само env не читает. Nuxt-адаптер, если поле пустое, подставляет `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID` или `AWS_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` или `AWS_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL`, `CDN_BASE_URL`.
 
 | Поле | Дефолт | Смысл |
 | --- | --- | --- |
-| `driver` | `local` | Куда писать байты. `local` — каталог ниже. `s3` — бакет `s3`. Другое имя даёт warning и остаётся `local` |
-| `s3` | — | Для `driver: 's3'` нужны `bucket`, `accessKeyId`, `secretAccessKey`. Без них остаётся `local`. Регион по умолчанию `us-east-1`. `endpoint` включает path-style. `publicUrl` — адрес файла в браузере |
+| `driver` | `local` | Куда писать байты. `local` — каталог ниже. `s3` — бакет `s3`. `r2` — Cloudflare R2. Другое имя даёт warning и остаётся `local` |
+| `s3` | — | Для `driver: 's3'` нужны `bucket`, `accessKeyId`, `secretAccessKey`. Без них остаётся `local`. Регион по умолчанию `us-east-1`. `endpoint` включает path-style. `publicUrl` — адрес бакета в браузере |
+| `r2` | — | Для `driver: 'r2'` нужны `accountId`, `bucket`, `accessKeyId`, `secretAccessKey`. Регион `auto`. `publicUrl` — публичный адрес бакета. Без него нужен `cdn.baseUrl`, иначе остаётся `local` |
+| `cdn.baseUrl` | — | Абсолютный `http(s)` адрес ссылок. Файлы по-прежнему пишет `driver` |
 | `maxFileSize` | `10` | Лимит загрузки в мегабайтах. `≤ 0` отбрасывается с warning |
 | `allowedMimeTypes` | jpeg, png, webp, gif, pdf, mp4 | Пустой массив запрещает всё. Ключ отсутствует — этот список. `image/svg+xml` в дефолт не входит; если добавить, файл отдаётся как скачивание, а не как страница |
 | `maxInputPixels` | `50_000_000` | Бюджет `width × height` для вариантов. Более крупный исходник уменьшается. Заголовок выше 16383×16383 отвергается до декодирования |
@@ -54,7 +56,7 @@ SQLite-файл открывается через `better-sqlite3`, для фа�
 
 Поля `image` / `file` / `gallery` могут сузить MIME и размер ещё и у себя. Глобальный список и `maxFileSize` всё равно действуют.
 
-Файлы `local` отдаются по `/uploads/**`. Заголовок ответа зависит от расширения: SVG и HTML-подобные типы не открываются как документ страницы. Объект `s3` по этому пути не проксируется.
+Файлы `local` отдаются по `/uploads/**`. Заголовок ответа зависит от расширения: SVG и HTML-подобные типы не открываются как документ страницы. Объекты `s3` и `r2` по этому пути не проксируются. CDN должен сам забирать файл у драйвера.
 
 ## Сессия
 

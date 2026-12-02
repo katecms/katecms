@@ -1,4 +1,4 @@
-import type { ImageFormatOptions, ImageSize, MediaConfig, ResolvedImageFormat, ResolvedImageSize, ResolvedMediaConfig, ResolvedS3MediaConfig, S3MediaConfig } from './types'
+import type { CdnMediaConfig, ImageFormatOptions, ImageSize, MediaConfig, R2MediaConfig, ResolvedCdnMediaConfig, ResolvedImageFormat, ResolvedImageSize, ResolvedMediaConfig, ResolvedR2MediaConfig, ResolvedS3MediaConfig, S3MediaConfig } from './types'
 import { defaults } from './defaults'
 import { s3PublicBase } from '../media/storage/s3-url'
 
@@ -101,11 +101,62 @@ function resolveS3(config: S3MediaConfig | undefined, warnings: string[]): Resol
   }
 }
 
+function resolveCdn(config: CdnMediaConfig | undefined, warnings: string[]): ResolvedCdnMediaConfig | undefined {
+  const baseUrl = text(config?.baseUrl).replace(/\/+$/, '')
+  if (!baseUrl) {
+    return undefined
+  }
+  if (!/^https?:\/\//i.test(baseUrl)) {
+    warnings.push('media.cdn.baseUrl must be an absolute http(s) URL; ignoring it.')
+    return undefined
+  }
+  return { baseUrl }
+}
+
+function resolveR2(
+  config: R2MediaConfig | undefined,
+  cdn: ResolvedCdnMediaConfig | undefined,
+  warnings: string[],
+): ResolvedR2MediaConfig | undefined {
+  const accountId = text(config?.accountId)
+  const bucket = text(config?.bucket)
+  const accessKeyId = text(config?.accessKeyId)
+  const secretAccessKey = text(config?.secretAccessKey)
+  const missing = [
+    !accountId ? 'accountId' : '',
+    !bucket ? 'bucket' : '',
+    !accessKeyId ? 'accessKeyId' : '',
+    !secretAccessKey ? 'secretAccessKey' : '',
+  ].filter(Boolean)
+  if (missing.length > 0) {
+    warnings.push(`media.driver "r2" is missing ${missing.join(', ')}; using local.`)
+    return undefined
+  }
+  if (accountId.includes('/') || /\s/.test(accountId)) {
+    warnings.push('media.r2.accountId is not a Cloudflare account id; using local.')
+    return undefined
+  }
+  const publicUrl = text(config?.publicUrl).replace(/\/+$/, '')
+  if (!publicUrl && !cdn) {
+    warnings.push('media.driver "r2" has no public URL. Set r2.publicUrl or media.cdn.baseUrl; using local.')
+    return undefined
+  }
+  return {
+    accountId,
+    bucket,
+    accessKeyId,
+    secretAccessKey,
+    publicUrl: publicUrl || undefined,
+  }
+}
+
 function resolveStorageDriver(
   driver: unknown,
   s3: S3MediaConfig | undefined,
+  r2: R2MediaConfig | undefined,
+  cdn: ResolvedCdnMediaConfig | undefined,
   warnings: string[],
-): { driver: 'local' | 's3', s3?: ResolvedS3MediaConfig } {
+): { driver: 'local' | 's3' | 'r2', s3?: ResolvedS3MediaConfig, r2?: ResolvedR2MediaConfig } {
   if (driver == null || driver === 'local') {
     return { driver: 'local' }
   }
@@ -115,6 +166,13 @@ function resolveStorageDriver(
       return { driver: 'local' }
     }
     return { driver: 's3', s3: resolved }
+  }
+  if (driver === 'r2') {
+    const resolved = resolveR2(r2, cdn, warnings)
+    if (!resolved) {
+      return { driver: 'local' }
+    }
+    return { driver: 'r2', r2: resolved }
   }
   const label = typeof driver === 'string' && driver.trim() ? driver.trim() : String(driver)
   warnings.push(`media.driver "${label}" is not implemented; using local.`)
@@ -136,12 +194,15 @@ export function resolveMediaConfig(config?: MediaConfig): ResolveMediaResult {
     warnings.push(`maxFileSize must be greater than 0; using ${defaultMaxFileSize}.`)
     maxFileSize = defaultMaxFileSize
   }
-  const storage = resolveStorageDriver(media.driver, media.s3, warnings)
+  const cdn = resolveCdn(media.cdn, warnings)
+  const storage = resolveStorageDriver(media.driver, media.s3, media.r2, cdn, warnings)
   const maxInputPixels = media.maxInputPixels ?? DEFAULT_MAX_INPUT_PIXELS
   return {
     media: {
       driver: storage.driver,
       s3: storage.s3,
+      r2: storage.r2,
+      cdn,
       maxFileSize,
       allowedMimeTypes: media.allowedMimeTypes ?? defaults.media.allowedMimeTypes,
       maxInputPixels: Number.isFinite(maxInputPixels) && maxInputPixels > 0

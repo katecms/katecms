@@ -11,7 +11,9 @@ import {
   extendPages,
 } from '@nuxt/kit'
 import type {
+  CdnMediaConfig,
   KateCmsConfig,
+  R2MediaConfig,
   ResolvedKateCmsConfig,
   S3MediaConfig,
 } from '@katecms/core'
@@ -46,6 +48,24 @@ function s3ConfigFromEnv(config: S3MediaConfig | undefined): S3MediaConfig {
     secretAccessKey: config?.secretAccessKey || envText('S3_SECRET_ACCESS_KEY') || envText('AWS_SECRET_ACCESS_KEY'),
     publicUrl: config?.publicUrl || envText('S3_PUBLIC_URL'),
     forcePathStyle: config?.forcePathStyle,
+  }
+}
+
+function r2ConfigFromEnv(config: R2MediaConfig | undefined): R2MediaConfig {
+  return {
+    ...config,
+    accountId: config?.accountId || envText('R2_ACCOUNT_ID'),
+    bucket: config?.bucket || envText('R2_BUCKET'),
+    accessKeyId: config?.accessKeyId || envText('R2_ACCESS_KEY_ID'),
+    secretAccessKey: config?.secretAccessKey || envText('R2_SECRET_ACCESS_KEY'),
+    publicUrl: config?.publicUrl || envText('R2_PUBLIC_URL'),
+  }
+}
+
+function cdnConfigFromEnv(config: CdnMediaConfig | undefined): CdnMediaConfig {
+  return {
+    ...config,
+    baseUrl: config?.baseUrl || envText('CDN_BASE_URL'),
   }
 }
 
@@ -138,6 +158,8 @@ export default defineNuxtModule<KateCmsConfig>({
       media: {
         ...options.media,
         s3: s3ConfigFromEnv(options.media?.s3),
+        r2: r2ConfigFromEnv(options.media?.r2),
+        cdn: cdnConfigFromEnv(options.media?.cdn),
       },
     })
     const resolved = resolveKateCmsConfig(config)

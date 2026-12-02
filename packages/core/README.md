@@ -187,8 +187,10 @@ Postgres без URL и SQLite без имени файла — ошибка. Н�
 
 | Поле | Дефолт | Смысл |
 |---|---|---|
-| `driver` | `local` | Куда писать байты. `local` — каталог `dir`. `s3` — бакет из `s3`. Другое имя даёт warning и остаётся `local`. Строка `media` хранит ключ и метаданные, не файл |
-| `s3.bucket`, `s3.accessKeyId`, `s3.secretAccessKey` | — | Обязательны для `driver: 's3'`. Иначе warning и `local`. Регион по умолчанию `us-east-1`. `endpoint` включает path-style. `publicUrl` — адрес для браузера, не отдельный CDN |
+| `driver` | `local` | Куда писать байты. `local` — каталог `dir`. `s3` — бакет из `s3`. `r2` — бакет Cloudflare R2. Другое имя даёт warning и остаётся `local`. Строка `media` хранит ключ и метаданные, не файл |
+| `s3.bucket`, `s3.accessKeyId`, `s3.secretAccessKey` | — | Обязательны для `driver: 's3'`. Иначе warning и `local`. Регион по умолчанию `us-east-1`. `endpoint` включает path-style. `publicUrl` — адрес бакета для браузера |
+| `r2.accountId`, `r2.bucket`, `r2.accessKeyId`, `r2.secretAccessKey` | — | Обязательны для `driver: 'r2'`. Иначе warning и `local`. Запросы идут на `https://<accountId>.r2.cloudflarestorage.com`, регион `auto`. `publicUrl` — публичный адрес бакета. Без него нужен `cdn.baseUrl`, иначе остаётся `local` |
+| `cdn.baseUrl` | — | Абсолютный `http(s)` адрес ссылок. Байты остаются у `driver`. Пустое или относительное значение игнорируется |
 | `maxFileSize` | `10` | Лимит загрузки в мегабайтах. `≤ 0` отбрасывается с warning |
 | `allowedMimeTypes` | jpeg/png/webp/gif/svg/pdf/mp4 | Пустой массив запрещает всё |
 | `maxInputPixels` | `50_000_000` | Бюджет `width × height` для вариантов (~7071×7071). Более крупный исходник уменьшается до бюджета. Выше 16383×16383 — отказ до декодирования |

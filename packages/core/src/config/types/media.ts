@@ -6,7 +6,7 @@
  */
 export interface MediaConfig {
   /**
-   * Where file bytes are written. `local` uses `dir`. `s3` uses `s3`.
+   * Where file bytes are written. `local` uses `dir`. `s3` uses `s3`. `r2` uses `r2`.
    * Any other name warns and stays `local`. The `media` row stores the key, not the bytes.
    */
   driver?: string
@@ -15,6 +15,17 @@ export interface MediaConfig {
    * Missing bucket or keys keep the driver on `local` and warn.
    */
   s3?: S3MediaConfig
+  /**
+   * Cloudflare R2 when `driver` is `r2`.
+   * Missing account, bucket, or keys keep the driver on `local` and warn.
+   * A browser URL requires `publicUrl` or `cdn.baseUrl`.
+   */
+  r2?: R2MediaConfig
+  /**
+   * Public origin for file URLs. Does not receive uploads.
+   * When set, it replaces the driver URL (`/uploads`, the S3 host, or `r2.publicUrl`).
+   */
+  cdn?: CdnMediaConfig
   /** Maximum upload size in megabytes. Defaults to 10. */
   maxFileSize?: number
   /**
@@ -115,14 +126,45 @@ export interface ResolvedS3MediaConfig {
   forcePathStyle: boolean
 }
 
+/** Cloudflare R2 connection. The API host is derived from `accountId` and is not public. */
+export interface R2MediaConfig {
+  accountId?: string
+  bucket?: string
+  accessKeyId?: string
+  secretAccessKey?: string
+  /** r2.dev or a custom domain. Omit only when `cdn.baseUrl` is set. */
+  publicUrl?: string
+}
+
+export interface ResolvedR2MediaConfig {
+  accountId: string
+  bucket: string
+  accessKeyId: string
+  secretAccessKey: string
+  publicUrl?: string
+}
+
+/** Browser origin. Empty or relative values are ignored. */
+export interface CdnMediaConfig {
+  baseUrl?: string
+}
+
+export interface ResolvedCdnMediaConfig {
+  baseUrl: string
+}
+
 /**
  * Media config after defaults and format/size normalisation.
  * `dir` is optional: the Nuxt/Next adapter sets the absolute upload directory.
  */
 export interface ResolvedMediaConfig {
-  driver: 'local' | 's3'
+  driver: 'local' | 's3' | 'r2'
   /** Present only when `driver` is `s3`. */
   s3?: ResolvedS3MediaConfig
+  /** Present only when `driver` is `r2`. */
+  r2?: ResolvedR2MediaConfig
+  /** Present when `cdn.baseUrl` is an absolute http(s) URL. */
+  cdn?: ResolvedCdnMediaConfig
   dir?: string
   maxFileSize: number
   allowedMimeTypes: string[]

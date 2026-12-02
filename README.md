@@ -188,8 +188,10 @@ database: {
 
 | Field | Default | Meaning |
 |---|---|---|
-| `driver` | `local` | Where bytes go. `local` uses `dir`. `s3` uses the `s3` bucket settings. Another name warns and stays `local`. The `media` row stores the key and metadata, not the bytes |
-| `s3` | — | For `driver: 's3'`: `bucket`, `accessKeyId`, `secretAccessKey` are required, otherwise the driver stays `local`. `region` defaults to `us-east-1`. `endpoint` turns on path-style. `publicUrl` is the browser origin, not a CDN driver |
+| `driver` | `local` | Where bytes go. `local` uses `dir`. `s3` uses the `s3` bucket. `r2` uses Cloudflare R2. Another name warns and stays `local`. The `media` row stores the key and metadata, not the bytes |
+| `s3` | — | For `driver: 's3'`: `bucket`, `accessKeyId`, `secretAccessKey` are required, otherwise the driver stays `local`. `region` defaults to `us-east-1`. `endpoint` turns on path-style. `publicUrl` is the bucket origin the browser uses |
+| `r2` | — | For `driver: 'r2'`: `accountId`, `bucket`, `accessKeyId`, `secretAccessKey` are required. Calls go to `https://<accountId>.r2.cloudflarestorage.com` with region `auto`. `publicUrl` is the public bucket origin. Without it, set `cdn.baseUrl`, or the driver stays `local` |
+| `cdn.baseUrl` | — | Absolute `http(s)` origin for file links. Bytes stay on `driver`. An empty or relative value is ignored |
 | `maxFileSize` | `10` | Limit in MB |
 | `allowedMimeTypes` | jpeg, png, webp, gif, pdf, mp4 | An empty array rejects every file. Omit keeps the default list. `svg+xml` is not in the default; if you add it, the file is downloaded instead of opened as a page |
 | `maxInputPixels` | `50_000_000` | Pixel budget for variants. A larger source is scaled down |

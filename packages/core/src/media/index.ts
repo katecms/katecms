@@ -19,12 +19,14 @@ export {
   incrementFilename,
   variantFilename,
 } from './filename'
-export { buildPublicUrl, createLocalMediaStorage, createMediaStorage, createS3MediaStorage } from './storage'
+export { buildPublicUrl, createLocalMediaStorage, createMediaStorage, createR2MediaStorage, createS3MediaStorage, r2ApiEndpoint, withCdn } from './storage'
 export type {
+  CdnMediaOptions,
   CreateLocalMediaStorageOptions,
   CreateMediaStorageOptions,
   MediaStorage,
   MediaStorageDriver,
+  R2MediaStorageOptions,
   S3MediaStorageOptions,
   S3ObjectApi,
 } from './storage'

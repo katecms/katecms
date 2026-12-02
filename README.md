@@ -1,8 +1,21 @@
 # KateCMS
 
-`katecms` is the KateCMS Nuxt module. It adds an admin for entries (collections, dictionaries, blocks), media, and roles, and composables that read that content on the site.
+KateCMS stores a site’s content and gives editors an admin for it. A Nuxt app keeps its own pages and reads entries, terms, and settings through composables. The content model is the `katecms` key in `nuxt.config.ts`: collections, dictionaries, option pages, blocks, roles, and fields. The admin and the public queries use that same model.
 
-Module config: the `katecms` key in `nuxt.config.ts`, field options, and addon sidebar tabs.
+`katecms` is the Nuxt module. `@katecms/core` is the framework-free core (config, database, permissions, queries, media). SEO and the form builder are separate addons.
+
+## What you get
+
+- **Pages stay in the app.** Routes and layout are yours. `getCollection`, `getQueryCollection`, `getTerms`, and `getOptions` return the content for those pages.
+- **The model is config.** A collection is a key, labels, a rewrite, and a field list. Dictionaries attach terms to entries. Option pages hold settings that are not entries. Blocks are reusable field groups.
+- **An admin is included.** `/admin` covers entries, media, users, and roles. The first account is created when the database has no users.
+- **PostgreSQL, SQLite, or Cloudflare D1.** Schema updates are numbered migrations, so an update does not wipe existing rows.
+- **Files are not stored in the row.** Local disk is the default. S3 and Cloudflare R2 store the bytes. `cdn.baseUrl` can replace the public URL. The `media` table keeps the key and metadata.
+- **Roles name the access.** Built-in roles are owner, admin, and subscriber. A custom role lists what it can read or change, including a single entry.
+- **The core does not depend on Nuxt.** Another adapter can call `@katecms/core` for the same config, migrations, and queries. HTTP, cookies, and environment variables stay in the adapter.
+- **Addons plug in beside the module.** `katecms-seo` adds titles, sitemap, robots, and redirects. `katecms-form-builder` adds forms. A plugin can register an admin menu item, a sidebar tab, or a field widget.
+
+The rest of this file is the module config and the field reference. Longer guides are in [docs](docs/README.md). License: MIT.
 
 ## Installation
 
@@ -49,6 +62,7 @@ Put the site homepage in `app/pages/index.vue`. `<NuxtWelcome />` can live there
 
 ## Contents
 
+- [What you get](#what-you-get)
 - [Installation](#installation)
   - [App shell](#app-shell)
 - [Module config](#config)

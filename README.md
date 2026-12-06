@@ -60,11 +60,35 @@ A new Nuxt app ships `app/app.vue` with `<NuxtWelcome />` only. After the module
 
 Put the site homepage in `app/pages/index.vue`. `<NuxtWelcome />` can live there if you still want the starter screen at `/`.
 
+<a id="env"></a>
+## Environment
+
+Put a `.env` file next to `nuxt.config.ts`. Nuxt loads it. `@katecms/core` does not read the environment; the Nuxt module does. An empty value counts as unset. A value in the `katecms` config key wins over the variable. These values stay on the server runtime config.
+
+| Variable | When it applies |
+|---|---|
+| `MIRAICMS_SESSION_PASSWORD` | Signs the `katecms_session` cookie. Production requires at least 32 characters, otherwise the session responds with 500. Development uses a built-in fallback and logs a warning |
+| `MIRAICMS_TRUST_PROXY` | Trust `X-Forwarded-For` from your own reverse proxy. Unset, `0`, `false`, and `off` keep the socket address. `1`, `true`, and `on` trust one proxy. An integer `N` trusts `N` proxies from the right of the list |
+| `DATABASE_URL` | Postgres connection string when `driver` is `postgres` and `database.url` is empty. The SEO and form addons read it the same way |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Fill empty `media.s3` fields when `driver` is `s3`. `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are fallbacks for the two keys. Region defaults to `us-east-1` |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Fill empty `media.r2` fields when `driver` is `r2`. Without a public URL and without `CDN_BASE_URL`, the driver stays `local` |
+| `CDN_BASE_URL` | Fills an empty `media.cdn.baseUrl`. Must be an absolute `http://` or `https://` URL |
+
+S3, R2, and CDN variables do not select `media.driver`. Set the driver in config. Form SMTP is stored in the database, not in `.env`.
+
+```env
+# Production: a random string of at least 32 characters.
+MIRAICMS_SESSION_PASSWORD=
+MIRAICMS_TRUST_PROXY=1
+DATABASE_URL=postgres://postgres:admin@127.0.0.1:5432/katecms
+```
+
 ## Contents
 
 - [What you get](#what-you-get)
 - [Installation](#installation)
   - [App shell](#app-shell)
+- [Environment](#env)
 - [Module config](#config)
   - [Setup](#config-setup)
   - [`katecms` keys](#config-keys)

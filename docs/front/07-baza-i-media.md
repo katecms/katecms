@@ -2,6 +2,43 @@
 
 Это настройки, которые хост задаёт снаружи модуля: объект в `nuxt.config` и переменные процесса.
 
+## Переменные окружения
+
+Файл `.env` лежит в корне Nuxt-приложения, рядом с `nuxt.config.ts`. Его подхватывает Nuxt. Ядро `@katecms/core` файл не читает: переменные разбирает модуль `katecms`, а `DATABASE_URL` ещё и дополнения SEO и форм, когда открывают ту же базу.
+
+Пустая строка считается незаданной. Значение из ключа `katecms` в конфиге важнее переменной. Секреты попадают только в серверный `runtimeConfig.katecms`, не в `public`.
+
+| Переменная | Когда нужна | Куда попадает |
+| --- | --- | --- |
+| `MIRAICMS_SESSION_PASSWORD` | Подпись cookie `katecms_session`. В production строка короче 32 символов даёт 500. В development модуль берёт запасной секрет и пишет предупреждение | Только сессия. Ключа в `katecms` нет |
+| `MIRAICMS_TRUST_PROXY` | Перед Node стоит свой прокси и только он дописывает `X-Forwarded-For`. Иначе не задавать | Лимит входа, регистрации и отправки форм, IP заявки. Разбор значений — ниже |
+| `DATABASE_URL` | `driver: 'postgres'` и пустой `database.url` | Строка подключения Postgres у модуля, SEO и форм |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Пустые поля `media.s3` при `driver: 's3'` | Те же поля бакета. Регион по умолчанию `us-east-1`, если пусты и конфиг, и `S3_REGION` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Запас для ключей S3, если `S3_ACCESS_KEY_ID` и `S3_SECRET_ACCESS_KEY` пусты | `media.s3.accessKeyId` и `secretAccessKey` |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Пустые поля `media.r2` при `driver: 'r2'` | Те же поля. Без `R2_PUBLIC_URL` и без `CDN_BASE_URL` драйвер остаётся `local` |
+| `CDN_BASE_URL` | Пустой `media.cdn.baseUrl` | Публичный адрес файла. Нужен абсолютный `http://` или `https://` |
+
+Сами переменные S3, R2 и CDN не переключают `media.driver`. Драйвер задаётся в конфиге. SMTP форм в `.env` нет: он хранится в базе.
+
+```env
+# В production — случайная строка от 32 символов.
+MIRAICMS_SESSION_PASSWORD=
+MIRAICMS_TRUST_PROXY=1
+DATABASE_URL=postgres://postgres:admin@127.0.0.1:5432/katecms
+S3_BUCKET=
+S3_REGION=
+S3_ENDPOINT=
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+S3_PUBLIC_URL=
+R2_ACCOUNT_ID=
+R2_BUCKET=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_PUBLIC_URL=
+CDN_BASE_URL=
+```
+
 ## База
 
 ```ts
@@ -20,7 +57,7 @@ interface DatabaseConfig {
 
 Дефолт файла — `data/katecms.db` относительно `rootDir` приложения. `:memory:` и `file:` URI модуль не переписывает.
 
-Нужен PostgreSQL 15+ (`NULLS NOT DISTINCT` в уникальных индексах). Если `driver: 'postgres'` и `url` пустой, Nuxt-адаптер подставляет `DATABASE_URL`. Ядро само env не читает.
+Нужен PostgreSQL 15+ (`NULLS NOT DISTINCT` в уникальных индексах). Если `driver: 'postgres'` и `url` пустой, адаптер берёт `DATABASE_URL` из таблицы выше.
 
 ```ts
 database: {
@@ -35,7 +72,7 @@ SQLite-файл открывается через `better-sqlite3`, для фа�
 
 ## Медиа
 
-Каталог локальных файлов — `<rootDir>/public/uploads`. Модуль прописывает его в resolved config и не копирует `public/uploads` в серверный бандл (`nitro.ignore`). Для `driver: 's3'` байты уходят в бакет, а ссылка берётся из `s3.publicUrl` или из адреса бакета. Для `driver: 'r2'` байты уходят в Cloudflare R2, а ссылка берётся из `r2.publicUrl`. `cdn.baseUrl`, если задан, подменяет ссылку у любого драйвера и сам файлы не хранит. Ядро само env не читает. Nuxt-адаптер, если поле пустое, подставляет `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID` или `AWS_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` или `AWS_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL`, `CDN_BASE_URL`.
+Каталог локальных файлов — `<rootDir>/public/uploads`. Модуль прописывает его в resolved config и не копирует `public/uploads` в серверный бандл (`nitro.ignore`). Для `driver: 's3'` байты уходят в бакет, а ссылка берётся из `s3.publicUrl` или из адреса бакета. Для `driver: 'r2'` байты уходят в Cloudflare R2, а ссылка берётся из `r2.publicUrl`. `cdn.baseUrl`, если задан, подменяет ссылку у любого драйвера и сам файлы не хранит. Пустые поля этих блоков модуль добирает из переменных в таблице выше.
 
 | Поле | Дефолт | Смысл |
 | --- | --- | --- |

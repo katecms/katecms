@@ -77,10 +77,46 @@ Put a `.env` file next to `nuxt.config.ts`. Nuxt loads it. `@katecms/core` does 
 S3, R2, and CDN variables do not select `media.driver`. Set the driver in config. Form SMTP is stored in the database, not in `.env`.
 
 ```env
-# Production: a random string of at least 32 characters.
+# Copy to .env next to nuxt.config.ts. Nuxt loads that file.
+# In this repository the Nuxt app is playground/, so copy to playground/.env.
+# An empty value is ignored. A katecms config value wins over the variable.
+# These variables do not select media.driver. Set the driver in nuxt.config.ts.
+
+# Signs the katecms_session cookie. Production requires at least 32 characters.
 MIRAICMS_SESSION_PASSWORD=
-MIRAICMS_TRUST_PROXY=1
-DATABASE_URL=postgres://postgres:admin@127.0.0.1:5432/katecms
+
+# How many reverse proxies may append X-Forwarded-For.
+# Unset, 0, false, off: use the socket address.
+# 1, true, on: trust one proxy. An integer N: trust N proxies from the right.
+MIRAICMS_TRUST_PROXY=
+
+# Postgres connection string when driver is postgres and database.url is empty.
+# The SEO and form addons read the same variable.
+DATABASE_URL=
+
+# S3. Fills empty media.s3 fields when driver is s3.
+# Region defaults to us-east-1 when both the config and S3_REGION are empty.
+S3_BUCKET=
+S3_REGION=
+S3_ENDPOINT=
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+S3_PUBLIC_URL=
+
+# Fallbacks for the two S3 keys when S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY are empty.
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+
+# Cloudflare R2. Fills empty media.r2 fields when driver is r2.
+# Without R2_PUBLIC_URL and without CDN_BASE_URL the driver stays local.
+R2_ACCOUNT_ID=
+R2_BUCKET=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_PUBLIC_URL=
+
+# Public file origin. Absolute http:// or https:// URL. Bytes stay on the driver.
+CDN_BASE_URL=
 ```
 
 ## Contents

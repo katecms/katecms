@@ -20,24 +20,7 @@
 
 Сами переменные S3, R2 и CDN не переключают `media.driver`. Драйвер задаётся в конфиге. SMTP форм в `.env` нет: он хранится в базе.
 
-```env
-# В production — случайная строка от 32 символов.
-MIRAICMS_SESSION_PASSWORD=
-MIRAICMS_TRUST_PROXY=1
-DATABASE_URL=postgres://postgres:admin@127.0.0.1:5432/katecms
-S3_BUCKET=
-S3_REGION=
-S3_ENDPOINT=
-S3_ACCESS_KEY_ID=
-S3_SECRET_ACCESS_KEY=
-S3_PUBLIC_URL=
-R2_ACCOUNT_ID=
-R2_BUCKET=
-R2_ACCESS_KEY_ID=
-R2_SECRET_ACCESS_KEY=
-R2_PUBLIC_URL=
-CDN_BASE_URL=
-```
+Полный список с комментариями — в [README](../../README.md#environment). Его копируют в `.env` рядом с `nuxt.config.ts`. Для playground это `playground/.env`.
 
 ## База
 

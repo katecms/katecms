@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: katecms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d katecms"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://postgres:admin@127.0.0.1:5432/katecms
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The workspace skips this install script: a Windows rebuild needs an SDK.
+      # The published package ships a Linux prebuild, and the SQLite tests need it.
+      - name: Allow the SQLite prebuild
+        run: |
+          sed -i 's/better-sqlite3: false/better-sqlite3: true/' pnpm-workspace.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test

@@ -23,7 +23,7 @@
     "publish:form": "pnpm --filter katecms-form-builder publish",
     "publish:seo": "pnpm --filter katecms-seo publish",
     "lint": "eslint .",
-    "test": "pnpm --filter @katecms/core test && pnpm --filter @katecms/core build && pnpm --filter katecms test",
+    "test": "pnpm --filter @katecms/core test && pnpm --filter @katecms/core build && pnpm --filter katecms dev:prepare && pnpm --filter katecms test",
     "test:watch": "pnpm --filter @katecms/core test:watch",
     "test:types": "pnpm --filter @katecms/core typecheck && pnpm --filter katecms test:types",
     "test:basic": "pnpm --filter katecms test:basic",

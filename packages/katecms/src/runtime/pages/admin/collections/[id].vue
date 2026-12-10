@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { $fetch, navigateTo, onBeforeRouteLeave, useHead, useRoute } from '#imports'
-import { buildPublicPath, buildFormValues } from '@katecms/core'
+import { buildFormValues } from '@katecms/core'
+import { publicEntryPath } from '../../../utils/collections'
 import { parseAuthError } from '../../../utils/auth-error'
 import {
   collectionApi,
@@ -56,6 +57,7 @@ const form = reactive<CollectionEntryFormModel>({
   dictionaryIds: {},
 })
 
+const frontPage = ref(false)
 const pageTitle = computed(() => form.title.trim() || 'Edit entry')
 useHead({ title: pageTitle })
 
@@ -93,7 +95,15 @@ const viewUrl = computed(() => {
   const slugPath = parent?.slugPath
     ? `${parent.slugPath}/${form.slug.trim()}`
     : form.slug.trim()
-  const path = buildPublicPath(collection.value?.rewrite, collectionSlug.value, slugPath)
+  const path = publicEntryPath(collection.value, {
+    frontPage: frontPage.value,
+    status: form.status,
+    slugPath,
+    slug: form.slug.trim(),
+  })
+  if (!path || frontPage.value) {
+    return path
+  }
   return form.status === 'published' ? path : `${path}?preview=1`
 })
 
@@ -140,6 +150,7 @@ function applyEntry(res: CollectionEntryResponse) {
     ...(res.entry.fields ?? {}),
   }
   form.dictionaryIds = formDictionarySelection(dictionaryPickers.value, res.entry.dictionaryIds)
+  frontPage.value = res.entry.frontPage === true
   savedStatus.value = res.entry.status
   canUpdate.value = res.canUpdate
   canDelete.value = res.canDelete
@@ -463,6 +474,7 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     :can-update="canUpdate"
     :can-delete="canDelete"
     :saved-status="savedStatus"
+    :front-page="frontPage"
     :revisions="revisions"
     :revisions-loading="revisionsLoading"
     :revisions-error="revisionsError"

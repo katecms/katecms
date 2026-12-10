@@ -397,6 +397,10 @@
 {"n":"hasVariantFormats","k":"fn","p":"packages/core/src/media/image.ts"}
 {"n":"headingTag","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"HeadingTag","k":"type","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
+{"n":"HOMEPAGE_OPTION_KEY","k":"const","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
+{"n":"HomepageChoice","k":"iface","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
+{"n":"homepageCollection","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
+{"n":"homepageSlugPath","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"HTML_ALLOWED_TAGS","k":"const","p":"packages/katecms-form-builder/src/runtime/form/html-policy.ts"}
 {"n":"HTML_BROWSER_ATTRIBUTES","k":"const","p":"packages/katecms-form-builder/src/runtime/form/html-policy.ts"}
 {"n":"HTML_IMAGE_ATTRIBUTES","k":"const","p":"packages/katecms-form-builder/src/runtime/form/html-policy.ts"}
@@ -560,6 +564,7 @@
 {"n":"listEntryRevisions","k":"fn","p":"packages/katecms/src/runtime/server/utils/revisions.ts"}
 {"n":"listForms","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/forms.ts"}
 {"n":"listFormSubmissions","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/submissions.ts"}
+{"n":"listHomepageEntries","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"listMedia","k":"fn","p":"packages/core/src/database/queries/media.ts"}
 {"n":"listMediaMonths","k":"fn","p":"packages/katecms/src/runtime/server/utils/media-list.ts"}
 {"n":"listOptions","k":"fn","p":"packages/core/src/database/queries/options.ts"}
@@ -571,6 +576,7 @@
 {"n":"loadAssignedEntryDictionaries","k":"fn","p":"packages/katecms/src/runtime/server/utils/dictionaries.ts"}
 {"n":"loadCollectionDictionaryPickers","k":"fn","p":"packages/katecms/src/runtime/server/utils/dictionaries.ts"}
 {"n":"loadCollectionSlugPath","k":"fn","p":"packages/core/src/database/queries/collections.ts"}
+{"n":"loadHomepage","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"localUtcOffsetMinutes","k":"fn","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
 {"n":"MailSettings","k":"iface","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
 {"n":"matchCollectionArchive","k":"fn","p":"packages/core/src/rewrite.ts"}
@@ -698,6 +704,7 @@
 {"n":"prepareUploadKey","k":"fn","p":"packages/core/src/media/filename.ts"}
 {"n":"provideKateCmsFieldErrors","k":"fn","p":"packages/katecms/src/runtime/utils/field-errors.ts"}
 {"n":"provideKateCmsFieldValues","k":"fn","p":"packages/katecms/src/runtime/utils/field-values.ts"}
+{"n":"publicCollectionChoices","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"PublicCollectionNav","k":"iface","p":"packages/katecms/src/runtime/utils/collections.ts"}
 {"n":"PublicDictionaryNav","k":"iface","p":"packages/katecms/src/runtime/utils/dictionaries.ts"}
 {"n":"PublicDictionaryTerm","k":"iface","p":"packages/katecms/src/runtime/utils/collections.ts"}
@@ -736,6 +743,7 @@
 {"n":"readFields","k":"fn","p":"packages/katecms/src/runtime/server/utils/collections.ts"}
 {"n":"readForm","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/forms.ts"}
 {"n":"readFormSubmission","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/submissions.ts"}
+{"n":"readHomepageValue","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"readImageSize","k":"fn","p":"packages/core/src/media/filename.ts"}
 {"n":"readListStatus","k":"fn","p":"packages/katecms/src/runtime/server/utils/collections.ts"}
 {"n":"readMailSettings","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/mail.ts"}
@@ -878,6 +886,7 @@
 {"n":"sanitizeHtmlInBrowser","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/html.browser.ts"}
 {"n":"sanitizeHtmlOnServer","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/html-registry.ts"}
 {"n":"saveFormFile","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/uploads.ts"}
+{"n":"saveHomepage","k":"fn","p":"packages/katecms/src/runtime/server/utils/homepage.ts"}
 {"n":"saveRedirect","k":"fn","p":"packages/katecms-seo/src/runtime/server/utils/redirects.ts"}
 {"n":"scheduleBackground","k":"fn","p":"packages/katecms/src/runtime/server/utils/media.ts"}
 {"n":"ScopedRights","k":"type","p":"packages/core/src/config/types/roles.ts"}

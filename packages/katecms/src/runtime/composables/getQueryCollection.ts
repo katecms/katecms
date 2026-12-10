@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useAsyncData, useRequestFetch, useRoute } from '#imports'
-import { buildPublicPath } from '@katecms/core'
+import { publicEntryPath } from '../utils/collections'
 import type { CollectionOrderField, DictionaryQuery, FieldsQuery } from '@katecms/core'
 import type { AdminEntry, QueryCollectionResponse } from '../utils/collections'
 import { isTruthyQueryParam, parsePublicStatusParam } from '../utils/preview'
@@ -304,10 +304,7 @@ export async function getQueryCollection(options: GetQueryCollectionOptions) {
 
   function permalink(item: AdminEntry): string | null {
     const meta = collections.value.find(entry => entry.slug === item.type)
-    if (!meta || !meta.public) {
-      return null
-    }
-    return buildPublicPath(meta.rewrite, meta.slug, item.slugPath || item.slug)
+    return publicEntryPath(meta, item)
   }
 
   return {

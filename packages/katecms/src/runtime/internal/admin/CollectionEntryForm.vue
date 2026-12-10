@@ -43,6 +43,8 @@ const props = defineProps<{
   revisions?: EntryRevisionItem[]
   revisionsLoading?: boolean
   revisionsError?: string
+  /** The entry is the site homepage. Title then shows an append. */
+  frontPage?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -283,7 +285,12 @@ const menuOrderField = {
   instructions: 'Lower numbers appear first in lists.',
 }
 
-const titleField = { type: 'text' as const, label: 'Title', required: true }
+const titleField = computed(() => ({
+  type: 'text' as const,
+  label: 'Title',
+  required: true,
+  ...(props.frontPage ? { append: 'Homepage' } : {}),
+}))
 const slugField = { type: 'text' as const, label: 'Slug', required: true }
 
 let syncingFromParent = false

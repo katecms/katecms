@@ -19,6 +19,7 @@ import {
   loadCollectionDictionaryPickers,
   selectedDictionaryIds,
 } from '../../../../utils/dictionaries'
+import { frontPageFlag, loadHomepage } from '../../../../utils/homepage'
 
 /** Fetch a single collection entry (including trash). */
 export default defineEventHandler(async (event): Promise<CollectionEntryResponse> => {
@@ -40,9 +41,14 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
   const meta = toCollectionMeta(collectionSlug, def)
   const pickers = await loadCollectionDictionaryPickers(db, collectionSlug)
   const dictionaryIds = await selectedDictionaryIds(db, id, pickers)
+  const homepage = await loadHomepage(db)
   const response: CollectionEntryResponse = {
     collection: meta,
-    entry: toAdminEntry(row, slugPath, { ...flags, dictionaryIds }),
+    entry: toAdminEntry(row, slugPath, {
+      ...flags,
+      dictionaryIds,
+      ...frontPageFlag(homepage, row),
+    }),
     canUpdate: flags.canUpdate,
     canDelete: flags.canDelete,
     dictionaries: pickers,

@@ -109,6 +109,7 @@ export function toAdminEntry(
     authorName?: string | null
     dictionaryIds?: Record<string, number[]>
     dictionaries?: Record<string, PublicDictionaryTerm[]>
+    frontPage?: boolean
   },
 ): AdminEntry {
   return {

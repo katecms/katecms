@@ -34,6 +34,7 @@ import {
   toCollectionMeta,
 } from '../../utils/collections'
 import { loadAssignedEntryDictionaries } from '../../utils/dictionaries'
+import { frontPageFlag, loadHomepage } from '../../utils/homepage'
 import {
   isTruthyQueryParam,
   parsePublicStatusParam,
@@ -296,13 +297,14 @@ export default defineEventHandler(async (event): Promise<QueryCollectionResponse
   }
 
   const db = getDb()
-  const [rows, total, pathRows] = await Promise.all([
+  const [rows, total, pathRows, homepage] = await Promise.all([
     queryCollections(db, filters),
     countQueryCollections(db, filters),
     db.selectFrom('collections')
       .select(['id', 'slug', 'parent_id', 'type'])
       .where('type', 'in', types)
       .execute(),
+    loadHomepage(db),
   ])
 
   const pathsByType = new Map<string, ReturnType<typeof buildSlugPathMap>>()
@@ -315,7 +317,10 @@ export default defineEventHandler(async (event): Promise<QueryCollectionResponse
 
   const entries = await Promise.all(rows.map(async (row) => {
     const dictionaries = await loadAssignedEntryDictionaries(db, row.id, row.type)
-    return toAdminEntry(row, pathsByType.get(row.type)?.get(row.id) ?? row.slug, { dictionaries })
+    return toAdminEntry(row, pathsByType.get(row.type)?.get(row.id) ?? row.slug, {
+      dictionaries,
+      ...frontPageFlag(homepage, row),
+    })
   }))
 
   return {

@@ -27,6 +27,7 @@ import {
   collectionRevisionsEnabled,
 } from '../../../../utils/collections'
 import type { CollectionEntryResponse } from '../../../../../utils/collections'
+import { frontPageFlag, loadHomepage } from '../../../../utils/homepage'
 import {
   applyDictionaryAssignments,
   loadCollectionDictionaryPickers,
@@ -138,9 +139,14 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     if (trackRevisions && previous) {
       await recordEntryRevision(db, id, actor.id, previous, entryRevisionSnapshot(row, dictionaryIds))
     }
+    const homepage = await loadHomepage(db)
     const response: CollectionEntryResponse = {
       collection: meta,
-      entry: toAdminEntry(row, slugPath, { ...flags, dictionaryIds }),
+      entry: toAdminEntry(row, slugPath, {
+        ...flags,
+        dictionaryIds,
+        ...frontPageFlag(homepage, row),
+      }),
       canUpdate: flags.canUpdate,
       canDelete: flags.canDelete,
       dictionaries: pickers,

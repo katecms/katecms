@@ -32,6 +32,7 @@ import {
 } from '../../../utils/collections'
 import type { CollectionListResponse } from '../../../../utils/collections'
 import { loadCollectionDictionaryPickers } from '../../../utils/dictionaries'
+import { frontPageFlag, loadHomepage } from '../../../utils/homepage'
 
 function pageCollectionTree<T>(
   tree: Array<{ row: T, depth: number }>,
@@ -144,6 +145,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
   const authorNameById = new Map(
     authors.map(user => [user.id, user.name?.trim() || user.email]),
   )
+  const homepage = await loadHomepage(db)
 
   const response: CollectionListResponse = {
     collection: meta,
@@ -154,6 +156,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
         ...entryFlags(actor, row, roles),
         authorName: row.author_id != null ? (authorNameById.get(row.author_id) ?? null) : null,
         ...(meta.hierarchical ? { depth } : {}),
+        ...frontPageFlag(homepage, row),
       },
     )),
     counts,

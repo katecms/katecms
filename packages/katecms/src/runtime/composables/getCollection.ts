@@ -1,6 +1,7 @@
 import { computed, getCurrentInstance } from 'vue'
-import { /* createError, */ useAsyncData, useNuxtApp, useRequestFetch, useRoute } from '#imports'
-import { buildPublicPath, resolveArchivePath } from '@katecms/core'
+import { /* createError, */ navigateTo, useAsyncData, useNuxtApp, useRequestFetch, useRoute } from '#imports'
+import { resolveArchivePath } from '@katecms/core'
+import { publicEntryPath } from '../utils/collections'
 import type { AdminEntry, ResolveResponse } from '../utils/collections'
 import { isTruthyQueryParam, parsePublicStatusParam } from '../utils/preview'
 import { MIRAICMS_COLLECTION_HOOK } from './useKateCmsExtensions'
@@ -166,6 +167,16 @@ export async function getCollection(options: GetCollectionOptions = {}) {
   if (resolved.kind === 'term' && !resolved.term) {
     return []
   }
+  if (
+    tracksDocument
+    && resolved.kind === 'entry'
+    && resolved.entry.frontPage
+    && !samePublicPath(path.value, '/')
+  ) {
+    const target = resolved.entry.status === 'draft' ? '/?preview=1' : '/'
+    await nuxtApp.runWithContext(() => navigateTo(target, { redirectCode: 301 }))
+    return []
+  }
 
   const kind = computed(() => data.value?.kind ?? 'entry')
   const isArchive = computed(() => data.value?.kind === 'archive')
@@ -211,15 +222,11 @@ export async function getCollection(options: GetCollectionOptions = {}) {
     if (!resolvedEntry) {
       return null
     }
-    return buildPublicPath(meta.rewrite, meta.slug, resolvedEntry.slugPath || resolvedEntry.slug)
+    return publicEntryPath(meta, resolvedEntry)
   })
 
   function permalink(item: AdminEntry): string | null {
-    const meta = collection.value
-    if (!meta || !meta.public) {
-      return null
-    }
-    return buildPublicPath(meta.rewrite, meta.slug, item.slugPath || item.slug)
+    return publicEntryPath(collection.value, item)
   }
 
   if (tracksDocument && caller && !collectionHookTargets.has(caller)) {

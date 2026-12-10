@@ -1,3 +1,4 @@
+import { buildPublicPath } from '@katecms/core'
 import type { CollectionStatus, CollectionStatusCounts, Fields } from '@katecms/core'
 
 /** Collection definition exposed to the admin UI (from CMS config). */
@@ -54,6 +55,22 @@ export interface AdminEntry {
   dictionaryIds?: Record<string, number[]>
   /** Assigned terms keyed by dictionary slug (public resolve). */
   dictionaries?: Record<string, PublicDictionaryTerm[]>
+  /** This published entry is the site homepage. */
+  frontPage?: boolean
+}
+
+/** Public URL of an entry. The homepage entry is always `/`. */
+export function publicEntryPath(
+  meta: { public: boolean, rewrite?: string, slug: string } | null | undefined,
+  entry: { frontPage?: boolean, status?: string, slugPath?: string, slug: string },
+): string | null {
+  if (!meta?.public) {
+    return null
+  }
+  if (entry.frontPage) {
+    return entry.status === 'draft' ? '/?preview=1' : '/'
+  }
+  return buildPublicPath(meta.rewrite, meta.slug, entry.slugPath || entry.slug)
 }
 
 /** One saved version of a collection entry, without the field payload. */

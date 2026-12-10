@@ -145,6 +145,15 @@ const groups = computed<MenuGroup[]>(() => {
         icon: USERS_ICON,
         active: isActive(paths.users),
       },
+      ...(visibleAccess.value.has('options')
+        ? [{
+            key: 'settings',
+            label: 'Settings',
+            to: paths.settings,
+            icon: OPTIONS_ICON,
+            active: isActive(paths.settings),
+          }]
+        : []),
       ...extraMenu.value.flatMap((item) => {
         if (item.access && !visibleAccess.value.has(item.access)) {
           return []

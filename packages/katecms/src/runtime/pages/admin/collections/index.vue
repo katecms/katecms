@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { $fetch, navigateTo, useHead, useRoute } from '#imports'
-import { buildPublicPath } from '@katecms/core'
+import { publicEntryPath } from '../../../utils/collections'
 import type { CollectionStatus, SelectModelValue } from '@katecms/core'
 
 const COLLECTION_LIST_SORTS = [
@@ -138,23 +138,17 @@ watch(searchQuery, (value) => {
 }, { immediate: true })
 
 function viewUrl(entry: AdminEntry): string | null {
-  if (collection.value?.public === false) {
-    return null
+  const path = publicEntryPath(collection.value, entry)
+  if (!path || entry.frontPage) {
+    return path
   }
-  const path = buildPublicPath(
-    collection.value?.rewrite,
-    collectionSlug.value,
-    entry.slugPath || entry.slug,
-  )
   return entry.status === 'draft' ? `${path}?preview=1` : path
 }
 
 function entryListTitle(entry: AdminEntry): string {
   const depth = collection.value?.hierarchical ? (entry.depth ?? 0) : 0
-  if (depth < 1) {
-    return entry.title
-  }
-  return `${'— '.repeat(depth)}${entry.title}`
+  const title = depth < 1 ? entry.title : `${'— '.repeat(depth)}${entry.title}`
+  return entry.frontPage ? `${title} — Front Page` : title
 }
 
 function formatListDate(iso: string): string {
@@ -835,6 +829,10 @@ $root: '.katecms-collection-list';
       > [role='cell'] {
         min-width: 0;
         padding: math-rem(10) math-rem(14);
+      }
+
+      &:nth-child(odd) {
+        background-color: $color-bg;
       }
 
       &--head {

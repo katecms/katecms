@@ -15,6 +15,7 @@ import {
   readStringList,
   toPickerEntry,
 } from '../../../utils/relation'
+import { isHomepageEntry, loadHomepage } from '../../../utils/homepage'
 
 /**
  * Collection entries for `post_object`, `page_link`, and `relationship`.
@@ -38,6 +39,7 @@ export default defineEventHandler(async (event) => {
   const search = typeof query.q === 'string' ? query.q.trim() : ''
   const imageFields = readStringList(query.elements)
   const db = getDb()
+  const homepage = await loadHomepage(db)
   const entries = []
 
   for (const slug of readable) {
@@ -79,10 +81,14 @@ export default defineEventHandler(async (event) => {
     }
     const paths = pathMapForRows(rows)
     for (const row of filtered) {
-      entries.push(toPickerEntry(row, def, paths.get(row.id) ?? row.slug, {
+      const entry = toPickerEntry(row, def, paths.get(row.id) ?? row.slug, {
         featuredImage: imageFields.length ? pickFeaturedImage(row.fields, imageFields) : undefined,
         termIds: termIdsByEntry.get(row.id) ?? [],
-      }))
+      })
+      if (entry.url && isHomepageEntry(homepage, row)) {
+        entry.url = '/'
+      }
+      entries.push(entry)
     }
   }
 

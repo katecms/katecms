@@ -30,6 +30,7 @@ import {
   collectionRevisionsEnabled,
 } from '../../../../../utils/collections'
 import type { CollectionEntryResponse } from '../../../../../../utils/collections'
+import { frontPageFlag, loadHomepage } from '../../../../../utils/homepage'
 import {
   applyDictionaryAssignments,
   loadCollectionDictionaryPickers,
@@ -106,9 +107,14 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     const slugPath = (await loadCollectionSlugPath(db, collectionSlug, id)) || row.slug
     const flags = entryFlags(actor, row, roles)
     const meta = toCollectionMeta(collectionSlug, def)
+    const homepage = await loadHomepage(db)
     const response: CollectionEntryResponse = {
       collection: meta,
-      entry: toAdminEntry(row, slugPath, { ...flags, dictionaryIds }),
+      entry: toAdminEntry(row, slugPath, {
+        ...flags,
+        dictionaryIds,
+        ...frontPageFlag(homepage, row),
+      }),
       canUpdate: flags.canUpdate,
       canDelete: flags.canDelete,
       dictionaries: pickers,

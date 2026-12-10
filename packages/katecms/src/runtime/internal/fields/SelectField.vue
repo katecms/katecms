@@ -13,8 +13,10 @@ type SelectFieldConfig = Extract<Field, { type: 'select' }>
 const props = withDefaults(defineProps<{
   fieldKey: string
   field?: SelectFieldConfig
+  disabled?: boolean
 }>(), {
   field: () => ({ type: 'select', label: '', choices: [] }),
+  disabled: false,
 })
 
 const model = defineModel<unknown>()
@@ -112,6 +114,7 @@ onMounted(() => {
       :selected-opt-clearable="field?.clearable || !!field?.allowNull"
       :selected-opt-image="showOptionImages"
       :option-icon="showOptionImages"
+      :disabled="disabled"
       :aria-label="field?.label || fieldKey"
     />
   </KateCmsFieldWrapper>

@@ -6,9 +6,12 @@ import {
   collectionListPaging,
   collectionPerPage,
   countCollections,
+  findCollectionById,
   findCollectionBySlugPath,
   listCollections,
+  loadCollectionSlugPath,
   matchPublicCollectionRoute,
+  normalizePublicPath,
 } from '@katecms/core'
 import type { CollectionListStatus, CollectionStatus } from '@katecms/core'
 import { getDb } from '../../utils/db'
@@ -24,6 +27,7 @@ import {
 } from '../../utils/collections'
 import { loadAssignedEntryDictionaries } from '../../utils/dictionaries'
 import { resolvePublicDictionaryTerm } from '../../utils/public-term'
+import { frontPageFlag, loadHomepage } from '../../utils/homepage'
 import {
   isTruthyQueryParam,
   parsePublicStatusParam,
@@ -41,6 +45,47 @@ function listStatusFromPublic(statuses: CollectionStatus[]): CollectionListStatu
     return 'draft'
   }
   return 'published'
+}
+
+async function resolveHomepage(
+  event: Parameters<typeof getCurrentUser>[0],
+  query: Record<string, unknown>,
+  collections: ReturnType<typeof getCollections>,
+): Promise<ResolveResponse | null> {
+  const db = getDb()
+  const choice = await loadHomepage(db)
+  if (!choice) {
+    return null
+  }
+  const def = collections[choice.collection]
+  if (!def || def.public === false) {
+    return null
+  }
+  const previewRequested = isTruthyQueryParam(query.preview)
+  const actor = previewRequested ? await getCurrentUser(event) : null
+  const roles = useRuntimeConfig().katecms?.roles ?? {}
+  const previewAllowed = actor != null
+    && can(actor, 'collections', 'read', { roles, scope: choice.collection })
+  const { statuses, preview } = resolvePublicStatuses({
+    previewRequested,
+    previewAllowed,
+    requested: parsePublicStatusParam(query.status),
+  })
+  const row = await findCollectionById(db, choice.id)
+  if (!row || row.type !== choice.collection || !statuses.includes(row.status)) {
+    return null
+  }
+  const slugPath = await loadCollectionSlugPath(db, choice.collection, row.id)
+  const dictionaries = await loadAssignedEntryDictionaries(db, row.id, choice.collection)
+  return {
+    kind: 'entry',
+    collection: toCollectionMeta(choice.collection, def),
+    entry: toAdminEntry(row, slugPath || row.slug, {
+      dictionaries,
+      ...frontPageFlag(choice, row),
+    }),
+    preview,
+  }
 }
 
 /**
@@ -65,6 +110,14 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
   }
 
   const collections = getCollections()
+  const normalized = normalizePublicPath(path)
+  if (normalized === '/') {
+    const homepage = await resolveHomepage(event, query, collections)
+    if (homepage) {
+      return homepage
+    }
+  }
+
   const matched = matchPublicCollectionRoute(collections, path)
   if (!matched) {
     const db = getDb()
@@ -93,6 +146,7 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
   })
 
   const db = getDb()
+  const homepage = await loadHomepage(db)
   const meta = toCollectionMeta(matched.collectionSlug, def)
 
   if (matched.kind === 'archive') {
@@ -113,7 +167,10 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
     const paths = buildSlugPathMap(pathRows)
     const entries = await Promise.all(rows.map(async (row) => {
       const dictionaries = await loadAssignedEntryDictionaries(db, row.id, matched.collectionSlug)
-      return toAdminEntry(row, paths.get(row.id) ?? row.slug, { dictionaries })
+      return toAdminEntry(row, paths.get(row.id) ?? row.slug, {
+        dictionaries,
+        ...frontPageFlag(homepage, row),
+      })
     }))
 
     return {
@@ -142,7 +199,10 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
   return {
     kind: 'entry',
     collection: meta,
-    entry: toAdminEntry(row, matched.slugPath, { dictionaries }),
+    entry: toAdminEntry(row, matched.slugPath, {
+      dictionaries,
+      ...frontPageFlag(homepage, row),
+    }),
     preview,
   }
 })

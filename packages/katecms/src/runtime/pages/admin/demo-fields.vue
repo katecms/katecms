@@ -761,8 +761,22 @@ const fields: Fields = {
   },
 }
 
-const values = reactive<Record<string, unknown>>(buildFormValues(fields))
+type DemoFieldValue = string | number | boolean | null | undefined | object
+
+const values = reactive(buildFormValues(fields) as Record<string, DemoFieldValue>)
 provideKateCmsFieldValues(values)
+
+function demoValue(key: string): DemoFieldValue {
+  return values[key]
+}
+
+function setDemoValue(key: string, value: DemoFieldValue) {
+  values[key] = value
+}
+
+function demoSnapshot(): Record<string, DemoFieldValue> {
+  return { ...values }
+}
 
 const visibleFields = computed(() =>
   Object.entries(fields).filter(([, field]) =>
@@ -1198,9 +1212,10 @@ const sidebarFields = computed(() =>
         >
           <component
             :is="resolveField(field.type)"
-            v-model="values[key]"
+            :model-value="demoValue(key)"
             :field-key="key"
             :field="field"
+            @update:model-value="setDemoValue(key, $event)"
           />
         </div>
       </div>
@@ -1213,15 +1228,16 @@ const sidebarFields = computed(() =>
           :is="resolveField(field.type)"
           v-for="[key, field] in sidebarFields"
           :key="key"
-          v-model="values[key]"
+          :model-value="demoValue(key)"
           :field-key="key"
           :field="field"
+          @update:model-value="setDemoValue(key, $event)"
         />
       </div>
     </div>
 
     <div :class="[`${rootClass}__values`]">
-      {{ values }}
+      {{ demoSnapshot() }}
     </div>
   </div>
 </template>

@@ -303,6 +303,16 @@ export default defineNuxtModule<KateCmsConfig>({
       handler: resolver.resolve('./runtime/server/api/_katecms/auth/state.get'),
     })
     addServerHandler({
+      route: '/api/_katecms/settings',
+      method: 'get',
+      handler: resolver.resolve('./runtime/server/api/_katecms/settings.get'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/settings',
+      method: 'patch',
+      handler: resolver.resolve('./runtime/server/api/_katecms/settings.patch'),
+    })
+    addServerHandler({
       route: '/api/_katecms/menu',
       method: 'get',
       handler: resolver.resolve('./runtime/server/api/_katecms/menu.get'),
@@ -564,6 +574,11 @@ export default defineNuxtModule<KateCmsConfig>({
               name: 'admin-dictionaries-id',
               path: 'dictionaries/:dictionary/:id',
               file: resolver.resolve('./runtime/pages/admin/dictionaries/[id].vue'),
+            },
+            {
+              name: 'admin-settings',
+              path: 'settings',
+              file: resolver.resolve('./runtime/pages/admin/settings.vue'),
             },
             {
               name: 'admin-options',

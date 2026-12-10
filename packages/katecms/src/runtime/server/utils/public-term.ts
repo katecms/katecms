@@ -12,6 +12,7 @@ import type { Database } from '@katecms/core'
 import type { PublicDictionaryTerm, ResolveTermResponse } from '../../utils/collections'
 import { getCollections } from './collections'
 import { getDictionaries } from './dictionaries'
+import { isHomepageEntry, loadHomepage } from './homepage'
 
 /**
  * Public term URL follows the dictionary `rewrite` (`/{dictionary}/%name%` by default).
@@ -52,6 +53,7 @@ export async function resolvePublicDictionaryTerm(
   }
   const linked = await listCollectionsByDictionary(db, row.id)
   const collections = getCollections()
+  const homepage = await loadHomepage(db)
   const entries: ResolveTermResponse['entries'] = []
   const types = [...new Set(linked.filter(item => item.status === 'published').map(item => item.type))]
   for (const collectionType of types) {
@@ -77,7 +79,9 @@ export async function resolvePublicDictionaryTerm(
       entries.push({
         id: item.id,
         title: item.title,
-        path: buildPublicPath(collection.rewrite, collectionType, itemPath),
+        path: isHomepageEntry(homepage, { id: item.id, type: item.type })
+          ? '/'
+          : buildPublicPath(collection.rewrite, collectionType, itemPath),
       })
     }
   }

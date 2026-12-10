@@ -272,6 +272,10 @@ $root: '.katecms-users';
         overflow-wrap: anywhere;
       }
 
+      &:nth-child(odd) {
+        background-color: $color-bg;
+      }
+
       &--head {
         flex-shrink: 0;
         background: $color-bg;

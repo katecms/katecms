@@ -115,7 +115,7 @@ export default defineNuxtConfig({
           singularName: 'Page', // название для одной записи этого типа, default: labels.singularName = labels.name
         },
         hierarchical: true, // default: false
-        autosave: true, // новая запись: уход → черновик; сохранённая: подтверждение
+        autosave: true, // новая запись: уход → черновик
         public: false, // default: true; false — страница записи/архива не работает, View в админке скрыт
         rewrite: '/inf/%name%', // нужно добавить чтобы можно было определить ЧПУ
         has_archive: true, // default: false; true — архив /inf; строка 'typepage' → /typepage

@@ -10,7 +10,7 @@
 | `labels.singularName` | `string` | `labels.name` | Одна запись |
 | `icon` | `string` | иконка модуля | Inline SVG в меню. Пустая или не-SVG строка заменяется дефолтом на стороне меню |
 | `hierarchical` | `boolean` | `false` | Дерево через `parent_id`. В URL `%name%` может быть `parent/child` |
-| `autosave` | `boolean` | `false` | Уход с **новой** несохранённой записи пишет `draft`. Уже сохранённые записи спрашивают подтверждение |
+| `autosave` | `boolean` | `false` | Уход с **новой** несохранённой записи пишет `draft`. Уже сохранённая запись с несохранёнными правками спрашивает подтверждение в любом случае |
 | `revisions` | `boolean` | включено, пока не задано `false` | Снимок при создании и изменении и вкладка Revisions в редакторе |
 | `public` | `boolean` | `true` | `false`: пункт в админке остаётся, публичные URL записи и архива не резолвятся, ссылка View скрыта. `getCollection` / `getQueryCollection` такую коллекцию не отдают |
 | `has_archive` | `boolean \| string` | `false` | `true` — архив по префиксу rewrite (`/inf/%name%` → `/inf`). Строка — свой путь (`'typepage'` → `/typepage`) |

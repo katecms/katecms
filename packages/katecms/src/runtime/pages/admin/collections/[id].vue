@@ -2,12 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { $fetch, navigateTo, onBeforeRouteLeave, useHead, useRoute } from '#imports'
 import { buildFormValues } from '@katecms/core'
-import { publicEntryPath } from '../../../utils/collections'
-import { parseAuthError } from '../../../utils/auth-error'
 import {
+  publicEntryPath,
   collectionApi,
-  formDictionarySelection,
-} from '../../../utils/collections'
+  formDictionarySelection } from '../../../utils/collections'
+import { parseAuthError } from '../../../utils/auth-error'
+
 import type {
   AdminCollectionMeta,
   CollectionDictionaryPicker,
@@ -216,8 +216,7 @@ async function persist(patch: Record<string, unknown>): Promise<CollectionEntryR
 }
 
 function shouldConfirmLeave(): boolean {
-  return Boolean(collection.value?.autosave)
-    && dirty.value
+  return dirty.value
     && found.value
     && canUpdate.value
     && savedStatus.value !== 'trash'

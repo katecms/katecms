@@ -1,18 +1,24 @@
 import type { Fields } from './fields'
+import type { TranslatableText } from '../translate'
+
+export type LabelText = string | TranslatableText
 
 export interface CollectionLabels {
   /** Plural label for the collection (e.g. `Pages`). */
-  name: string
+  name: LabelText
   /** Singular label for one entry. Defaults to `labels.name` when omitted. */
-  singularName?: string
+  singularName?: LabelText
 }
 
 /**
  * Definition of a collection type in CMS config.
  * Distinct from the database row type {@link Collection} exported from `core/database`.
  */
+export type LocalizedCollectionLabels = CollectionLabels | Record<string, CollectionLabels>
+
 export interface CollectionDefinition {
-  labels: CollectionLabels
+  /** Menu labels. A string object is the default language; a map is keyed by locale code. */
+  labels: LocalizedCollectionLabels
   icon?: string
   /** Enable parent/child nesting (uses the `parent_id` column). Default: false. */
   hierarchical?: boolean

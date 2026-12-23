@@ -38,6 +38,8 @@ export interface TermOrderField {
 export interface QueryTermsOptions {
   /** Dictionary slugs (`dictionaries.type`). */
   dictionaries: string[]
+  /** When set, only terms of this content language. */
+  locale?: string
   /**
    * Page size. Omitted or `-1` returns every match.
    * Applied after filters, together with `offset`.
@@ -391,10 +393,15 @@ export async function queryTerms(
     return empty
   }
 
-  const rows = await db
+  let listQuery = db
     .selectFrom('dictionaries')
     .selectAll()
     .where('type', 'in', types)
+  const locale = options.locale?.trim()
+  if (locale) {
+    listQuery = listQuery.where('locale', '=', locale)
+  }
+  const rows = await listQuery
     .orderBy('id', 'asc')
     .execute()
   if (rows.length === 0) {
@@ -407,6 +414,9 @@ export async function queryTerms(
       .selectFrom('dictionaries')
       .select('id')
       .where('type', 'in', types)
+    if (locale) {
+      idQuery = idQuery.where('locale', '=', locale)
+    }
     idQuery = applyFieldsQueryFilters(db, idQuery, options.fieldsQuery)
     allowed = new Set((await idQuery.execute()).map(row => row.id))
   }

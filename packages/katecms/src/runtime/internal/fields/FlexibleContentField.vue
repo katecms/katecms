@@ -11,6 +11,7 @@ import {
 } from '@katecms/core'
 import type { Field } from '@katecms/core'
 import { resolveField } from '../../utils/helpers'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type FlexibleContentFieldConfig = Extract<Field, { type: 'flexible_content' }>
 type FlexibleLayoutConfig = FlexibleContentFieldConfig['layouts'][string]
@@ -32,7 +33,8 @@ const hasLayouts = computed(() => layoutEntries.value.length > 0)
 const firstLayoutId = computed(() => layoutEntries.value[0]?.[0])
 
 const maxRows = computed(() => props.field?.max)
-const buttonLabel = computed(() => props.field?.buttonLabel || 'Add layout')
+const { t } = useAdminI18n()
+const buttonLabel = computed(() => props.field?.buttonLabel || t('Add layout'))
 
 const rows = ref<Record<string, unknown>[]>([])
 const canAdd = computed(() => maxRows.value == null || rows.value.length < maxRows.value)
@@ -753,8 +755,8 @@ onBeforeUnmount(() => {
               <button
                 :class="`${rootClass}__handle`"
                 type="button"
-                aria-label="Drag to reorder"
-                title="Drag to reorder"
+                :aria-label="t('Drag to reorder')"
+                :title="t('Drag to reorder')"
                 @mousedown="onHandleMouseDown(index, $event)"
               >
                 <span
@@ -771,8 +773,8 @@ onBeforeUnmount(() => {
                 type="button"
                 :class="`${rootClass}__btn`"
                 :disabled="!canAdd"
-                aria-label="Add layout before"
-                title="Add layout before"
+                :aria-label="t('Add layout before')"
+                :title="t('Add layout before')"
                 @click="openLayoutPicker(index)"
               >
                 <svg
@@ -789,8 +791,8 @@ onBeforeUnmount(() => {
                 type="button"
                 :class="`${rootClass}__btn`"
                 :disabled="!view.canDuplicate"
-                aria-label="Duplicate row"
-                title="Duplicate row"
+                :aria-label="t('Duplicate row')"
+                :title="t('Duplicate row')"
                 @click="duplicateRow(index)"
               >
                 <svg
@@ -807,8 +809,8 @@ onBeforeUnmount(() => {
                 type="button"
                 :class="`${rootClass}__btn`"
                 :disabled="!view.canRemove"
-                aria-label="Remove row"
-                title="Remove row"
+                :aria-label="t('Remove row')"
+                :title="t('Remove row')"
                 @click="removeRow(index)"
               >
                 <svg
@@ -823,8 +825,8 @@ onBeforeUnmount(() => {
                 type="button"
                 :class="`${rootClass}__btn`"
                 :disabled="index === 0"
-                aria-label="Move up"
-                title="Move up"
+                :aria-label="t('Move up')"
+                :title="t('Move up')"
                 @click="moveRow(index, -1)"
               >
                 <svg
@@ -841,8 +843,8 @@ onBeforeUnmount(() => {
                 type="button"
                 :class="`${rootClass}__btn`"
                 :disabled="index === rows.length - 1"
-                aria-label="Move down"
-                title="Move down"
+                :aria-label="t('Move down')"
+                :title="t('Move down')"
                 @click="moveRow(index, 1)"
               >
                 <svg
@@ -858,8 +860,8 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 :class="`${rootClass}__btn`"
-                :aria-label="view.expanded ? 'Collapse row' : 'Expand row'"
-                :title="view.expanded ? 'Collapse row' : 'Expand row'"
+                :aria-label="view.expanded ? t('Collapse row') : t('Expand row')"
+                :title="view.expanded ? t('Collapse row') : t('Expand row')"
                 :aria-expanded="view.expanded"
                 @click="toggleRow(index)"
               >
@@ -948,18 +950,18 @@ onBeforeUnmount(() => {
         :class="`${rootClass}__picker`"
         role="dialog"
         aria-modal="true"
-        aria-label="Select a layout"
+        :aria-label="t('Select a layout')"
         @click.self="closeLayoutPicker"
       >
         <div :class="`${rootClass}__picker-dialog`">
           <div :class="`${rootClass}__picker-head`">
             <div :class="`${rootClass}__picker-title`">
-              Choose a block
+              {{ t('Choose a block') }}
             </div>
             <KateCmsUiButton
               tag="button"
               :variant="['tertiary', 'small', 'icon']"
-              aria-label="Close"
+              :aria-label="t('Close')"
               @click="closeLayoutPicker"
             >
               <svg

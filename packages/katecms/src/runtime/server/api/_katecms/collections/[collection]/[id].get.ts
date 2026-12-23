@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { findCollectionById, listCollectionParentOptions, loadCollectionSlugPath } from '@katecms/core'
+import { findCollectionById, listCollectionParentOptions, listCollectionTranslations, loadCollectionSlugPath } from '@katecms/core'
 import { getDb } from '../../../../utils/db'
 import { requireUser } from '../../../../utils/session'
 import { requirePermission } from '../../../../utils/permissions'
@@ -41,7 +41,8 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
   const meta = toCollectionMeta(collectionSlug, def)
   const pickers = await loadCollectionDictionaryPickers(db, collectionSlug)
   const dictionaryIds = await selectedDictionaryIds(db, id, pickers)
-  const homepage = await loadHomepage(db)
+  const homepage = await loadHomepage(db, row.locale)
+  const translations = await listCollectionTranslations(db, row.translation_group)
   const response: CollectionEntryResponse = {
     collection: meta,
     entry: toAdminEntry(row, slugPath, {
@@ -52,10 +53,11 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     canUpdate: flags.canUpdate,
     canDelete: flags.canDelete,
     dictionaries: pickers,
+    translations: translations.map(item => ({ locale: item.locale, id: item.id, status: item.status })),
   }
 
   if (meta.hierarchical) {
-    const parents = await listCollectionParentOptions(db, collectionSlug, id)
+    const parents = await listCollectionParentOptions(db, collectionSlug, id, row.locale)
     response.parents = parents.map(toParentOption)
   }
 

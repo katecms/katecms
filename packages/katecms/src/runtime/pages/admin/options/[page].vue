@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { $fetch, useHead, useRoute } from '#imports'
+import { $fetch, useHead, useRoute, useRuntimeConfig } from '#imports'
 import { parseAuthError } from '../../../utils/auth-error'
 import { optionApi } from '../../../utils/options'
-import type { AdminOptionMeta, OptionPageResponse } from '../../../utils/options'
+import type { AdminOptionMeta, OptionPageResponse, PublicOptionNav } from '../../../utils/options'
+import { useContentLocale } from '../../../composables/useContentLocale'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
 
 const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
 const rootClass = 'katecms-options-page'
 const formId = 'cms-options-form'
 
@@ -19,17 +23,26 @@ const error = ref<string | null>(null)
 const savedNoticeId = ref(0)
 const canRead = ref(false)
 const canUpdate = ref(false)
+const translations = ref<Array<{ locale: string, status: string }>>([])
+const { locale: contentLocale, setLocale } = useContentLocale()
+const { t } = useAdminI18n()
 const entryForm = ref<{ validateForSubmit: () => boolean } | null>(null)
 
 const form = reactive<Record<string, unknown>>({})
 
-const pageTitle = computed(() => page.value?.label || 'Options')
+const { tx } = useConfigTranslations()
+const pageTitle = computed(() => {
+  const map = (runtimeConfig.public.katecms?.options ?? {}) as Record<string, PublicOptionNav>
+  const nav = map[pageSlug.value]
+  return tx(nav?.labelLocales ?? nav?.label ?? page.value?.label) || page.value?.label || t('options')
+})
 useHead({ title: pageTitle })
 
 function applyPage(res: OptionPageResponse) {
   page.value = res.page
   canRead.value = res.canRead
   canUpdate.value = res.canUpdate
+  translations.value = res.translations ?? []
   replaceForm(res.values ?? {})
   found.value = true
 }
@@ -50,11 +63,11 @@ async function load() {
     applyPage(res)
     if (!res.canRead) {
       found.value = false
-      error.value = 'Insufficient permissions.'
+      error.value = t('Insufficient permissions.')
     }
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load the options.').message
+    error.value = parseAuthError(err, t('Could not load the options.')).message
   }
   finally {
     loading.value = false
@@ -80,7 +93,7 @@ async function submit() {
     savedNoticeId.value += 1
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not save the options.').message
+    error.value = parseAuthError(err, t('Could not save the options.')).message
   }
   finally {
     saving.value = false
@@ -88,11 +101,25 @@ async function submit() {
 }
 
 onMounted(load)
-watch(pageSlug, load)
+watch([pageSlug, contentLocale], load)
+
+async function addOptionTranslation(locale: string) {
+  setLocale(locale)
+  await $fetch(optionApi(pageSlug.value), {
+    method: 'PATCH',
+    query: { locale },
+    body: { fields: { ...form }, status: 'draft' },
+  })
+  await load()
+}
 </script>
 
 <template>
   <div :class="rootClass">
+    <KateCmsContentLocaleSwitch
+      :translations="translations"
+      @add="addOptionTranslation"
+    />
     <KateCmsAdminHeader :title="pageTitle">
       <KateCmsUiButton
         v-if="found && canUpdate"
@@ -101,7 +128,7 @@ watch(pageSlug, load)
         :form="formId"
         :disabled="saving"
       >
-        {{ saving ? 'Saving…' : 'Save' }}
+        {{ saving ? t('saving') : t('save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -109,21 +136,21 @@ watch(pageSlug, load)
       v-if="savedNoticeId"
       :key="savedNoticeId"
       placement="fixed"
-      message="Changes saved."
+      :message="t('Changes saved.')"
       @close="savedNoticeId = 0"
     />
     <KateCmsUiNotice
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
       v-else-if="!found"
       placement="static"
       variant="danger"
-      :message="error || 'Options page not found.'"
+      :message="error || t('Options page not found.')"
       :closable="false"
     />
 

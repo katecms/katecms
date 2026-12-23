@@ -15,6 +15,7 @@ import type {
   Map as LeafletMap,
   Marker as LeafletMarker,
 } from 'leaflet'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type OpenStreetMapFieldConfig = Extract<Field, { type: 'open_street_map' }>
 
@@ -41,6 +42,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<OsmMarkerValue>()
 
 const rootClass = 'katecms-open-street-map-field'
+const { t } = useAdminI18n()
 const markerClass = 'katecms-osm-marker'
 const mapEl = ref<HTMLElement | null>(null)
 const searchEl = ref<HTMLElement | null>(null)
@@ -444,9 +446,9 @@ function createFitBoundsControl(leaflet: LeafletModule): LeafletControl {
       const container = leaflet.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-fit-bounds')
       const link = leaflet.DomUtil.create('a', '', container) as HTMLAnchorElement
       link.href = '#'
-      link.title = 'Show all markers'
+      link.title = t('Show all markers')
       link.setAttribute('role', 'button')
-      link.setAttribute('aria-label', 'Show all markers')
+      link.setAttribute('aria-label', t('Show all markers'))
       link.innerHTML = '<span class="leaflet-control-fit-bounds__icon" aria-hidden="true"></span>'
 
       leaflet.DomEvent.disableClickPropagation(container)
@@ -518,8 +520,8 @@ async function initGeocoder() {
   const control = geocoder({
     collapsed: false,
     position: 'topleft',
-    placeholder: 'Search…',
-    errorMessage: 'Nothing found…',
+    placeholder: t('Search…'),
+    errorMessage: t('Nothing found…'),
     showResultIcons: true,
     queryMinLength: 3,
     suggestMinLength: 1000,
@@ -610,7 +612,7 @@ async function initMap() {
     showCompass: false,
     initialZoomLevel: 16,
     strings: {
-      title: 'My location',
+      title: t('My location'),
     },
     locateOptions: {
       enableHighAccuracy: true,
@@ -726,8 +728,8 @@ onBeforeUnmount(() => {
           <KateCmsUiButton
             tag="button"
             :variant="['secondary', 'icon']"
-            title="Show on map"
-            aria-label="Show on map"
+            :title="t('Show on map')"
+            :aria-label="t('Show on map')"
             @click="focusMarkerOnMap(index)"
           >
             <svg
@@ -751,7 +753,7 @@ onBeforeUnmount(() => {
               :class="`${rootClass}__input`"
               :name="`${fieldKey}_label_${index}`"
               :value="marker.label"
-              :placeholder="marker.default_label || 'Marker name'"
+              :placeholder="marker.default_label || t('Marker name')"
               @focus="selectMarker(index)"
               @input="updateLabel(index, ($event.target as HTMLInputElement).value)"
             >
@@ -760,8 +762,8 @@ onBeforeUnmount(() => {
           <KateCmsUiButton
             tag="button"
             :variant="['red', 'icon']"
-            title="Remove marker"
-            aria-label="Remove marker"
+            :title="t('Remove marker')"
+            :aria-label="t('Remove marker')"
             @click="removeMarker(index)"
           >
             <svg

@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS users (
   role          text NOT NULL DEFAULT 'subscriber',
   status        text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'banned')),
   session_version integer NOT NULL DEFAULT 0,
+  locale        text,
   created_at    timestamptz NOT NULL DEFAULT now(),
   updated_at    timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT users_id_positive CHECK (id > 0)
@@ -87,6 +88,8 @@ CREATE TABLE IF NOT EXISTS collections (
   status        text NOT NULL DEFAULT 'draft' CHECK (status IN ('published', 'draft', 'trash')),
   slug          text NOT NULL,
   title         text NOT NULL,
+  locale        text NOT NULL DEFAULT 'en',
+  translation_group text NOT NULL DEFAULT '',
   fields        jsonb NOT NULL DEFAULT '{}'::jsonb,
   blocks        jsonb NOT NULL DEFAULT '[]'::jsonb,
   author_id     bigint REFERENCES users (id) ON DELETE SET NULL,
@@ -101,8 +104,10 @@ CREATE TABLE IF NOT EXISTS collections (
   CONSTRAINT collections_published_at_present
     CHECK (status <> 'published' OR published_at IS NOT NULL)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS collections_type_parent_slug_unique
-  ON collections (type, parent_id, slug) NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX IF NOT EXISTS collections_type_parent_locale_slug_unique
+  ON collections (type, parent_id, locale, slug) NULLS NOT DISTINCT;
+CREATE INDEX IF NOT EXISTS collections_translation_group_idx ON collections (translation_group);
+CREATE INDEX IF NOT EXISTS collections_type_locale_idx ON collections (type, locale);
 CREATE INDEX IF NOT EXISTS collections_type_status_published_idx
   ON collections (type, status, published_at DESC NULLS LAST);
 CREATE INDEX IF NOT EXISTS collections_author_id_idx ON collections (author_id);
@@ -167,6 +172,8 @@ CREATE TABLE IF NOT EXISTS dictionaries (
   slug       text NOT NULL,
   title      text NOT NULL,
   type       text NOT NULL,
+  locale     text NOT NULL DEFAULT 'en',
+  translation_group text NOT NULL DEFAULT '',
   fields     jsonb NOT NULL DEFAULT '{}'::jsonb,
   parent_id  bigint REFERENCES dictionaries (id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -174,8 +181,9 @@ CREATE TABLE IF NOT EXISTS dictionaries (
   CONSTRAINT dictionaries_id_positive CHECK (id > 0),
   CONSTRAINT dictionaries_parent_not_self CHECK (parent_id IS DISTINCT FROM id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS dictionaries_type_parent_slug_unique
-  ON dictionaries (type, parent_id, slug) NULLS NOT DISTINCT;
+CREATE UNIQUE INDEX IF NOT EXISTS dictionaries_type_parent_locale_slug_unique
+  ON dictionaries (type, parent_id, locale, slug) NULLS NOT DISTINCT;
+CREATE INDEX IF NOT EXISTS dictionaries_translation_group_idx ON dictionaries (translation_group);
 CREATE INDEX IF NOT EXISTS dictionaries_parent_id_idx ON dictionaries (parent_id);
 CREATE INDEX IF NOT EXISTS dictionaries_type_parent_idx ON dictionaries (type, parent_id);
 CREATE INDEX IF NOT EXISTS dictionaries_fields_gin
@@ -202,4 +210,31 @@ CREATE INDEX IF NOT EXISTS collection_dictionaries_dictionary_idx
 CREATE TABLE IF NOT EXISTS options (
   key      text PRIMARY KEY,
   value    jsonb
+);
+
+CREATE TABLE IF NOT EXISTS option_translations (
+  page          text NOT NULL,
+  locale        text NOT NULL DEFAULT 'en',
+  status        text NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'trash')),
+  fields        jsonb NOT NULL DEFAULT '{}'::jsonb,
+  published_at  timestamptz,
+  PRIMARY KEY (page, locale),
+  CONSTRAINT option_translations_published_at_present
+    CHECK (status <> 'published' OR published_at IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS media_translations (
+  media_id  bigint NOT NULL REFERENCES media (id) ON DELETE CASCADE,
+  locale    text NOT NULL DEFAULT 'en',
+  alt       text,
+  caption   text,
+  PRIMARY KEY (media_id, locale)
+);
+
+CREATE TABLE IF NOT EXISTS string_translations (
+  domain text NOT NULL,
+  locale text NOT NULL,
+  msgid  text NOT NULL,
+  msgstr text NOT NULL,
+  PRIMARY KEY (domain, locale, msgid)
 );`

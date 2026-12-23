@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useCookie, useHead, useRoute } from '#imports'
 import { useCmsPaths } from '../composables/useCmsPaths'
+import { useAdminI18n } from '../composables/useAdminI18n'
 
 type ThemeMode = 'system' | 'light' | 'dark'
 
@@ -18,14 +19,16 @@ const themeMode = computed<ThemeMode>(() => themeOrder.includes(theme.value) ? t
 
 const themeClass = computed(() => themeMode.value === 'system' ? '' : `katecms-theme-${themeMode.value}`)
 
+const { t } = useAdminI18n()
+
 const themeLabel = computed(() => {
   if (themeMode.value === 'light') {
-    return 'Light theme. Switch to dark'
+    return t('lightTheme')
   }
   if (themeMode.value === 'dark') {
-    return 'Dark theme. Switch to system'
+    return t('darkTheme')
   }
-  return 'System theme. Switch to light'
+  return t('systemTheme')
 })
 
 useHead(() => ({
@@ -72,8 +75,8 @@ function toggleSidebar() {
         tag="button"
         :class="`${rootClass}-sidebar-toggle`"
         :variant="['tertiary', 'icon']"
-        :title="sidebarHidden ? 'Show sidebar' : 'Hide sidebar'"
-        :aria-label="sidebarHidden ? 'Show sidebar' : 'Hide sidebar'"
+        :title="sidebarHidden ? t('showSidebar') : t('hideSidebar')"
+        :aria-label="sidebarHidden ? t('showSidebar') : t('hideSidebar')"
         :aria-expanded="sidebarHidden ? 'false' : 'true'"
         aria-controls="katecms-sidebar"
         @click="toggleSidebar"
@@ -163,6 +166,7 @@ function toggleSidebar() {
           />
         </svg>
       </KateCmsUiButton>
+      <KateCmsAdminLocaleSwitch />
       <KateCmsAppUser />
     </div>
 

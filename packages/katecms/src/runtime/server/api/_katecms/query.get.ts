@@ -21,6 +21,7 @@ import type {
   QueryCollectionsOptions,
 } from '@katecms/core'
 import { getDb } from '../../utils/db'
+import { publicLocaleFromPath } from '../../utils/locale'
 import { rejectPublicRegexp } from '../../utils/public-fields-query'
 import { getCurrentUser } from '../../utils/session'
 import {
@@ -247,10 +248,15 @@ export default defineEventHandler(async (event): Promise<QueryCollectionResponse
 
   const page = readPage(query.page)
   const perPage = readPerPage(query.perPage, defaultPerPage(defs))
+  const pathLocale = typeof query.path === 'string'
+    ? publicLocaleFromPath(query.path).locale
+    : (typeof query.locale === 'string' ? query.locale.trim().toLowerCase() : '')
+  const locales = useRuntimeConfig().katecms?.locales
   const filters: QueryCollectionsOptions = {
     types,
     statuses,
     search: readSearch(query.search) || undefined,
+    locale: pathLocale || locales?.default || 'en',
     ...collectionListPaging(page, perPage),
   }
 
@@ -304,7 +310,7 @@ export default defineEventHandler(async (event): Promise<QueryCollectionResponse
       .select(['id', 'slug', 'parent_id', 'type'])
       .where('type', 'in', types)
       .execute(),
-    loadHomepage(db),
+    loadHomepage(db, filters.locale),
   ])
 
   const pathsByType = new Map<string, ReturnType<typeof buildSlugPathMap>>()

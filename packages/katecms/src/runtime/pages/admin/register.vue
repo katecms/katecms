@@ -5,25 +5,29 @@ import { parseAuthError } from '../../utils/auth-error'
 import { useAuth } from '../../composables/useAuth'
 import { useAuthCooldown } from '../../composables/useAuthCooldown'
 import { useCmsPaths } from '../../composables/useCmsPaths'
+import { useAdminI18n } from '../../composables/useAdminI18n'
+import { ADMIN_UI_LOCALES } from '@katecms/core'
 
 const rootClass = 'katecms-auth'
 
 
 const { authState } = useAuth()
 const isFirstUser = computed(() => authState.value?.hasUsers === false)
+const { t, locale } = useAdminI18n()
 
 useHead({
   bodyAttrs: {
     id: 'katecms-body',
   },
-  title: () => isFirstUser.value ? 'Create owner' : 'Register',
+  title: () => isFirstUser.value ? t('createOwner') : t('register'),
 })
 
 const paths = useCmsPaths()
 const { remainingSec, locked, start: startCooldown } = useAuthCooldown()
-const emailField = { label: 'Email', required: true }
-const passwordField = { type: 'password' as const, label: 'Password', required: true }
-const passwordConfirmField = { type: 'password' as const, label: 'Confirm password', required: true }
+const emailField = computed(() => ({ label: t('email'), required: true }))
+const passwordField = computed(() => ({ type: 'password' as const, label: t('password'), required: true }))
+const passwordConfirmField = computed(() => ({ type: 'password' as const, label: t('confirmPassword'), required: true }))
+const chosenLocale = ref(locale.value)
 const email = ref('')
 const password = ref('')
 const passwordConfirm = ref('')
@@ -40,12 +44,12 @@ const canSubmit = computed(() =>
 
 const submitLabel = computed(() => {
   if (loading.value) {
-    return 'Creating…'
+    return t('Creating…')
   }
   if (locked.value) {
-    return `Wait ${remainingSec.value} sec.`
+    return t('Wait {count} sec.', { count: remainingSec.value })
   }
-  return 'Register'
+  return t('register')
 })
 
 async function submit() {
@@ -63,12 +67,13 @@ async function submit() {
         email: email.value.trim(),
         password: password.value,
         passwordConfirm: passwordConfirm.value,
+        locale: chosenLocale.value,
       },
     })
     await navigateTo(paths.admin)
   }
   catch (err) {
-    const parsed = parseAuthError(err, 'Could not register.')
+    const parsed = parseAuthError(err, t('Could not register.'))
     error.value = parsed.message
     startCooldown(parsed.retryAfterMs, () => {
       error.value = null
@@ -84,14 +89,14 @@ async function submit() {
   <div :class="rootClass">
     <div :class="`${rootClass}__card`">
       <div :class="`${rootClass}__title`">
-        {{ isFirstUser ? 'Create owner' : 'Register' }}
+        {{ isFirstUser ? t('createOwner') : t('register') }}
       </div>
       <div :class="`${rootClass}__subtitle`">
         <template v-if="isFirstUser">
-          This is the first account — it will automatically receive the owner role.
+          {{ t('This is the first account — it will automatically receive the owner role.') }}
         </template>
         <template v-else>
-          Fill in the form to create an account. New users are assigned the subscriber role.
+          {{ t('Fill in the form to create an account. New users are assigned the subscriber role.') }}
         </template>
       </div>
 
@@ -99,6 +104,18 @@ async function submit() {
         :class="`${rootClass}__form`"
         @submit.prevent="submit"
       >
+        <KateCmsFieldWrapper
+          v-if="isFirstUser"
+          field-key="cms-register-locale"
+          :field="{ label: t('language') }"
+        >
+          <KateCmsUiSelect
+            v-model="chosenLocale"
+            :choices="ADMIN_UI_LOCALES.map(item => ({ val: item.code, lbl: item.name }))"
+            :aria-label="t('language')"
+          />
+        </KateCmsFieldWrapper>
+
         <KateCmsFieldWrapper
           field-key="cms-register-email"
           :field="emailField"
@@ -143,16 +160,16 @@ async function submit() {
         v-if="error"
         :class="`${rootClass}__error`"
       >
-        Error: {{ error }}
+        {{ t('Error: {message}', { message: error }) }}
       </div>
 
       <div
         v-if="!isFirstUser"
         :class="`${rootClass}__footer`"
       >
-        Already have an account?
+        {{ t('Already have an account?') }}
         <NuxtLink :to="paths.login">
-          Sign in
+          {{ t('login') }}
         </NuxtLink>
       </div>
     </div>

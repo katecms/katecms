@@ -364,6 +364,7 @@ export interface UserFieldValue {
   role: string
   status: 'active' | 'banned'
   created_at: string
+  locale?: string | null
 }
 
 /** Stored collection entry for `post_object` / `relationship` when `returnFormat` is `'object'`. */

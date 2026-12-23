@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   role          TEXT NOT NULL DEFAULT 'subscriber',
   status        TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'banned')),
   session_version INTEGER NOT NULL DEFAULT 0,
+  locale        TEXT,
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CONSTRAINT users_id_positive CHECK (id > 0)
@@ -36,6 +37,8 @@ CREATE TABLE IF NOT EXISTS collections (
   status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('published', 'draft', 'trash')),
   slug          TEXT NOT NULL,
   title         TEXT NOT NULL,
+  locale        TEXT NOT NULL DEFAULT 'en',
+  translation_group TEXT NOT NULL DEFAULT '',
   fields        TEXT NOT NULL DEFAULT '{}',
   blocks        TEXT NOT NULL DEFAULT '[]',
   author_id     INTEGER REFERENCES users (id) ON DELETE SET NULL,
@@ -50,8 +53,10 @@ CREATE TABLE IF NOT EXISTS collections (
   CONSTRAINT collections_published_at_present
     CHECK (status <> 'published' OR published_at IS NOT NULL)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS collections_type_parent_slug_unique
-  ON collections (type, COALESCE(parent_id, 0), slug);
+CREATE UNIQUE INDEX IF NOT EXISTS collections_type_parent_locale_slug_unique
+  ON collections (type, COALESCE(parent_id, 0), locale, slug);
+CREATE INDEX IF NOT EXISTS collections_translation_group_idx ON collections (translation_group);
+CREATE INDEX IF NOT EXISTS collections_type_locale_idx ON collections (type, locale);
 CREATE INDEX IF NOT EXISTS collections_type_status_published_idx
   ON collections (type, status, published_at DESC);
 CREATE INDEX IF NOT EXISTS collections_author_id_idx ON collections (author_id);
@@ -202,6 +207,8 @@ CREATE TABLE IF NOT EXISTS dictionaries (
   slug       TEXT NOT NULL,
   title      TEXT NOT NULL,
   type       TEXT NOT NULL,
+  locale     TEXT NOT NULL DEFAULT 'en',
+  translation_group TEXT NOT NULL DEFAULT '',
   fields     TEXT NOT NULL DEFAULT '{}',
   parent_id  INTEGER REFERENCES dictionaries (id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -209,8 +216,9 @@ CREATE TABLE IF NOT EXISTS dictionaries (
   CONSTRAINT dictionaries_id_positive CHECK (id > 0),
   CONSTRAINT dictionaries_parent_not_self CHECK (parent_id IS NULL OR parent_id != id)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS dictionaries_type_parent_slug_unique
-  ON dictionaries (type, COALESCE(parent_id, 0), slug);
+CREATE UNIQUE INDEX IF NOT EXISTS dictionaries_type_parent_locale_slug_unique
+  ON dictionaries (type, COALESCE(parent_id, 0), locale, slug);
+CREATE INDEX IF NOT EXISTS dictionaries_translation_group_idx ON dictionaries (translation_group);
 CREATE INDEX IF NOT EXISTS dictionaries_parent_id_idx ON dictionaries (parent_id);
 CREATE INDEX IF NOT EXISTS dictionaries_type_parent_idx ON dictionaries (type, parent_id);
 DROP TRIGGER IF EXISTS dictionaries_set_updated_at;
@@ -317,4 +325,31 @@ CREATE INDEX IF NOT EXISTS collection_dictionaries_dictionary_idx
 CREATE TABLE IF NOT EXISTS options (
   key      TEXT PRIMARY KEY,
   value    TEXT
+);
+
+CREATE TABLE IF NOT EXISTS option_translations (
+  page          TEXT NOT NULL,
+  locale        TEXT NOT NULL DEFAULT 'en',
+  status        TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'trash')),
+  fields        TEXT NOT NULL DEFAULT '{}',
+  published_at  TEXT,
+  PRIMARY KEY (page, locale),
+  CONSTRAINT option_translations_published_at_present
+    CHECK (status <> 'published' OR published_at IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS media_translations (
+  media_id  INTEGER NOT NULL REFERENCES media (id) ON DELETE CASCADE,
+  locale    TEXT NOT NULL DEFAULT 'en',
+  alt       TEXT,
+  caption   TEXT,
+  PRIMARY KEY (media_id, locale)
+);
+
+CREATE TABLE IF NOT EXISTS string_translations (
+  domain TEXT NOT NULL,
+  locale TEXT NOT NULL,
+  msgid  TEXT NOT NULL,
+  msgstr TEXT NOT NULL,
+  PRIMARY KEY (domain, locale, msgid)
 );

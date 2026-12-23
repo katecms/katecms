@@ -19,3 +19,33 @@ export { DEFAULT_IMAGE_QUALITY, DEFAULT_MAX_INPUT_PIXELS, RESERVED_SIZE_NAME, is
 export type { ResolveMediaResult } from './resolve-media'
 export { ADMIN_ROLE, BUILT_IN_ROLES, OWNER_ROLE, SUBSCRIBER_ROLE, resolveRoles } from './resolve-roles'
 export type { ResolveRolesResult } from './resolve-roles'
+export {
+  ADMIN_UI_LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_CODE_RE,
+  flattenNamedLabels,
+  isAdminUiLocale,
+  isKnownLocale,
+  localeCodes,
+  prefixPublicPath,
+  readNamedLabels,
+  readOptionLabel,
+  resolveAdminLocale,
+  resolveLocalesConfig,
+  splitPublicLocale,
+} from './locales'
+export type {
+  LocaleDefinition,
+  LocalesConfig,
+  PublicLocalePath,
+  ResolvedLocale,
+  ResolvedLocales,
+} from './locales'
+export {
+  __,
+  collectTranslatableStrings,
+  isTranslatableText,
+  labelSource,
+  translateText,
+} from './translate'
+export type { TranslatableText, TranslationCatalog } from './translate'

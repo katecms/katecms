@@ -1,5 +1,5 @@
 export type { Block, Blocks } from './block'
-export type { CollectionDefinition, CollectionLabels, Collections } from './collection'
+export type { CollectionDefinition, CollectionLabels, Collections, LabelText, LocalizedCollectionLabels } from './collection'
 export {
   DEFAULT_COLLECTION_PER_PAGE,
   UNLIMITED_COLLECTION_PER_PAGE,
@@ -73,7 +73,7 @@ export type {
   Roles,
   ScopedRights,
 } from './roles'
-export type { Dictionaries, DictionaryDefinition, DictionaryLabels } from './dictionary'
+export type { Dictionaries, DictionaryDefinition, DictionaryLabels, LocalizedDictionaryLabels } from './dictionary'
 export type {
   FormBreakpointConfig,
   FormConfig,

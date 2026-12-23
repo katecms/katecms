@@ -1,6 +1,7 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { setOption } from '@katecms/core'
+import { listOptionTranslations, setOptionTranslation } from '@katecms/core'
+import type { CollectionStatus } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { requireUser } from '../../../utils/session'
 import { requirePermission } from '../../../utils/permissions'
@@ -15,12 +16,15 @@ import {
   toOptionMeta,
 } from '../../../utils/options'
 import type { OptionPageResponse } from '../../../../utils/options'
-
+import { contentLocaleFromRequest } from '../../../utils/locale'
 interface PatchBody {
   fields?: unknown
+  status?: unknown
 }
 
-/** Save one options page (fields JSON on `options.key` = page slug). */
+const STATUSES: readonly CollectionStatus[] = ['published', 'draft', 'trash']
+
+/** Save one options page translation. */
 export default defineEventHandler(async (event): Promise<OptionPageResponse> => {
   const actor = await requireUser(event)
   const slug = readOptionPageSlug(getRouterParam(event, 'page'))
@@ -31,15 +35,30 @@ export default defineEventHandler(async (event): Promise<OptionPageResponse> => 
   const body = await readBody<PatchBody>(event)
   const schema = optionPageFields(def.fields)
   const fields = readFields(body?.fields)
-  requireOptionFields(schema, fields)
+  const status = typeof body?.status === 'string' && STATUSES.includes(body.status as CollectionStatus)
+    ? body.status as CollectionStatus
+    : 'published'
+  if (status === 'published') {
+    requireOptionFields(schema, fields)
+  }
 
+  const locale = contentLocaleFromRequest(event)
   const db = getDb()
-  const row = await setOption(db, slug, fields)
+  const row = await setOptionTranslation(db, {
+    page: slug,
+    locale,
+    status,
+    fields,
+  })
+  const translations = await listOptionTranslations(db, slug)
   const flags = optionFlags(actor, roles, slug)
 
   return {
     page: toOptionMeta(slug, def),
-    values: resolveOptionValues(schema, row?.value),
+    values: resolveOptionValues(schema, row.fields),
+    status: row.status,
+    locale,
+    translations: translations.map(item => ({ locale: item.locale, status: item.status })),
     canRead: flags.canRead,
     canUpdate: flags.canUpdate,
   }

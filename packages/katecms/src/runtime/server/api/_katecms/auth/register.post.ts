@@ -27,6 +27,7 @@ interface RegisterBody {
   email?: unknown
   password?: unknown
   passwordConfirm?: unknown
+  locale?: unknown
 }
 
 /**
@@ -48,6 +49,8 @@ export default defineEventHandler(async (event): Promise<{ user: SafeUser }> => 
   const email = typeof body?.email === 'string' ? body.email.trim() : ''
   const password = typeof body?.password === 'string' ? body.password : ''
   const passwordConfirm = typeof body?.passwordConfirm === 'string' ? body.passwordConfirm : ''
+  const localeRaw = typeof body?.locale === 'string' ? body.locale.trim().toLowerCase() : ''
+  const locale = /^[a-z]{2}$/.test(localeRaw) ? localeRaw : null
 
   const attemptKeys = getAuthAttemptKeys(event, 'register', email)
   assertAuthAttemptAllowed(event, attemptKeys)
@@ -89,6 +92,7 @@ export default defineEventHandler(async (event): Promise<{ user: SafeUser }> => 
         email,
         password_hash: passwordHash,
         role: isFirstUser ? OWNER_ROLE : SUBSCRIBER_ROLE,
+        locale,
       })
     })
 

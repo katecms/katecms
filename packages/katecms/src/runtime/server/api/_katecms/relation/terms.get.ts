@@ -1,6 +1,6 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { can, listDictionaries, toRelationTermValue } from '@katecms/core'
+import { can, flattenNamedLabels, listDictionaries, toRelationTermValue } from '@katecms/core'
 import type { RelationTermValue } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { requireUser } from '../../../utils/session'
@@ -51,8 +51,7 @@ export default defineEventHandler(async (event) => {
     dictionary: {
       slug: dictionarySlug,
       labels: {
-        name: def.labels.name,
-        singularName: def.labels.singularName ?? def.labels.name,
+        ...flattenNamedLabels(def.labels, 'en', 'en'),
       },
     },
     terms,

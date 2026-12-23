@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PropType } from 'vue'
 import { DATE_FIELD_FORMATS, formatDate, parseDate } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type PickerMode = 'date' | 'datetime' | 'time'
 
@@ -55,6 +56,7 @@ const showCalendar = computed(() => props.mode !== 'time')
 const showTime = computed(() => props.mode !== 'date')
 const hasSeconds = computed(() => /s/.test(RETURN_FORMAT.value) || /s/.test(DISPLAY_FORMAT.value))
 
+const { t } = useAdminI18n()
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -87,7 +89,7 @@ const secondsList = Array.from({ length: 60 }, (_, i) => i)
 
 // Weekday labels rotated so they start at firstDay.
 const weekdayLabels = computed(() =>
-  Array.from({ length: 7 }, (_, i) => WEEKDAYS[(props.firstDay + i) % 7]),
+  Array.from({ length: 7 }, (_, i) => t(WEEKDAYS[(props.firstDay + i) % 7]!)),
 )
 
 // Calendar cells: leading blanks plus the days of the month.
@@ -338,7 +340,7 @@ onBeforeUnmount(() => {
                   :key="month"
                   :value="index"
                 >
-                  {{ month }}
+                  {{ t(month) }}
                 </option>
               </select>
 
@@ -406,7 +408,7 @@ onBeforeUnmount(() => {
           <span
             v-if="showCalendar"
             :class="`${rootClass}__time-label`"
-          >Time</span>
+          >{{ t('Time') }}</span>
           <select
             :class="`${rootClass}__select`"
             :value="viewHour"

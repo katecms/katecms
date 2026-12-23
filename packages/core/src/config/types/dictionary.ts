@@ -1,18 +1,22 @@
 import type { Fields } from './fields'
+import type { LabelText } from './collection'
 
 export interface DictionaryLabels {
   /** Plural label for the dictionary (e.g. `Categories`). */
-  name: string
+  name: LabelText
   /** Singular label for one term. Defaults to `labels.name` when omitted. */
-  singularName?: string
+  singularName?: LabelText
 }
 
 /**
  * Definition of a dictionary type in CMS config.
  * Distinct from the database row type {@link Dictionary} exported from `core/database`.
  */
+export type LocalizedDictionaryLabels = DictionaryLabels | Record<string, DictionaryLabels>
+
 export interface DictionaryDefinition {
-  labels: DictionaryLabels
+  /** Menu labels. A string object is the default language; a map is keyed by locale code. */
+  labels: LocalizedDictionaryLabels
   /** Inline SVG for the admin menu. Invalid or empty values use the default icon. */
   icon?: string
   fields?: Fields

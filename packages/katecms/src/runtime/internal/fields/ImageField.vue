@@ -4,6 +4,7 @@ import type { Field, MediaItem } from '@katecms/core'
 import { isMediaItem } from '@katecms/core'
 import { useMediaLibrary } from '../../composables/useMediaLibrary'
 import type { MediaLibraryFilterState } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type ImageFieldConfig = Extract<Field, { type: 'image' }>
 type CropSource = { kind: 'library', item: MediaItem } | { kind: 'file', file: File }
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-image-field'
+const { t } = useAdminI18n()
 const returnFormat = computed(() => props.field?.returnFormat || 'array')
 const libraryEnabled = computed(() => props.field?.library !== 'uploadedTo')
 const iconMode = computed(() => !!props.field?.iconMode)
@@ -105,7 +107,7 @@ function validateBasic(mime: string, filename: string, sizeBytes: number): strin
   if (!matchesMime(mime, filename)) {
     return field?.mimeTypes
       ? `Invalid file type. Allowed: ${field.mimeTypes}.`
-      : 'Only image files are allowed.'
+      : t('Only image files are allowed.')
   }
   const mb = sizeBytes / (1024 * 1024)
   if (field?.maxSize && mb > field.maxSize) {
@@ -158,7 +160,7 @@ async function fetchLibrary() {
     await loadLibrary({ resetFilters: true })
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -168,7 +170,7 @@ async function onLibraryFilters(next: MediaLibraryFilterState) {
     await applyFilters(next)
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -177,7 +179,7 @@ async function onLoadMore() {
     await loadMore()
   }
   catch {
-    error.value = 'Could not load more files.'
+    error.value = t('Could not load more files.')
   }
 }
 
@@ -311,7 +313,7 @@ async function onCropConfirm(blob: Blob | null) {
       await finalize(item)
     }
     catch {
-      error.value = 'Could not upload the file.'
+      error.value = t('Could not upload the file.')
     }
     finally {
       uploading.value = false
@@ -332,7 +334,7 @@ async function onCropConfirm(blob: Blob | null) {
     await finalize(item)
   }
   catch {
-    error.value = 'Could not save the cropped image.'
+    error.value = t('Could not save the cropped image.')
   }
   finally {
     uploading.value = false
@@ -394,7 +396,7 @@ async function onFileChange(event: Event) {
     }
   }
   catch {
-    error.value = 'Could not read the image.'
+    error.value = t('Could not read the image.')
     return
   }
 
@@ -404,7 +406,7 @@ async function onFileChange(event: Event) {
     await finalize(item)
   }
   catch {
-    error.value = 'Could not upload the file.'
+    error.value = t('Could not upload the file.')
   }
   finally {
     uploading.value = false
@@ -478,8 +480,8 @@ onBeforeUnmount(revokeCropUrl)
             <KateCmsUiButton
               tag="button"
               :variant="['secondary', 'small', 'icon']"
-              aria-label="Change"
-              title="Change"
+              :aria-label="t('Change')"
+              :title="t('Change')"
               @click="openModal"
             >
               <svg
@@ -515,8 +517,8 @@ onBeforeUnmount(revokeCropUrl)
             <KateCmsUiButton
               tag="button"
               :variant="['red', 'small', 'icon']"
-              aria-label="Remove"
-              title="Remove"
+              :aria-label="t('Remove')"
+              :title="t('Remove')"
               @click="remove"
             >
               <svg
@@ -576,8 +578,8 @@ onBeforeUnmount(revokeCropUrl)
           v-else
           tag="button"
           :variant="iconMode ? ['icon', 'secondary'] : undefined"
-          :aria-label="iconMode ? 'Add Image' : undefined"
-          :title="iconMode ? 'Add Image' : undefined"
+          :aria-label="iconMode ? t('Add Image') : undefined"
+          :title="iconMode ? t('Add Image') : undefined"
           @click="openModal"
         >
           <svg
@@ -611,7 +613,7 @@ onBeforeUnmount(revokeCropUrl)
             />
           </svg>
           <template v-else>
-            Add Image
+            {{ t('Add Image') }}
           </template>
         </KateCmsUiButton>
       </div>

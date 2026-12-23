@@ -15,13 +15,15 @@ import type {
 import { slugify } from '../../../utils/slugify'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAuth } from '../../../composables/useAuth'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
 
 const route = useRoute()
 const paths = useCmsPaths()
 const { user } = useAuth()
 const collectionSlug = computed(() => String(route.params.collection ?? ''))
 
-useHead({ title: 'New entry' })
+const { t } = useAdminI18n()
+useHead({ title: () => t('New entry') })
 
 const collection = ref<AdminCollectionMeta | null>(null)
 const parents = ref<ParentOption[]>([])
@@ -84,7 +86,7 @@ async function load() {
     form.authorId = user.value?.id ?? form.authorId
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load the collection.').message
+    error.value = parseAuthError(err, t('Could not load the collection.')).message
   }
   finally {
     loading.value = false
@@ -162,7 +164,7 @@ async function submit() {
     })
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not create the entry.').message
+    error.value = parseAuthError(err, t('Could not create the entry.')).message
   }
   finally {
     saving.value = false
@@ -178,14 +180,14 @@ watch(collectionSlug, load)
     v-if="loading"
     placement="static"
     variant="info"
-    message="Loading…"
+    :message="t('loading')"
     :closable="false"
   />
   <KateCmsUiNotice
     v-else-if="!collection"
     placement="static"
     variant="danger"
-    :message="error || 'Collection not found.'"
+    :message="error || t('Collection not found.')"
     :closable="false"
   />
 

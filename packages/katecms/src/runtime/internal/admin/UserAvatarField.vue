@@ -6,11 +6,13 @@ import type { MediaItem } from '@katecms/core'
 import { avatarSrc } from '../../utils/admin-users'
 import { useMediaLibrary } from '../../composables/useMediaLibrary'
 import type { MediaLibraryFilterState } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 /** Bound avatar media item (`null` when cleared / not set). */
 const model = defineModel<MediaItem | null>({ default: null })
 
 const rootClass = 'katecms-user-avatar-field'
+const { t } = useAdminI18n()
 
 const open = ref(false)
 const {
@@ -37,7 +39,7 @@ async function fetchLibrary() {
     await loadLibrary({ resetFilters: true })
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -47,7 +49,7 @@ async function onLibraryFilters(next: MediaLibraryFilterState) {
     await applyFilters(next)
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -56,7 +58,7 @@ async function onLoadMore() {
     await loadMore()
   }
   catch {
-    error.value = 'Could not load more files.'
+    error.value = t('Could not load more files.')
   }
 }
 
@@ -111,7 +113,7 @@ async function onFileChange(event: Event) {
     applyAvatar(data.media)
   }
   catch {
-    error.value = 'Could not upload the image.'
+    error.value = t('Could not upload the image.')
   }
   finally {
     uploading.value = false
@@ -155,8 +157,8 @@ async function onFileChange(event: Event) {
       <KateCmsUiButton
         tag="button"
         :variant="['secondary', 'small', 'icon']"
-        :aria-label="model ? 'Change' : 'Choose avatar'"
-        :title="model ? 'Change' : 'Choose avatar'"
+        :aria-label="model ? t('Change') : t('Choose avatar')"
+        :title="model ? t('Change') : t('Choose avatar')"
         @click="openModal"
       >
         <svg
@@ -193,8 +195,8 @@ async function onFileChange(event: Event) {
         v-if="model"
         tag="button"
         :variant="['red', 'small', 'icon']"
-        aria-label="Remove"
-        title="Remove"
+        :aria-label="t('Remove')"
+        :title="t('Remove')"
         @click="clearAvatar"
       >
         <svg

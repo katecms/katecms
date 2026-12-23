@@ -1,6 +1,7 @@
 import {
   buildPublicPath,
   buildSlugPathMap,
+  flattenNamedLabels,
   isImageMedia,
   isMediaItem,
   resolveArchivePath,
@@ -79,7 +80,7 @@ export function collectionArchiveOption(
   if (!url || def.public === false) {
     return null
   }
-  const name = def.labels.name
+  const name = flattenNamedLabels(def.labels, 'en', 'en').name
   return {
     type: slug,
     title: `${name} archive`,

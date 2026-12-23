@@ -87,6 +87,8 @@ export async function checkDatabaseIntegrity(db: Kysely<Database>): Promise<Inte
       'parent.id as parentId',
       'parent.type as parentType',
       'parent.status as parentStatus',
+      'child.locale as locale',
+      'parent.locale as parentLocale',
     ])
     .where('child.parent_id', 'is not', null)
     .execute()
@@ -103,6 +105,9 @@ export async function checkDatabaseIntegrity(db: Kysely<Database>): Promise<Inte
     }
     if (row.parentStatus === 'trash') {
       issues.push(issue('parent-trash', 'collections', row.id, 'Parent entry is in the trash.'))
+    }
+    if (row.parentLocale && row.locale !== row.parentLocale) {
+      issues.push(issue('parent-locale', 'collections', row.id, 'Parent entry is in another language.'))
     }
   }
   for (const id of parentCycles(collectionRows)) {
@@ -160,6 +165,8 @@ export async function checkDatabaseIntegrity(db: Kysely<Database>): Promise<Inte
       'child.type as type',
       'parent.id as parentId',
       'parent.type as parentType',
+      'child.locale as locale',
+      'parent.locale as parentLocale',
     ])
     .where('child.parent_id', 'is not', null)
     .execute()
@@ -172,6 +179,9 @@ export async function checkDatabaseIntegrity(db: Kysely<Database>): Promise<Inte
     }
     if (row.parentType !== row.type) {
       issues.push(issue('parent-type', 'dictionaries', row.id, 'Parent term has a different type.'))
+    }
+    if (row.parentLocale && row.locale !== row.parentLocale) {
+      issues.push(issue('parent-locale', 'dictionaries', row.id, 'Parent term is in another language.'))
     }
   }
   for (const id of parentCycles(dictionaryRows)) {

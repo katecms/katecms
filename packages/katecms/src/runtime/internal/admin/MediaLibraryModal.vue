@@ -4,6 +4,7 @@ import type { MediaItem } from '@katecms/core'
 import { isImageMedia as isImage } from '@katecms/core'
 import { defaultMediaLibraryFilters, mediaFiltersActive } from '../../utils/media-library-query'
 import type { MediaLibraryFilterState } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -50,6 +51,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-media-modal'
+const { t } = useAdminI18n()
 const pendingIds = ref<number[]>([])
 const body = ref<HTMLElement | null>(null)
 const sentinel = ref<HTMLElement | null>(null)
@@ -109,30 +111,30 @@ const isImageKind = computed(() => props.mediaKind === 'image')
 
 const title = computed(() => {
   if (props.libraryEnabled) {
-    return 'Media library'
+    return t('Media library')
   }
-  return isImageKind.value ? 'Upload image' : 'Upload file'
+  return isImageKind.value ? t('Upload image') : t('Upload file')
 })
 
 const processingText = computed(() =>
-  isImageKind.value ? 'Processing image…' : 'Processing file…',
+  isImageKind.value ? t('Processing image…') : t('Processing file…'),
 )
 
 const noLibraryHint = computed(() =>
   isImageKind.value
-    ? 'Picking from the library is disabled. Upload a new image.'
-    : 'Picking from the library is disabled. Upload a new file.',
+    ? t('Picking from the library is disabled. Upload a new image.')
+    : t('Picking from the library is disabled. Upload a new file.'),
 )
 
 const emptyLibraryHint = computed(() =>
   mediaFiltersActive(props.filters)
-    ? 'No files match.'
-    : 'The library is empty. Upload the first file.',
+    ? t('No files match.')
+    : t('The library is empty. Upload the first file.'),
 )
 
 const pendingCount = computed(() => pendingIds.value.length)
 
-const confirmLabel = computed(() => `Add (${pendingCount.value})`)
+const confirmLabel = computed(() => t('Add ({count})', { count: pendingCount.value }))
 
 function thumbUrl(item: MediaItem) {
   const variant = item.variants?.find(v => v.size === 'thumbnail')
@@ -140,7 +142,7 @@ function thumbUrl(item: MediaItem) {
 }
 
 function fileLabel(item: MediaItem): string {
-  return item.filename || item.url.split('/').pop() || 'File'
+  return item.filename || item.url.split('/').pop() || t('File')
 }
 
 function isAlreadySelected(id: number): boolean {
@@ -195,7 +197,7 @@ function confirmSelection() {
           <KateCmsUiButton
             tag="button"
             :variant="['tertiary', 'small', 'icon']"
-            aria-label="Close"
+            :aria-label="t('Close')"
             @click="emit('close')"
           >
             <svg
@@ -247,7 +249,7 @@ function confirmSelection() {
               v-if="uploading"
               :class="`${rootClass}__hint`"
             >
-              Uploading…
+              {{ t('Uploading…') }}
             </div>
 
             <template v-if="libraryEnabled">
@@ -255,7 +257,7 @@ function confirmSelection() {
                 v-if="loading && !library.length"
                 :class="`${rootClass}__hint`"
               >
-                Loading…
+                {{ t('loading') }}
               </div>
               <div
                 v-else-if="!library.length && !hasMore"
@@ -311,7 +313,7 @@ function confirmSelection() {
                   ref="sentinel"
                   :class="`${rootClass}__hint`"
                 >
-                  {{ loadingMore ? 'Loading…' : '' }}
+                  {{ loadingMore ? t('loading') : '' }}
                 </div>
               </template>
             </template>
@@ -335,7 +337,7 @@ function confirmSelection() {
             :disabled="uploading"
             @click="emit('upload')"
           >
-            {{ uploading ? 'Uploading…' : (isImageKind ? 'Upload image' : 'Upload file') }}
+            {{ uploading ? t('Uploading…') : (isImageKind ? t('Upload image') : t('Upload file')) }}
           </KateCmsUiButton>
 
           <KateCmsUiButton

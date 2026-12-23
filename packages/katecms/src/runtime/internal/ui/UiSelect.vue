@@ -19,6 +19,7 @@ import {
   selectChoiceValue as getValue,
   walkSelectChoices as walkLeafOptions,
 } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 interface SelectChip {
   lbl: string
@@ -28,6 +29,7 @@ interface SelectChip {
 }
 
 const rootClass = 'katecms-select'
+const { t } = useAdminI18n()
 const EMPTY_IMG = 'data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\'/>'
 
 const props = withDefaults(defineProps<{
@@ -70,7 +72,7 @@ const props = withDefaults(defineProps<{
   max: Infinity,
   allowCustomChoices: false,
   ariaLabel: 'Select',
-  noResultsText: 'No Option Found',
+  noResultsText: '',
   addOptionText: 'Add',
 })
 
@@ -741,7 +743,7 @@ defineExpose({
       ref="selectionRef"
       :class="[`${rootClass}__selection`, { active: dropdownActive }]"
       role="combobox"
-      :aria-label="ariaLabel"
+      :aria-label="ariaLabel === 'Select' ? t('Select') : ariaLabel"
       :aria-expanded="dropdownActive"
       :aria-controls="listboxId"
       aria-haspopup="listbox"
@@ -828,7 +830,7 @@ defineExpose({
         v-if="canClearAll"
         type="button"
         :class="[`${rootClass}__clear`]"
-        aria-label="Clear selected value"
+        :aria-label="t('Clear selected value')"
         tabindex="0"
         @click.stop="clearAll"
       >
@@ -907,7 +909,7 @@ defineExpose({
           v-if="searchClearable && searchTerm"
           type="button"
           :class="[`${rootClass}__search-clear`]"
-          aria-label="Clear search"
+          :aria-label="t('Clear search')"
           :tabindex="dropdownActive ? 0 : -1"
           @click.stop="searchTerm = ''"
         >
@@ -1029,14 +1031,14 @@ defineExpose({
           @click="addCustomOption"
           @mouseenter="highlightedIndex = flatFiltered.length"
         >
-          {{ addOptionText }} "{{ searchTerm.trim() }}"
+          {{ addOptionText === 'Add' ? t('add') : addOptionText }} "{{ searchTerm.trim() }}"
         </button>
 
         <div
           v-if="!filteredOptions.length && !canAddCustom"
           :class="[`${rootClass}__no-results`]"
         >
-          {{ noResultsText }}
+          {{ noResultsText || t('No Option Found') }}
         </div>
       </div>
     </div>

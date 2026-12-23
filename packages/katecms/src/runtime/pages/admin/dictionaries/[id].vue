@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { $fetch, navigateTo, useHead, useRoute } from '#imports'
+import { $fetch, navigateTo, useHead, useRoute, useRuntimeConfig } from '#imports'
+import { localizedPublicPath } from '../../../utils/public-url'
 import { parseAuthError } from '../../../utils/auth-error'
 import { dictionaryApi, dictionaryTermUrl } from '../../../utils/dictionaries'
 import type {
@@ -10,10 +11,13 @@ import type {
   ParentOption,
 } from '../../../utils/dictionaries'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useContentLocale } from '../../../composables/useContentLocale'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
 import { useKateCmsTermPanels } from '../../../composables/useKateCmsExtensions'
 
 const route = useRoute()
 const paths = useCmsPaths()
+const { t } = useAdminI18n()
 const rootClass = 'katecms-dictionary-entry'
 const formId = 'cms-dictionary-edit-form'
 
@@ -28,12 +32,19 @@ const saving = ref(false)
 const error = ref<string | null>(null)
 const canUpdate = ref(false)
 const canDelete = ref(false)
+const translations = ref<Array<{ locale: string, id: number }>>([])
+const { locale: contentLocale, setLocale } = useContentLocale()
+const termLocale = ref('en')
 const entryForm = ref<{ validateForSubmit: () => boolean } | null>(null)
 const termPanels = useKateCmsTermPanels()
 
 const slugPath = ref('')
 const viewUrl = computed(() => dictionary.value
-  ? dictionaryTermUrl(dictionary.value, slugPath.value)
+  ? localizedPublicPath(
+    dictionaryTermUrl(dictionary.value, slugPath.value),
+    termLocale.value,
+    useRuntimeConfig().public.katecms?.locales,
+  )
   : null)
 
 const form = reactive<DictionaryTermFormModel>({
@@ -43,7 +54,7 @@ const form = reactive<DictionaryTermFormModel>({
   fields: {},
 })
 
-const pageTitle = computed(() => form.title.trim() || 'Edit term')
+const pageTitle = computed(() => form.title.trim() || t('Edit term'))
 useHead({ title: pageTitle })
 
 function applyTerm(res: DictionaryTermResponse) {
@@ -56,7 +67,18 @@ function applyTerm(res: DictionaryTermResponse) {
   form.fields = { ...(res.term.fields ?? {}) }
   canUpdate.value = res.canUpdate
   canDelete.value = res.canDelete
+  translations.value = res.translations ?? []
+  termLocale.value = res.term.locale || contentLocale.value
   found.value = true
+}
+
+async function addTranslation(locale: string) {
+  const res = await $fetch<DictionaryTermResponse>(
+    `${dictionaryApi(dictionarySlug.value, termId.value)}/translations`,
+    { method: 'POST', body: { locale } },
+  )
+  setLocale(locale)
+  await navigateTo(paths.dictionaryTerm(dictionarySlug.value, res.term.id))
 }
 
 async function load() {
@@ -75,7 +97,7 @@ async function load() {
     applyTerm(res)
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load the term.').message
+    error.value = parseAuthError(err, t('Could not load the term.')).message
   }
   finally {
     loading.value = false
@@ -108,7 +130,7 @@ async function submit() {
     await nextTick()
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not save the term.').message
+    error.value = parseAuthError(err, t('Could not save the term.')).message
   }
   finally {
     saving.value = false
@@ -119,7 +141,7 @@ async function removeTerm() {
   if (!canDelete.value || saving.value) {
     return
   }
-  if (!window.confirm(`Delete “${form.title || 'this term'}”? Child terms will become top-level. This cannot be undone.`)) {
+  if (!window.confirm(t('Delete “{name}”? Child terms will become top-level. This cannot be undone.', { name: form.title || t('this term') }))) {
     return
   }
   saving.value = true
@@ -129,7 +151,7 @@ async function removeTerm() {
     await navigateTo(paths.dictionary(dictionarySlug.value))
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not delete the term.').message
+    error.value = parseAuthError(err, t('Could not delete the term.')).message
   }
   finally {
     saving.value = false
@@ -138,6 +160,12 @@ async function removeTerm() {
 
 onMounted(load)
 watch([dictionarySlug, termId], load)
+watch(contentLocale, (code) => {
+  const match = translations.value.find(item => item.locale === code)
+  if (match && match.id !== termId.value) {
+    void navigateTo(paths.dictionaryTerm(dictionarySlug.value, match.id))
+  }
+})
 </script>
 
 <template>
@@ -150,9 +178,9 @@ watch([dictionarySlug, termId], load)
         v-if="viewUrl"
         tag="a"
         variant="secondary"
-        :link="{ url: viewUrl, title: 'View', target: '_blank' }"
+        :link="{ url: viewUrl, title: t('view'), target: '_blank' }"
       >
-        View
+        {{ t('view') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         v-if="found && canUpdate"
@@ -161,7 +189,7 @@ watch([dictionarySlug, termId], load)
         :form="formId"
         :disabled="saving"
       >
-        {{ saving ? 'Saving…' : 'Save' }}
+        {{ saving ? t('saving') : t('save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -169,18 +197,24 @@ watch([dictionarySlug, termId], load)
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
       v-else-if="!found"
       placement="static"
       variant="danger"
-      :message="error || 'Term not found.'"
+      :message="error || t('Term not found.')"
       :closable="false"
     />
 
-    <template v-else-if="dictionary">
+    <KateCmsContentLocaleSwitch
+      v-if="found"
+      :translations="translations"
+      @add="addTranslation"
+    />
+
+    <template v-if="found && dictionary">
       <div :class="`${rootClass}__fields`">
         <KateCmsDictionaryTermForm
           ref="entryForm"
@@ -214,7 +248,7 @@ watch([dictionarySlug, termId], load)
           :disabled="saving"
           @click="removeTerm"
         >
-          Delete
+          {{ t('delete') }}
         </KateCmsUiButton>
       </div>
     </template>

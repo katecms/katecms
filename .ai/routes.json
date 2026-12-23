@@ -6,11 +6,6 @@
       "p": "packages/katecms/test/fixtures/basic/pages/index.vue"
     },
     {
-      "n": "index",
-      "path": "/",
-      "p": "playground/pages/index.vue"
-    },
-    {
       "n": "[...slug]",
       "path": "/:slug(.*)*",
       "p": "playground/pages/[...slug].vue"
@@ -111,6 +106,11 @@
       "p": "packages/katecms/src/runtime/pages/admin/settings.vue"
     },
     {
+      "n": "admin-translations",
+      "path": "/{adminPath}/translations",
+      "p": "packages/katecms/src/runtime/pages/admin/translations.vue"
+    },
+    {
       "n": "admin-users",
       "path": "/{adminPath}/users",
       "p": "packages/katecms/src/runtime/pages/admin/users/index.vue"
@@ -188,6 +188,11 @@
       "p": "packages/katecms/src/runtime/server/api/_katecms/collections/[collection]/revisions/[revisionId].post.ts"
     },
     {
+      "m": "POST",
+      "path": "/api/_katecms/collections/:collection/:id/translations",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/collections/[collection]/[id]/translations.post.ts"
+    },
+    {
       "m": "GET",
       "path": "/api/_katecms/dictionaries/:dictionary",
       "p": "packages/katecms/src/runtime/server/api/_katecms/dictionaries/[dictionary].get.ts"
@@ -211,6 +216,11 @@
       "m": "PATCH",
       "path": "/api/_katecms/dictionaries/:dictionary/:id",
       "p": "packages/katecms/src/runtime/server/api/_katecms/dictionaries/[dictionary]/[id].patch.ts"
+    },
+    {
+      "m": "POST",
+      "path": "/api/_katecms/dictionaries/:dictionary/:id/translations",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/dictionaries/[dictionary]/[id]/translations.post.ts"
     },
     {
       "m": "GET",
@@ -431,6 +441,16 @@
       "m": "GET",
       "path": "/api/_katecms/terms",
       "p": "packages/katecms/src/runtime/server/api/_katecms/terms.get.ts"
+    },
+    {
+      "m": "GET",
+      "path": "/api/_katecms/translations",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/translations.get.ts"
+    },
+    {
+      "m": "PATCH",
+      "path": "/api/_katecms/translations",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/translations.patch.ts"
     },
     {
       "m": "GET",

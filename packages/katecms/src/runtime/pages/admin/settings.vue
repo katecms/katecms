@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from 'vue'
 import { $fetch, useHead } from '#imports'
 import type { SelectChoice, SelectModelValue } from '@katecms/core'
 import { parseAuthError } from '../../utils/auth-error'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
-useHead({ title: 'Settings' })
+const { t } = useAdminI18n()
+useHead({ title: () => t('settings') })
 
 const rootClass = 'katecms-settings'
 
@@ -61,14 +63,14 @@ const choices = computed<SelectChoice[]>(() => groups.value.map(group => ({
 
 const homepageField = computed(() => ({
   type: 'select' as const,
-  label: 'Homepage',
+  label: t('homepage'),
   choices: choices.value,
-  placeholder: 'None',
+  placeholder: t('None'),
   allowNull: true,
   clearable: true,
   search: true,
-  searchPlaceholder: 'Search entries',
-  instructions: 'The site root shows this published entry. Links to it open the site root. Entries are grouped by collection. Only collections with public access are listed.',
+  searchPlaceholder: t('Search entries'),
+  instructions: t('The site root shows this published entry. Links to it open the site root. Entries are grouped by collection. Only collections with public access are listed.'),
 }))
 
 onMounted(async () => {
@@ -84,7 +86,7 @@ onMounted(async () => {
       : ''
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load settings.').message
+    error.value = parseAuthError(err, t('Could not load settings.')).message
   }
   finally {
     loading.value = false
@@ -109,7 +111,7 @@ async function save() {
     saved.value = true
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not save settings.').message
+    error.value = parseAuthError(err, t('Could not save settings.')).message
   }
   finally {
     saving.value = false
@@ -119,7 +121,7 @@ async function save() {
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader title="Settings">
+    <KateCmsAdminHeader :title="t('settings')">
       <KateCmsUiButton
         v-if="canUpdate"
         tag="button"
@@ -127,28 +129,28 @@ async function save() {
         :disabled="saving || loading"
         @click="save"
       >
-        {{ saving ? 'Saving…' : 'Save' }}
+        {{ saving ? t('saving') : t('save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
     <KateCmsUiNotice
       v-if="saved"
       placement="fixed"
-      message="Changes saved."
+      :message="t('Changes saved.')"
       @close="saved = false"
     />
     <KateCmsUiNotice
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
       v-else-if="!canRead"
       placement="static"
       variant="danger"
-      message="Insufficient permissions."
+      :message="t('Insufficient permissions.')"
       :closable="false"
     />
     <KateCmsUiNotice

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, watch } from 'vue'
+import { useAdminI18n } from '../../composables/useAdminI18n'
+
+const { t } = useAdminI18n()
 
 const props = withDefaults(defineProps<{
   open?: boolean
@@ -11,11 +14,11 @@ const props = withDefaults(defineProps<{
   busy?: boolean
 }>(), {
   open: false,
-  title: 'Unsaved changes',
-  message: 'Save your changes before leaving?',
-  saveLabel: 'Save',
-  discardLabel: 'Don\'t save',
-  cancelLabel: 'Cancel',
+  title: '',
+  message: '',
+  saveLabel: '',
+  discardLabel: '',
+  cancelLabel: '',
   busy: false,
 })
 
@@ -69,10 +72,10 @@ onBeforeUnmount(() => {
           :id="`${rootClass}-title`"
           :class="`${rootClass}__title`"
         >
-          {{ title }}
+          {{ title || t('unsavedTitle') }}
         </div>
         <div :class="`${rootClass}__message`">
-          {{ message }}
+          {{ message || t('unsavedMessage') }}
         </div>
         <div :class="`${rootClass}__actions`">
           <KateCmsUiButton
@@ -81,7 +84,7 @@ onBeforeUnmount(() => {
             :disabled="busy"
             @click="emit('discard')"
           >
-            {{ discardLabel }}
+            {{ discardLabel || t('dontSave') }}
           </KateCmsUiButton>
           <div :class="`${rootClass}__actions-end`">
             <KateCmsUiButton
@@ -90,14 +93,14 @@ onBeforeUnmount(() => {
               :disabled="busy"
               @click="emit('cancel')"
             >
-              {{ cancelLabel }}
+              {{ cancelLabel || t('cancel') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               tag="button"
               :disabled="busy"
               @click="emit('save')"
             >
-              {{ busy ? 'Saving…' : saveLabel }}
+              {{ busy ? t('saving') : (saveLabel || t('save')) }}
             </KateCmsUiButton>
           </div>
         </div>

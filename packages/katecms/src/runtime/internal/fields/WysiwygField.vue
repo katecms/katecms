@@ -8,6 +8,7 @@ import { TableKit } from '@tiptap/extension-table'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import type { Field } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type WysiwygFieldConfig = Extract<Field, { type: 'wysiwyg' }>
 type BlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'pre'
@@ -72,6 +73,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string>({ default: '' })
 
 const rootClass = 'katecms-wysiwyg-field'
+const { t } = useAdminI18n()
 const isFullToolbar = computed(() => props.field?.toolbar !== 'basic')
 
 const tabsMode = computed(() => props.field?.tabs ?? 'all')
@@ -334,14 +336,14 @@ function removeLink() {
             :class="[`${rootClass}__tab`, { 'is-active': activeTab === 'visual' }]"
             @click="activeTab = 'visual'"
           >
-            Visual
+            {{ t('Visual') }}
           </button>
           <button
             type="button"
             :class="[`${rootClass}__tab`, { 'is-active': activeTab === 'text' }]"
             @click="activeTab = 'text'"
           >
-            Text
+            {{ t('Text') }}
           </button>
         </div>
 
@@ -354,8 +356,8 @@ function removeLink() {
             <div :class="`${rootClass}__group`">
               <select
                 :class="`${rootClass}__select`"
-                title="Font size"
-                aria-label="Font size"
+                :title="t('Font size')"
+                :aria-label="t('Font size')"
                 :value="currentFontSize"
                 @change="onFontSizeChange"
               >
@@ -376,8 +378,8 @@ function removeLink() {
             <div :class="`${rootClass}__group`">
               <select
                 :class="`${rootClass}__select`"
-                title="Block type"
-                aria-label="Block type"
+                :title="t('Block type')"
+                :aria-label="t('Block type')"
                 :value="currentBlock"
                 @change="onBlockChange"
               >
@@ -386,7 +388,7 @@ function removeLink() {
                   :key="option.value"
                   :value="option.value"
                 >
-                  {{ option.label }}
+                  {{ t(option.label) }}
                 </option>
               </select>
             </div>
@@ -398,8 +400,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('bold') }]"
-                title="Bold"
-                aria-label="Bold"
+                :title="t('Bold')"
+                :aria-label="t('Bold')"
                 @click="editor.chain().focus().toggleBold().run()"
               >
                 <svg
@@ -414,8 +416,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('italic') }]"
-                title="Italic"
-                aria-label="Italic"
+                :title="t('Italic')"
+                :aria-label="t('Italic')"
                 @click="editor.chain().focus().toggleItalic().run()"
               >
                 <svg
@@ -430,8 +432,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('underline') }]"
-                title="Underline"
-                aria-label="Underline"
+                :title="t('Underline')"
+                :aria-label="t('Underline')"
                 @click="editor.chain().focus().toggleUnderline().run()"
               >
                 <svg
@@ -446,8 +448,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('strike') }]"
-                title="Strikethrough"
-                aria-label="Strikethrough"
+                :title="t('Strikethrough')"
+                :aria-label="t('Strikethrough')"
                 @click="editor.chain().focus().toggleStrike().run()"
               >
                 <svg
@@ -463,8 +465,8 @@ function removeLink() {
                 <button
                   type="button"
                   :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('superscript') }]"
-                  title="Superscript"
-                  aria-label="Superscript"
+                  :title="t('Superscript')"
+                  :aria-label="t('Superscript')"
                   @click="editor.chain().focus().toggleSuperscript().run()"
                 >
                   <svg
@@ -479,8 +481,8 @@ function removeLink() {
                 <button
                   type="button"
                   :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('subscript') }]"
-                  title="Subscript"
-                  aria-label="Subscript"
+                  :title="t('Subscript')"
+                  :aria-label="t('Subscript')"
                   @click="editor.chain().focus().toggleSubscript().run()"
                 >
                   <svg
@@ -495,8 +497,8 @@ function removeLink() {
                 <button
                   type="button"
                   :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('code') }]"
-                  title="Code"
-                  aria-label="Code"
+                  :title="t('Code')"
+                  :aria-label="t('Code')"
                   @click="editor.chain().focus().toggleCode().run()"
                 >
                   <svg
@@ -518,8 +520,8 @@ function removeLink() {
               <div :class="`${rootClass}__group`">
                 <select
                   :class="`${rootClass}__select`"
-                  title="Align"
-                  aria-label="Align"
+                  :title="t('Align')"
+                  :aria-label="t('Align')"
                   :value="currentAlign"
                   @change="onAlignChange"
                 >
@@ -528,7 +530,7 @@ function removeLink() {
                     :key="option.value"
                     :value="option.value"
                   >
-                    {{ option.label }}
+                    {{ t(option.label) }}
                   </option>
                 </select>
               </div>
@@ -542,8 +544,8 @@ function removeLink() {
                 v-if="isFullToolbar"
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('blockquote') }]"
-                title="Blockquote"
-                aria-label="Blockquote"
+                :title="t('Blockquote')"
+                :aria-label="t('Blockquote')"
                 @click="editor.chain().focus().toggleBlockquote().run()"
               >
                 <svg
@@ -558,8 +560,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('bulletList') }]"
-                title="Bulleted list"
-                aria-label="Bulleted list"
+                :title="t('Bulleted list')"
+                :aria-label="t('Bulleted list')"
                 @click="editor.chain().focus().toggleBulletList().run()"
               >
                 <svg
@@ -574,8 +576,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isMarkActive('orderedList') }]"
-                title="Numbered list"
-                aria-label="Numbered list"
+                :title="t('Numbered list')"
+                :aria-label="t('Numbered list')"
                 @click="editor.chain().focus().toggleOrderedList().run()"
               >
                 <svg
@@ -596,8 +598,8 @@ function removeLink() {
               <div :class="`${rootClass}__group`">
                 <select
                   :class="`${rootClass}__select`"
-                  title="Text color"
-                  aria-label="Text color"
+                  :title="t('Text color')"
+                  :aria-label="t('Text color')"
                   :value="currentColor"
                   @change="onColorChange"
                 >
@@ -622,8 +624,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="[`${rootClass}__btn`, { 'is-active': isLinkActive || linkOpen }]"
-                title="Link"
-                aria-label="Link"
+                :title="t('Link')"
+                :aria-label="t('Link')"
                 @click="openLinkDialog"
               >
                 <svg
@@ -644,8 +646,8 @@ function removeLink() {
               <div :class="`${rootClass}__group`">
                 <select
                   :class="[`${rootClass}__select`, { 'is-active': isInTable }]"
-                  title="Table"
-                  aria-label="Table"
+                  :title="t('Table')"
+                  :aria-label="t('Table')"
                   value=""
                   @change="onTableChange"
                 >
@@ -660,7 +662,7 @@ function removeLink() {
                     :key="option.value"
                     :value="option.value"
                   >
-                    {{ option.label }}
+                    {{ t(option.label) }}
                   </option>
                 </select>
               </div>
@@ -673,8 +675,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="`${rootClass}__btn`"
-                title="Undo"
-                aria-label="Undo"
+                :title="t('Undo')"
+                :aria-label="t('Undo')"
                 @click="editor.chain().focus().undo().run()"
               >
                 Undo
@@ -682,8 +684,8 @@ function removeLink() {
               <button
                 type="button"
                 :class="`${rootClass}__btn`"
-                title="Redo"
-                aria-label="Redo"
+                :title="t('Redo')"
+                :aria-label="t('Redo')"
                 @click="editor.chain().focus().redo().run()"
               >
                 Redo
@@ -717,7 +719,7 @@ function removeLink() {
               variant="small"
               @click="applyLink"
             >
-              Apply
+              {{ t('Apply') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="isLinkActive"
@@ -732,7 +734,7 @@ function removeLink() {
               :variant="['secondary', 'small']"
               @click="linkOpen = false"
             >
-              Cancel
+              {{ t('cancel') }}
             </KateCmsUiButton>
           </div>
 

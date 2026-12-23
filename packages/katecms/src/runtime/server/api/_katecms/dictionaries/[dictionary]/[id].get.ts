@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { can, findDictionaryById, listDictionaries } from '@katecms/core'
+import { can, findDictionaryById, listDictionaries, listDictionaryTranslations } from '@katecms/core'
 import { getDb } from '../../../../utils/db'
 import { requireUser } from '../../../../utils/session'
 import { requirePermission } from '../../../../utils/permissions'
@@ -31,7 +31,8 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
     fail(404, 'Term not found.')
   }
 
-  const rows = await listDictionaries(db, dictionarySlug)
+  const rows = await listDictionaries(db, dictionarySlug, row.locale)
+  const translations = await listDictionaryTranslations(db, row.translation_group)
   const listed = flattenDictionaryTerms(rows)
   const node = listed.find(item => item.row.id === row.id)
   const canUpdate = can(actor, 'dictionaries', 'update', { roles, scope: dictionarySlug })
@@ -47,5 +48,6 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
     canUpdate,
     canDelete,
     parents: listDictionaryParentOptions(rows, id),
+    translations: translations.map(item => ({ locale: item.locale, id: item.id })),
   }
 })

@@ -490,6 +490,7 @@ describe('database layer', () => {
         name: null,
         avatar: null,
         role: 'owner',
+        locale: null,
       })
       expect(toSafeUser(user)).not.toHaveProperty('password_hash')
     }

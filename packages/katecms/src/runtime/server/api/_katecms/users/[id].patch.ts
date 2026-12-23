@@ -38,6 +38,7 @@ interface UpdateBody {
   avatar?: unknown
   role?: unknown
   status?: unknown
+  locale?: unknown
 }
 
 const STATUSES: readonly UserStatus[] = ['active', 'banned']
@@ -89,6 +90,7 @@ export default defineEventHandler(async (event): Promise<{ user: AdminUser }> =>
     avatar?: ReturnType<typeof readAvatar>
     role?: string
     status?: UserStatus
+    locale?: string | null
   } = {}
 
   if (body?.email !== undefined) {
@@ -128,6 +130,17 @@ export default defineEventHandler(async (event): Promise<{ user: AdminUser }> =>
 
   if (body?.avatar !== undefined) {
     patch.avatar = readAvatar(body.avatar)
+  }
+
+  if (body?.locale !== undefined) {
+    if (!isSelf) {
+      fail(403, 'Cannot change another account language.')
+    }
+    const locale = typeof body.locale === 'string' ? body.locale.trim().toLowerCase() : ''
+    if (locale && !/^[a-z]{2}$/.test(locale)) {
+      fail(422, 'Invalid language.')
+    }
+    patch.locale = locale || null
   }
 
   if (body?.role !== undefined) {

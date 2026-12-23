@@ -8,6 +8,7 @@ import {
   userFieldId,
 } from '@katecms/core'
 import type { Field, SelectChoice, SelectModelValue, UserFieldValue } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type UserFieldConfig = Extract<Field, { type: 'user' }>
 
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-user-field'
+const { t } = useAdminI18n()
 
 function usersFromModel(value: unknown): UserFieldValue[] {
   const items = Array.isArray(value) ? value : value != null && value !== '' ? [value] : []
@@ -93,10 +95,10 @@ const selected = computed<SelectModelValue>({
 
 const placeholder = computed(() => {
   if (props.field?.multiple) {
-    return 'Select users'
+    return t('Select users')
   }
   if (props.field?.allowNull || !props.field?.required) {
-    return 'Select user'
+    return t('Select user')
   }
   return ''
 })
@@ -137,7 +139,7 @@ async function loadUsers() {
     mergeUsers(res.users)
   }
   catch {
-    loadError.value = 'Could not load users.'
+    loadError.value = t('Could not load users.')
   }
   finally {
     loading.value = false
@@ -173,11 +175,11 @@ onMounted(async () => {
       :disabled="loading"
       search
       search-clearable
-      search-placeholder="Search users"
+      :search-placeholder="t('Search users')"
       :selected-opt-clearable="!!field?.allowNull"
       :selected-opt-image="showOptionImages"
       :option-icon="showOptionImages"
-      no-results-text="No users found"
+      :no-results-text="t('No users found')"
       :aria-label="field?.label || fieldKey"
     />
   </KateCmsFieldWrapper>

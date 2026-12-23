@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type UiNoticeVariant = 'success' | 'info' | 'warning' | 'danger'
 type UiNoticePlacement = 'fixed' | 'static'
@@ -31,6 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-notice'
+const { t } = useAdminI18n()
 
 const isFixed = computed(() => props.placement === 'fixed')
 const live = computed(() => (props.variant === 'danger' ? 'assertive' : 'polite'))
@@ -157,7 +159,7 @@ onBeforeUnmount(clearTimer)
         v-if="closable"
         type="button"
         :class="`${rootClass}__close`"
-        aria-label="Close"
+        :aria-label="t('Close')"
         @click="emit('close')"
       >
         <svg

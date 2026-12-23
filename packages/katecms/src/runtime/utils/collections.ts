@@ -38,6 +38,8 @@ export interface AdminEntry {
   slug: string
   slugPath: string
   title: string
+  locale?: string
+  translationGroup?: string
   fields: Record<string, unknown>
   parentId: number | null
   /** Nesting level in a hierarchical list (0 = top-level). */
@@ -125,6 +127,7 @@ export interface CollectionEntryResponse {
   canDelete: boolean
   parents?: ParentOption[]
   dictionaries?: CollectionDictionaryPicker[]
+  translations?: Array<{ locale: string, id: number, status: string }>
 }
 
 export interface ResolveEntryResponse {
@@ -166,7 +169,12 @@ export interface ResolveTermResponse {
   path: string
 }
 
-export type ResolveResponse = ResolveEntryResponse | ResolveArchiveResponse | ResolveTermResponse
+export interface ResolveRedirectResponse {
+  kind: 'redirect'
+  location: string
+}
+
+export type ResolveResponse = ResolveEntryResponse | ResolveArchiveResponse | ResolveTermResponse | ResolveRedirectResponse
 
 /** Public list from `/api/_katecms/query`. */
 export interface QueryCollectionResponse {
@@ -239,6 +247,7 @@ export interface PublicCollectionNav {
     name: string
     singularName: string
   }
+  labelLocales?: unknown
   icon?: string
   public?: boolean
   has_archive?: boolean | string

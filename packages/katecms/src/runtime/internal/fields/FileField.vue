@@ -4,6 +4,7 @@ import type { Field, MediaItem } from '@katecms/core'
 import { isImageMedia as isImage, isMediaItem } from '@katecms/core'
 import { useMediaLibrary } from '../../composables/useMediaLibrary'
 import type { MediaLibraryFilterState } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type FileFieldConfig = Extract<Field, { type: 'file' }>
 
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-file-field'
+const { t } = useAdminI18n()
 const returnFormat = computed(() => props.field?.returnFormat || 'array')
 const libraryEnabled = computed(() => props.field?.library !== 'uploadedTo')
 
@@ -126,7 +128,7 @@ async function fetchLibrary() {
     await loadLibrary({ resetFilters: true })
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -136,7 +138,7 @@ async function onLibraryFilters(next: MediaLibraryFilterState) {
     await applyFilters(next)
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -145,7 +147,7 @@ async function onLoadMore() {
     await loadMore()
   }
   catch {
-    error.value = 'Could not load more files.'
+    error.value = t('Could not load more files.')
   }
 }
 
@@ -246,7 +248,7 @@ async function onFileChange(event: Event) {
     await finalize(item)
   }
   catch {
-    error.value = 'Could not upload the file.'
+    error.value = t('Could not upload the file.')
   }
   finally {
     uploading.value = false
@@ -344,7 +346,7 @@ onMounted(restoreFromModel)
               :variant="['red', 'small']"
               @click="remove"
             >
-              Remove
+              {{ t('Remove') }}
             </KateCmsUiButton>
           </div>
         </div>
@@ -354,7 +356,7 @@ onMounted(restoreFromModel)
           tag="button"
           @click="openModal"
         >
-          Add File
+          {{ t('Add File') }}
         </KateCmsUiButton>
       </div>
 

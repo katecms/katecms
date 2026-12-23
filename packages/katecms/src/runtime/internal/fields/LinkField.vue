@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { isLinkValue } from '@katecms/core'
 import type { Field, LinkValue } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type LinkFieldConfig = Extract<Field, { type: 'link' }>
 
@@ -15,22 +16,23 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-link-field'
+const { t } = useAdminI18n()
 const isUrlOnly = computed(() => props.field?.returnFormat === 'url')
 
-const urlField = {
+const urlField = computed(() => ({
   type: 'url' as const,
-  label: 'URL',
+  label: t('URL'),
   placeholder: 'https://example.com',
-}
-const titleField = {
+}))
+const titleField = computed(() => ({
   type: 'text' as const,
-  label: 'Link text',
-}
-const targetField = {
+  label: t('Link text'),
+}))
+const targetField = computed(() => ({
   type: 'true_false' as const,
-  message: 'Open in a new tab',
+  message: t('Open in a new tab'),
   ui: true,
-}
+}))
 
 const current = computed<LinkValue | null>(() => {
   const value = model.value
@@ -240,7 +242,7 @@ onBeforeUnmount(() => {
                 variant="small"
                 @click="save"
               >
-                Add link
+                {{ t('Add link') }}
               </KateCmsUiButton>
             </div>
           </div>

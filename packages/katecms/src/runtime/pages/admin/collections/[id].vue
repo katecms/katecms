@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { $fetch, navigateTo, onBeforeRouteLeave, useHead, useRoute } from '#imports'
+import { $fetch, navigateTo, onBeforeRouteLeave, useHead, useRoute, useRuntimeConfig } from '#imports'
 import { buildFormValues } from '@katecms/core'
+import { localizedPublicPath } from '../../../utils/public-url'
 import {
   publicEntryPath,
   collectionApi,
@@ -17,9 +18,17 @@ import type {
   ParentOption,
 } from '../../../utils/collections'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
+import type { PublicCollectionNav } from '../../../utils/collections'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useContentLocale } from '../../../composables/useContentLocale'
 
 const route = useRoute()
 const paths = useCmsPaths()
+const runtimeConfig = useRuntimeConfig()
+const { t } = useAdminI18n()
+const { locale: contentLocale, setLocale } = useContentLocale()
+const entryLocale = ref('en')
 const collectionSlug = computed(() => String(route.params.collection ?? ''))
 const entryId = computed(() => Number(route.params.id))
 
@@ -38,6 +47,7 @@ const pendingLeaveTo = ref<string | null>(null)
 const entryForm = ref<{ validateForSubmit: () => boolean } | null>(null)
 const canUpdate = ref(false)
 const canDelete = ref(false)
+const translations = ref<Array<{ locale: string, id: number, status: string }>>([])
 const savedStatus = ref<CollectionEntryFormModel['status']>('draft')
 const savedNoticeId = ref(0)
 const savedNoticeText = ref('')
@@ -58,7 +68,7 @@ const form = reactive<CollectionEntryFormModel>({
 })
 
 const frontPage = ref(false)
-const pageTitle = computed(() => form.title.trim() || 'Edit entry')
+const pageTitle = computed(() => form.title.trim() || t('Edit entry'))
 useHead({ title: pageTitle })
 
 function serializeForm(value: CollectionEntryFormModel): string {
@@ -101,18 +111,28 @@ const viewUrl = computed(() => {
     slugPath,
     slug: form.slug.trim(),
   })
-  if (!path || frontPage.value) {
-    return path
+  const localized = localizedPublicPath(
+    path,
+    entryLocale.value,
+    useRuntimeConfig().public.katecms?.locales,
+  )
+  if (!localized || frontPage.value) {
+    return localized
   }
-  return form.status === 'published' ? path : `${path}?preview=1`
+  return form.status === 'published' ? localized : `${localized}?preview=1`
 })
 
+const { namedSingular } = useConfigTranslations()
+
 function flashSavedNotice(status: 'published' | 'draft') {
+  const map = (runtimeConfig.public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
+  const singular = namedSingular(
+    map[collectionSlug.value]?.labelLocales ?? collection.value?.labels,
+    collection.value?.labels.singularName || '',
+  )
   savedNoticeText.value = status === 'published'
-    ? (collection.value?.labels.singularName
-        ? `${collection.value.labels.singularName} published.`
-        : 'Entry published.')
-    : 'Draft saved.'
+    ? (singular ? t('{name} published.', { name: singular }) : t('Entry published.'))
+    : t('Draft saved.')
   savedNoticeId.value += 1
 }
 
@@ -151,10 +171,21 @@ function applyEntry(res: CollectionEntryResponse) {
   }
   form.dictionaryIds = formDictionarySelection(dictionaryPickers.value, res.entry.dictionaryIds)
   frontPage.value = res.entry.frontPage === true
+  translations.value = res.translations ?? []
+  entryLocale.value = res.entry.locale || contentLocale.value
   savedStatus.value = res.entry.status
   canUpdate.value = res.canUpdate
   canDelete.value = res.canDelete
   found.value = true
+}
+
+async function addTranslation(locale: string) {
+  const res = await $fetch<CollectionEntryResponse>(
+    `${collectionApi(collectionSlug.value, entryId.value)}/translations`,
+    { method: 'POST', body: { locale } },
+  )
+  setLocale(locale)
+  await navigateTo(paths.collectionEntry(collectionSlug.value, res.entry.id))
 }
 
 async function load() {
@@ -178,7 +209,7 @@ async function load() {
     await loadRevisions()
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load the entry.').message
+    error.value = parseAuthError(err, t('Could not load the entry.')).message
   }
   finally {
     loading.value = false
@@ -201,7 +232,7 @@ async function loadRevisions() {
   }
   catch (err) {
     revisions.value = []
-    revisionsError.value = parseAuthError(err, 'Could not load revisions.').message
+    revisionsError.value = parseAuthError(err, t('Could not load revisions.')).message
   }
   finally {
     revisionsLoading.value = false
@@ -312,7 +343,7 @@ async function submit(): Promise<boolean> {
     return true
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not save the entry.').message
+    error.value = parseAuthError(err, t('Could not save the entry.')).message
     return false
   }
   finally {
@@ -324,7 +355,7 @@ async function moveToTrash() {
   if (!canUpdate.value || saving.value) {
     return
   }
-  if (!window.confirm(`Move “${form.title || 'this entry'}” to trash?`)) {
+  if (!window.confirm(t('Move “{name}” to trash?', { name: form.title || t('this entry') }))) {
     return
   }
   saving.value = true
@@ -339,7 +370,7 @@ async function moveToTrash() {
   }
   catch (err) {
     skipLeaveConfirm.value = false
-    error.value = parseAuthError(err, 'Could not move the entry to trash.').message
+    error.value = parseAuthError(err, t('Could not move the entry to trash.')).message
   }
   finally {
     saving.value = false
@@ -359,7 +390,7 @@ async function restore() {
     markFormClean()
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not restore the entry.').message
+    error.value = parseAuthError(err, t('Could not restore the entry.')).message
   }
   finally {
     saving.value = false
@@ -371,8 +402,8 @@ async function restoreRevision(revisionId: number) {
     return
   }
   const message = dirty.value
-    ? 'Restore this revision? Unsaved changes will be lost.'
-    : 'Restore this revision? The current entry will be replaced.'
+    ? t('Restore this revision? Unsaved changes will be lost.')
+    : t('Restore this revision? The current entry will be replaced.')
   if (!window.confirm(message)) {
     return
   }
@@ -386,12 +417,12 @@ async function restoreRevision(revisionId: number) {
     applyEntry(res)
     await nextTick()
     markFormClean()
-    savedNoticeText.value = 'Revision restored.'
+    savedNoticeText.value = t('Revision restored.')
     savedNoticeId.value += 1
     await loadRevisions()
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not restore the revision.').message
+    error.value = parseAuthError(err, t('Could not restore the revision.')).message
   }
   finally {
     saving.value = false
@@ -402,7 +433,7 @@ async function removePermanent() {
   if (!canDelete.value || saving.value) {
     return
   }
-  if (!window.confirm(`Delete “${form.title || 'this entry'}” permanently? This cannot be undone.`)) {
+  if (!window.confirm(t('Delete “{name}” permanently? This cannot be undone.', { name: form.title || t('this entry') }))) {
     return
   }
   saving.value = true
@@ -417,7 +448,7 @@ async function removePermanent() {
   }
   catch (err) {
     skipLeaveConfirm.value = false
-    error.value = parseAuthError(err, 'Could not delete the entry.').message
+    error.value = parseAuthError(err, t('Could not delete the entry.')).message
   }
   finally {
     saving.value = false
@@ -432,6 +463,12 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', onBeforeUnload)
 })
 watch([collectionSlug, entryId], load)
+watch(contentLocale, (code) => {
+  const match = translations.value.find(item => item.locale === code)
+  if (match && match.id !== entryId.value) {
+    void navigateTo(paths.collectionEntry(collectionSlug.value, match.id))
+  }
+})
 watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
 </script>
 
@@ -448,19 +485,25 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     v-if="loading"
     placement="static"
     variant="info"
-    message="Loading…"
+    :message="t('loading')"
     :closable="false"
   />
   <KateCmsUiNotice
     v-else-if="!found"
     placement="static"
     variant="danger"
-    :message="error || 'Entry not found.'"
+    :message="error || t('Entry not found.')"
     :closable="false"
   />
 
+  <KateCmsContentLocaleSwitch
+    v-if="found"
+    :translations="translations"
+    @add="addTranslation"
+  />
+
   <KateCmsCollectionEntryForm
-    v-else-if="collection"
+    v-if="found && collection"
     ref="entryForm"
     :model-value="form"
     :collection="collection"
@@ -489,7 +532,11 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
   <KateCmsConfirmDialog
     :open="leaveOpen"
     :busy="saving"
-    :save-label="form.status === 'published' ? 'Publish' : 'Save draft'"
+    :save-label="form.status === 'published' ? t('publish') : t('saveDraft')"
+    :title="t('unsavedTitle')"
+    :message="t('unsavedMessage')"
+    :discard-label="t('dontSave')"
+    :cancel-label="t('cancel')"
     @save="saveAndLeave"
     @discard="discardLeave"
     @cancel="cancelLeave"

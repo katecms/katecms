@@ -21,6 +21,7 @@ export {
   deleteTrashedCollections,
   findCollectionById,
   findCollectionBySlugPath,
+  findCollectionTranslation,
   flattenCollectionTree,
   isCollectionOrderField,
   isCollectionQueryOrderBy,
@@ -28,6 +29,7 @@ export {
   listCollectionParentOptions,
   listCollectionMonths,
   listCollections,
+  listCollectionTranslations,
   loadCollectionSlugPath,
   queryCollections,
   updateCollection,
@@ -96,7 +98,9 @@ export {
   deleteDictionary,
   findDictionaryById,
   findDictionaryByTypeAndSlug,
+  findDictionaryTranslation,
   listDictionaries,
+  listDictionaryTranslations,
   updateDictionary,
 } from './dictionaries'
 export type { Dictionary, DictionaryUpdate, NewDictionary } from './dictionaries'
@@ -127,4 +131,26 @@ export {
   setOption,
 } from './options'
 export type { Option } from './options'
+export {
+  findOptionTranslation,
+  listOptionTranslations,
+  setOptionTranslation,
+} from './option-translations'
+export type {
+  NewOptionTranslation,
+  OptionTranslation,
+  OptionTranslationUpdate,
+} from './option-translations'
+export {
+  findMediaTranslation,
+  listMediaTranslations,
+  mediaTextForLocale,
+  setMediaTranslation,
+} from './media-translations'
+export type { MediaTranslation } from './media-translations'
+export {
+  listStringTranslations,
+  loadTranslationCatalog,
+  setStringTranslation,
+} from './string-translations'
 export type { ListPaging } from './paging'

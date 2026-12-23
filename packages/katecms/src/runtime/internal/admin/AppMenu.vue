@@ -7,6 +7,8 @@ import type { PublicDictionaryNav } from '../../utils/dictionaries'
 import type { PublicOptionNav } from '../../utils/options'
 import { useKateCmsMenuItems } from '../../composables/useKateCmsExtensions'
 import { useMenuAccess } from '../../composables/useMenuAccess'
+import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 const rootClass = 'katecms-menu'
 const route = useRoute()
@@ -14,6 +16,8 @@ const paths = useCmsPaths()
 const runtimeConfig = useRuntimeConfig()
 const extraMenu = useKateCmsMenuItems()
 const menuAccess = useMenuAccess()
+const { t } = useAdminI18n()
+const { namedLabel, tx } = useConfigTranslations()
 const visibleAccess = computed(() => new Set(menuAccess.data.value?.visible ?? []))
 
 type MenuItem = {
@@ -57,7 +61,7 @@ const groups = computed<MenuGroup[]>(() => {
     const to = paths.collection(slug)
     return {
       key: `collection:${slug}`,
-      label: def.labels?.name || slug,
+      label: namedLabel(def.labelLocales ?? def.labels, slug),
       to,
       icon: isSvgIcon(def.icon) ? def.icon! : COLLECTION_ICON,
       active: isActive(to),
@@ -69,7 +73,7 @@ const groups = computed<MenuGroup[]>(() => {
     const to = paths.dictionary(slug)
     return {
       key: `dictionary:${slug}`,
-      label: def.labels?.name || slug,
+      label: namedLabel(def.labelLocales ?? def.labels, slug),
       to,
       icon: isSvgIcon(def.icon) ? def.icon! : DICTIONARY_ICON,
       active: isActive(to),
@@ -81,7 +85,7 @@ const groups = computed<MenuGroup[]>(() => {
     const to = paths.option(slug)
     return {
       key: `option:${slug}`,
-      label: def.label || slug,
+      label: tx(def.labelLocales ?? def.label) || slug,
       to,
       icon: isSvgIcon(def.icon) ? def.icon! : OPTIONS_ICON,
       active: isActive(to),
@@ -94,7 +98,7 @@ const groups = computed<MenuGroup[]>(() => {
       items: [
         {
           key: 'dashboard',
-          label: 'Dashboard',
+          label: t('dashboard'),
           to: paths.admin,
           icon: DASHBOARD_ICON,
           active: isActive(paths.admin, true),
@@ -106,7 +110,7 @@ const groups = computed<MenuGroup[]>(() => {
   if (collectionItems.length) {
     result.push({
       key: 'collections',
-      label: 'Collections',
+      label: t('collections'),
       items: collectionItems,
     })
   }
@@ -114,7 +118,7 @@ const groups = computed<MenuGroup[]>(() => {
   if (dictionaryItems.length) {
     result.push({
       key: 'dictionaries',
-      label: 'Dictionaries',
+      label: t('dictionaries'),
       items: dictionaryItems,
     })
   }
@@ -122,25 +126,25 @@ const groups = computed<MenuGroup[]>(() => {
   if (optionItems.length) {
     result.push({
       key: 'options',
-      label: 'Options',
+      label: t('options'),
       items: optionItems,
     })
   }
 
   result.push({
     key: 'manage',
-    label: 'Manage',
+    label: t('Manage'),
     items: [
       {
         key: 'media',
-        label: 'Media',
+        label: t('media'),
         to: paths.media,
         icon: MEDIA_ICON,
         active: isActive(paths.media),
       },
       {
         key: 'users',
-        label: 'Users',
+        label: t('users'),
         to: paths.users,
         icon: USERS_ICON,
         active: isActive(paths.users),
@@ -148,10 +152,16 @@ const groups = computed<MenuGroup[]>(() => {
       ...(visibleAccess.value.has('options')
         ? [{
             key: 'settings',
-            label: 'Settings',
+            label: t('settings'),
             to: paths.settings,
             icon: OPTIONS_ICON,
             active: isActive(paths.settings),
+          }, {
+            key: 'translations',
+            label: t('translations'),
+            to: paths.translations,
+            icon: OPTIONS_ICON,
+            active: isActive(paths.translations),
           }]
         : []),
       ...extraMenu.value.flatMap((item) => {
@@ -160,7 +170,7 @@ const groups = computed<MenuGroup[]>(() => {
         }
         return [{
           key: item.key,
-          label: item.label,
+          label: t(item.label),
           to: item.to,
           icon: item.icon || OPTIONS_ICON,
           active: isActive(item.to),

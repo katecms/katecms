@@ -10,6 +10,7 @@ export interface UserFieldSource {
   role: string
   status?: string
   created_at: Date | string
+  locale?: string | null
 }
 
 export function isUserFieldValue(value: unknown): value is UserFieldValue {
@@ -53,6 +54,7 @@ export function toUserFieldValue(user: UserFieldSource): UserFieldValue {
     role: user.role,
     status: user.status === 'banned' ? 'banned' : 'active',
     created_at: toIsoTimestamp(user.created_at),
+    locale: user.locale ?? null,
   }
 }
 

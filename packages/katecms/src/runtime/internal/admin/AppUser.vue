@@ -4,10 +4,12 @@ import type { MediaItem } from '@katecms/core'
 import { useAuth } from '../../composables/useAuth'
 import { useCmsPaths } from '../../composables/useCmsPaths'
 import { avatarSrc, userInitials } from '../../utils/admin-users'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const rootClass = 'katecms-user'
 const paths = useCmsPaths()
 const { user, logout, loggingOut } = useAuth()
+const { t } = useAdminI18n()
 
 const menuOpen = ref(false)
 const rootEl = ref<HTMLElement | null>(null)
@@ -117,7 +119,7 @@ onBeforeUnmount(() => {
         :class="`${rootClass}__menu-item`"
         @click="closeMenu"
       >
-        Profile
+        {{ t('profile') }}
       </NuxtLink>
       <button
         type="button"
@@ -126,7 +128,7 @@ onBeforeUnmount(() => {
         :disabled="loggingOut"
         @click="onLogout"
       >
-        {{ loggingOut ? 'Signing out…' : 'Sign out' }}
+        {{ loggingOut ? t('Signing out…') : t('Sign out') }}
       </button>
     </div>
   </div>

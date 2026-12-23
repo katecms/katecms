@@ -6,6 +6,7 @@ import {
   collectionPerPage,
   DEFAULT_COLLECTION_PER_PAGE,
   findUserById,
+  flattenNamedLabels,
   formatRequiredFieldsError,
   isUniqueConstraintError,
   parseDate,
@@ -69,10 +70,11 @@ export function requireCollection(slug: string): CollectionDefinition {
 export function toCollectionMeta(slug: string, def: CollectionDefinition): AdminCollectionMeta {
   return {
     slug,
-    labels: {
-      name: def.labels.name,
-      singularName: def.labels.singularName ?? def.labels.name,
-    },
+    labels: flattenNamedLabels(
+      def.labels,
+      useRuntimeConfig().katecms?.locales?.default ?? 'en',
+      useRuntimeConfig().katecms?.locales?.default ?? 'en',
+    ),
     hierarchical: def.hierarchical === true,
     autosave: def.autosave === true,
     revisions: def.revisions !== false,
@@ -119,6 +121,8 @@ export function toAdminEntry(
     slug: row.slug,
     slugPath: slugPath || row.slug,
     title: row.title,
+    locale: row.locale,
+    translationGroup: row.translation_group,
     fields: (row.fields ?? {}) as Record<string, unknown>,
     parentId: row.parent_id,
     menuOrder: row.menu_order,

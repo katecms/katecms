@@ -5,6 +5,7 @@ import { buildFormValues } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import type { PublicCollectionNav } from '../../../utils/collections'
 import { dictionaryApi, dictionaryTermUrl } from '../../../utils/dictionaries'
+import { localizedPublicPath } from '../../../utils/public-url'
 import type {
   AdminDictionaryMeta,
   AdminDictionaryTerm,
@@ -13,10 +14,16 @@ import type {
   ParentOption,
 } from '../../../utils/dictionaries'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useContentLocale } from '../../../composables/useContentLocale'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
+import type { PublicDictionaryNav } from '../../../utils/dictionaries'
 
 const route = useRoute()
 const paths = useCmsPaths()
-const collectionsNav = (useRuntimeConfig().public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
+const runtimeConfig = useRuntimeConfig()
+const collectionsNav = (runtimeConfig.public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
+const { t, dateLocale } = useAdminI18n()
 const rootClass = 'katecms-dictionary-list'
 const createFormId = 'cms-dictionary-create-form'
 
@@ -41,7 +48,19 @@ const form = reactive<DictionaryTermFormModel>({
   fields: {},
 })
 
-const title = computed(() => dictionary.value?.labels.name || 'Dictionary')
+const { namedLabel, namedSingular } = useConfigTranslations()
+const dictionaryNav = computed(() => {
+  const map = (runtimeConfig.public.katecms?.dictionaries ?? {}) as Record<string, PublicDictionaryNav>
+  return map[dictionarySlug.value]
+})
+const title = computed(() => namedLabel(
+  dictionaryNav.value?.labelLocales ?? dictionary.value?.labels,
+  dictionary.value?.labels.name || 'Dictionary',
+))
+const singularTitle = computed(() => namedSingular(
+  dictionaryNav.value?.labelLocales ?? dictionary.value?.labels,
+  dictionary.value?.labels.singularName || dictionary.value?.labels.name || 'Dictionary',
+))
 useHead({ title })
 
 const attachedLabel = computed(() => {
@@ -49,7 +68,7 @@ const attachedLabel = computed(() => {
   if (slugs.length === 0) {
     return ''
   }
-  const names = slugs.map(slug => collectionsNav[slug]?.labels?.name || slug)
+  const names = slugs.map(slug => namedLabel(collectionsNav[slug]?.labelLocales ?? collectionsNav[slug]?.labels, slug))
   return `Used on ${names.join(', ')}`
 })
 
@@ -66,7 +85,7 @@ function formatListDate(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return iso
   }
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(dateLocale.value, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -109,7 +128,7 @@ async function load(showLoading = true) {
       terms.value = []
       parents.value = []
     }
-    error.value = parseAuthError(err, 'Could not load the dictionary.').message
+    error.value = parseAuthError(err, t('Could not load the dictionary.')).message
   }
   finally {
     loading.value = false
@@ -136,7 +155,7 @@ async function createTerm() {
     await load(false)
   }
   catch (err) {
-    createError.value = parseAuthError(err, 'Could not create the term.').message
+    createError.value = parseAuthError(err, t('Could not create the term.')).message
   }
   finally {
     saving.value = false
@@ -147,7 +166,7 @@ async function removeTerm(term: AdminDictionaryTerm) {
   if (!term.canDelete || pendingId.value !== null) {
     return
   }
-  if (!window.confirm(`Delete “${term.title}”? Child terms will become top-level. This cannot be undone.`)) {
+  if (!window.confirm(t('Delete “{name}”? Child terms will become top-level. This cannot be undone.', { name: term.title }))) {
     return
   }
   pendingId.value = term.id
@@ -157,15 +176,16 @@ async function removeTerm(term: AdminDictionaryTerm) {
     await load(false)
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not delete the term.').message
+    error.value = parseAuthError(err, t('Could not delete the term.')).message
   }
   finally {
     pendingId.value = null
   }
 }
 
+const { locale: contentLocale } = useContentLocale()
 onMounted(load)
-watch(dictionarySlug, async () => {
+watch([dictionarySlug, contentLocale], async () => {
   createError.value = null
   await load()
   resetCreateForm()
@@ -183,7 +203,7 @@ watch(dictionarySlug, async () => {
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -203,7 +223,7 @@ watch(dictionarySlug, async () => {
         :class="`${rootClass}__create`"
       >
         <div :class="`${rootClass}__create-title`">
-          Add {{ dictionary.labels.singularName }}
+          {{ t('add') }} {{ singularTitle }}
         </div>
         <KateCmsDictionaryTermForm
           :key="createKey"
@@ -215,7 +235,7 @@ watch(dictionarySlug, async () => {
           :saving="saving"
           :error="createError"
           :can-update="true"
-          :submit-label="saving ? 'Adding…' : `Add ${dictionary.labels.singularName}`"
+          :submit-label="saving ? t('saving') : `${t('add')} ${singularTitle}`"
           @update:model-value="(value: DictionaryTermFormModel) => Object.assign(form, value)"
           @submit="createTerm"
         />
@@ -233,7 +253,7 @@ watch(dictionarySlug, async () => {
           v-else-if="!terms.length"
           placement="static"
           variant="info"
-          :message="`No ${dictionary.labels.name.toLowerCase()} yet.`"
+          :message="t('noTerms')"
           :closable="false"
         />
 
@@ -245,12 +265,12 @@ watch(dictionarySlug, async () => {
             :class="[`${rootClass}__columns`, `${rootClass}__columns--head`]"
             role="row"
           >
-            <span role="columnheader">Title</span>
-            <span role="columnheader">Slug</span>
-            <span role="columnheader">Date</span>
+            <span role="columnheader">{{ t('title') }}</span>
+            <span role="columnheader">{{ t('slug') }}</span>
+            <span role="columnheader">{{ t('date') }}</span>
             <span
               role="columnheader"
-              aria-label="Actions"
+              :aria-label="t('Actions')"
             />
           </div>
           <div :class="`${rootClass}__rows`">
@@ -278,12 +298,12 @@ watch(dictionarySlug, async () => {
                   tag="a"
                   :variant="['secondary', 'small']"
                   :link="{
-                    url: dictionaryTermUrl(dictionary, term.slugPath) || '/',
-                    title: 'View',
+                    url: localizedPublicPath(dictionaryTermUrl(dictionary, term.slugPath), term.locale, useRuntimeConfig().public.katecms?.locales) || '/',
+                    title: t('view'),
                     target: '_blank',
                   }"
                 >
-                  View
+                  {{ t('view') }}
                 </KateCmsUiButton>
                 <KateCmsUiButton
                   v-if="term.canUpdate"
@@ -291,10 +311,10 @@ watch(dictionarySlug, async () => {
                   :variant="['secondary', 'small']"
                   :link="{
                     url: paths.dictionaryTerm(dictionarySlug, term.id),
-                    title: 'Edit',
+                    title: t('edit'),
                   }"
                 >
-                  Edit
+                  {{ t('edit') }}
                 </KateCmsUiButton>
                 <KateCmsUiButton
                   v-if="term.canDelete"
@@ -303,7 +323,7 @@ watch(dictionarySlug, async () => {
                   :disabled="pendingId === term.id"
                   @click="removeTerm(term)"
                 >
-                  Delete
+                  {{ t('delete') }}
                 </KateCmsUiButton>
               </div>
             </div>

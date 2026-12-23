@@ -4,6 +4,7 @@ import type { Field, MediaItem } from '@katecms/core'
 import { isMediaItem } from '@katecms/core'
 import { useMediaLibrary } from '../../composables/useMediaLibrary'
 import type { MediaLibraryFilterState } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type GalleryFieldConfig = Extract<Field, { type: 'gallery' }>
 
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>({ default: () => [] })
 
 const rootClass = 'katecms-gallery-field'
+const { t } = useAdminI18n()
 const returnFormat = computed(() => props.field?.returnFormat || 'array')
 const insertMode = computed(() => props.field?.insert || 'append')
 const previewSize = computed(() => props.field?.previewSize || 'thumbnail')
@@ -140,7 +142,7 @@ function validateBasic(mime: string, filename: string, sizeBytes: number): strin
   if (!matchesMime(mime, filename)) {
     return field?.mimeTypes
       ? `Invalid file type. Allowed: ${field.mimeTypes}.`
-      : 'Only image files are allowed.'
+      : t('Only image files are allowed.')
   }
   const mb = sizeBytes / (1024 * 1024)
   if (field?.maxSize && mb > field.maxSize) {
@@ -197,7 +199,7 @@ async function fetchLibrary() {
     await loadLibrary({ resetFilters: true })
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -207,7 +209,7 @@ async function onLibraryFilters(next: MediaLibraryFilterState) {
     await applyFilters(next)
   }
   catch {
-    error.value = 'Could not load the media library.'
+    error.value = t('Could not load the media library.')
   }
 }
 
@@ -216,7 +218,7 @@ async function onLoadMore() {
     await loadMore()
   }
   catch {
-    error.value = 'Could not load more files.'
+    error.value = t('Could not load more files.')
   }
 }
 
@@ -356,7 +358,7 @@ async function onFileChange(event: Event) {
         }
       }
       catch {
-        error.value = 'Could not read the image.'
+        error.value = t('Could not read the image.')
         continue
       }
       try {
@@ -364,7 +366,7 @@ async function onFileChange(event: Event) {
         uploaded.push(item)
       }
       catch {
-        error.value = 'Could not upload the file.'
+        error.value = t('Could not upload the file.')
       }
     }
     if (uploaded.length) {
@@ -505,7 +507,7 @@ onMounted(restoreFromModel)
             <KateCmsUiButton
               tag="button"
               :variant="['red', 'small', 'icon']"
-              aria-label="Remove image"
+              :aria-label="t('Remove image')"
               title="Remove"
               @click.stop="removeAt(index)"
             >
@@ -529,7 +531,7 @@ onMounted(restoreFromModel)
           :disabled="!canAdd"
           @click="openModal"
         >
-          Add Images
+          {{ t('Add Images') }}
         </KateCmsUiButton>
 
         <KateCmsUiButton
@@ -538,7 +540,7 @@ onMounted(restoreFromModel)
           variant="red"
           @click="clearAll"
         >
-          Clear
+          {{ t('Clear') }}
         </KateCmsUiButton>
 
         <span

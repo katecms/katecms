@@ -6,6 +6,7 @@ import {
   encodeChoiceValue,
 } from '@katecms/core'
 import type { ChoiceMap, Field } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type RadioFieldConfig = Extract<Field, { type: 'radio' }>
 
@@ -69,7 +70,8 @@ const canAddCustom = computed(() =>
   !!props.field?.allowCustomChoices && customDraft.value.trim().length > 0,
 )
 
-const addLabel = computed(() => props.field?.customChoiceButtonText || 'Add')
+const { t } = useAdminI18n()
+const addLabel = computed(() => props.field?.customChoiceButtonText || t('add'))
 
 function addCustom() {
   const term = customDraft.value.trim()

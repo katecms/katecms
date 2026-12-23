@@ -12,6 +12,7 @@ import type { DictionaryTermResponse } from '../../utils/dictionaries'
 import { relationTermsApi } from '../../utils/relation'
 import type { RelationTermsResponse } from '../../utils/relation'
 import { slugify } from '../../utils/slugify'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type DictionaryFieldConfig = Extract<Field, { type: 'dictionary' }>
 type DictionaryFieldType = NonNullable<DictionaryFieldConfig['fieldType']>
@@ -26,6 +27,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-dictionary-field'
+const { t } = useAdminI18n()
 
 function termsFromModel(value: unknown): RelationTermValue[] {
   const items = Array.isArray(value) ? value : value != null && value !== '' ? [value] : []
@@ -129,10 +131,10 @@ const checkboxValue = computed<string[]>({
 
 const placeholder = computed(() => {
   if (isMultiple.value) {
-    return 'Select terms'
+    return t('Select terms')
   }
   if (props.field?.allowNull || !props.field?.required) {
-    return 'Select term'
+    return t('Select term')
   }
   return ''
 })
@@ -175,7 +177,7 @@ function onRadioClick(id: string) {
 async function loadTerms() {
   const slug = props.field?.dictionary?.trim()
   if (!slug) {
-    loadError.value = 'Dictionary is not configured.'
+    loadError.value = t('Dictionary is not configured.')
     return
   }
   loading.value = true
@@ -186,7 +188,7 @@ async function loadTerms() {
     canCreate.value = res.canCreate
   }
   catch {
-    loadError.value = 'Could not load terms.'
+    loadError.value = t('Could not load terms.')
   }
   finally {
     loading.value = false
@@ -231,7 +233,7 @@ async function addTerm() {
     }
   }
   catch {
-    loadError.value = 'Could not add the term.'
+    loadError.value = t('Could not add the term.')
   }
   finally {
     adding.value = false
@@ -270,9 +272,9 @@ onMounted(async () => {
         :disabled="loading"
         search
         search-clearable
-        search-placeholder="Search terms"
+        :search-placeholder="t('Search terms')"
         :selected-opt-clearable="!!field?.allowNull"
-        no-results-text="No terms found"
+        :no-results-text="t('No terms found')"
         :aria-label="field?.label || fieldKey"
       />
 
@@ -332,7 +334,7 @@ onMounted(async () => {
         <KateCmsInputControl
           v-model="newTitle"
           :field-key="`${fieldKey}_new`"
-          :field="{ placeholder: 'New term' }"
+          :field="{ placeholder: t('New term') }"
         />
         <KateCmsUiButton
           tag="button"
@@ -340,7 +342,7 @@ onMounted(async () => {
           variant="secondary"
           :disabled="adding || !newTitle.trim()"
         >
-          {{ adding ? 'Adding…' : 'Add' }}
+          {{ adding ? t('Adding…') : t('add') }}
         </KateCmsUiButton>
       </form>
     </div>

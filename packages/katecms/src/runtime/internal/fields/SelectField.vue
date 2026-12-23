@@ -7,6 +7,7 @@ import {
   walkSelectChoices,
 } from '@katecms/core'
 import type { Field, SelectChoiceValue } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type SelectFieldConfig = Extract<Field, { type: 'select' }>
 
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<{
   field: () => ({ type: 'select', label: '', choices: [] }),
   disabled: false,
 })
+const { t } = useAdminI18n()
 
 const model = defineModel<unknown>()
 const lookup = computed(() => selectChoiceLookup(props.field?.choices ?? []))
@@ -110,7 +112,7 @@ onMounted(() => {
       :search-clearable="!!field?.search"
       :search-placeholder="field?.searchPlaceholder || ''"
       :allow-custom-choices="field?.allowCustomChoices || false"
-      :add-option-text="field?.customChoiceButtonText || 'Add'"
+      :add-option-text="field?.customChoiceButtonText || t('add')"
       :selected-opt-clearable="field?.clearable || !!field?.allowNull"
       :selected-opt-image="showOptionImages"
       :option-icon="showOptionImages"

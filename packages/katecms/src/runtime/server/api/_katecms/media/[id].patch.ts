@@ -1,11 +1,17 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { findMediaById, updateMedia } from '@katecms/core'
+import {
+  findMediaById,
+  findMediaTranslation,
+  setMediaTranslation,
+  updateMedia,
+} from '@katecms/core'
 import type { MediaItem } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { parseMediaId, toClientMediaRow } from '../../../utils/media'
 import { requirePermission } from '../../../utils/permissions'
 import { requireUser } from '../../../utils/session'
+import { contentLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
 
 interface UpdateBody {
   alt?: unknown
@@ -26,7 +32,7 @@ function readText(value: unknown): string | null | undefined {
   return trimmed.length ? trimmed : null
 }
 
-/** Update editable media metadata (`alt`, `caption`). */
+/** Update editable media metadata (`alt`, `caption`) for the content language. */
 export default defineEventHandler(async (event): Promise<{ media: MediaItem }> => {
   const actor = await requireUser(event)
   requirePermission(actor, 'media', 'update', useRuntimeConfig().katecms?.roles ?? {})
@@ -44,12 +50,38 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
   }
 
   const db = getDb()
+  const locale = contentLocaleFromRequest(event)
+  const locales = getLocalesConfig()
   if (Object.keys(patch).length > 0) {
-    const updated = await updateMedia(db, id, patch)
+    const current = await findMediaById(db, id)
+    if (!current) {
+      throw createError({ statusCode: 404, statusMessage: 'File not found.' })
+    }
+    const existing = await findMediaTranslation(db, id, locale)
+    await setMediaTranslation(db, {
+      mediaId: id,
+      locale,
+      alt: patch.alt !== undefined ? patch.alt : (existing?.alt ?? current.alt),
+      caption: patch.caption !== undefined ? patch.caption : (existing?.caption ?? current.caption),
+    })
+    if (!locales.enabled || locale === locales.default) {
+      await updateMedia(db, id, patch)
+    }
+    const updated = await findMediaById(db, id)
     if (!updated) {
       throw createError({ statusCode: 404, statusMessage: 'File not found.' })
     }
-    return { media: await toClientMediaRow(updated) }
+    const media = await toClientMediaRow(updated)
+    const translation = await findMediaTranslation(db, id, locale)
+    const own = translation
+      ?? ((!locales.enabled || locale === locales.default) ? updated : undefined)
+    return {
+      media: {
+        ...media,
+        alt: own?.alt ?? null,
+        caption: own?.caption ?? null,
+      },
+    }
   }
 
   const row = await findMediaById(db, id)

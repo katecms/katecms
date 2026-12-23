@@ -70,6 +70,8 @@ export interface ListCollectionsOptions extends ListPaging {
   /** Minutes to add to UTC to get that local time. */
   offsetMinutes?: number
   sort?: CollectionListSort
+  /** When set, only rows of this content language. */
+  locale?: string
 }
 
 export interface CollectionStatusCounts {
@@ -147,6 +149,10 @@ function withCollectionListFilters<O>(
   postgres = false,
 ): SelectQueryBuilder<Database, 'collections', O> {
   let next = query.where('type', '=', type)
+  const locale = options?.locale?.trim()
+  if (locale) {
+    next = next.where('locale', '=', locale)
+  }
   const status = options?.status ?? 'active'
   if (status === 'active') {
     next = next.where('status', '!=', 'trash')
@@ -291,6 +297,7 @@ export interface QueryCollectionsOptions extends ListPaging {
   fieldsQuery?: FieldsQuery
   orderBy?: CollectionQueryOrderBy
   order?: 'asc' | 'desc'
+  locale?: string
 }
 
 function asIdList(value: number | number[] | undefined): number[] {
@@ -398,6 +405,11 @@ function withCollectionQueryFilters<O>(
   }
   else {
     next = next.where('status', '!=', 'trash')
+  }
+
+  const locale = options.locale?.trim()
+  if (locale) {
+    next = next.where('locale', '=', locale)
   }
 
   const pattern = searchPattern(options.search)
@@ -554,11 +566,17 @@ export async function countQueryCollections(
 export async function countCollectionStatuses(
   db: Kysely<Database>,
   type: string,
+  locale?: string,
 ): Promise<CollectionStatusCounts> {
-  const rows = await db
+  let query = db
     .selectFrom('collections')
     .select(['status', eb => eb.fn.countAll<number>().as('n')])
     .where('type', '=', type)
+  const code = locale?.trim()
+  if (code) {
+    query = query.where('locale', '=', code)
+  }
+  const rows = await query
     .groupBy('status')
     .execute()
 
@@ -583,7 +601,9 @@ export async function createCollection(
   values: NewCollection,
 ): Promise<Collection> {
   const parentId = values.parent_id ?? null
-  const check = await validateCollectionParent(db, values.type, parentId)
+  const locale = values.locale?.trim() || 'en'
+  const translationGroup = values.translation_group?.trim() || crypto.randomUUID()
+  const check = await validateCollectionParent(db, values.type, parentId, undefined, locale)
   if (!check.ok) {
     throw new Error(check.error)
   }
@@ -591,6 +611,8 @@ export async function createCollection(
     ...values,
     slug: values.slug.trim(),
     title: values.title.trim(),
+    locale,
+    translation_group: translationGroup,
   })
   return db
     .insertInto('collections')
@@ -623,6 +645,7 @@ export async function updateCollection(
       defined.type ?? current.type,
       defined.parent_id ?? null,
       id,
+      defined.locale ?? current.locale,
     )
     if (!check.ok) {
       throw new Error(check.error)
@@ -687,6 +710,7 @@ export async function findCollectionBySlugPath(
   type: string,
   segments: string[],
   statuses: CollectionStatus[] = DEFAULT_SLUG_PATH_STATUSES,
+  locale?: string,
 ): Promise<Collection | undefined> {
   if (segments.length === 0 || statuses.length === 0) {
     return undefined
@@ -702,6 +726,11 @@ export async function findCollectionBySlugPath(
       .where('type', '=', type)
       .where('slug', '=', segment)
       .where('status', 'in', statuses)
+
+    const code = locale?.trim()
+    if (code) {
+      query = query.where('locale', '=', code)
+    }
 
     query = parentId === null
       ? query.where('parent_id', 'is', null)
@@ -832,12 +861,18 @@ export async function listCollectionParentOptions(
   db: Kysely<Database>,
   type: string,
   excludeId?: number,
+  locale?: string,
 ): Promise<CollectionParentOption[]> {
-  const rows = await db
+  let query = db
     .selectFrom('collections')
     .select(['id', 'title', 'slug', 'parent_id'])
     .where('type', '=', type)
     .where('status', '!=', 'trash')
+  const code = locale?.trim()
+  if (code) {
+    query = query.where('locale', '=', code)
+  }
+  const rows = await query
     .orderBy('menu_order', 'asc')
     .orderBy('created_at', 'desc')
     .execute()
@@ -875,6 +910,7 @@ export async function validateCollectionParent(
   type: string,
   parentId: number | null,
   selfId?: number,
+  locale?: string,
 ): Promise<ValidateCollectionParentResult> {
   if (parentId === null) {
     return { ok: true }
@@ -885,12 +921,16 @@ export async function validateCollectionParent(
 
   const parent = await db
     .selectFrom('collections')
-    .select(['id', 'type', 'status', 'parent_id'])
+    .select(['id', 'type', 'status', 'parent_id', 'locale'])
     .where('id', '=', parentId)
     .executeTakeFirst()
 
   if (!parent || parent.type !== type || parent.status === 'trash') {
     return { ok: false, error: 'Parent entry not found.' }
+  }
+  const code = locale?.trim()
+  if (code && parent.locale !== code) {
+    return { ok: false, error: 'Parent entry is in another language.' }
   }
 
   if (selfId !== undefined) {
@@ -911,4 +951,38 @@ export async function validateCollectionParent(
   }
 
   return { ok: true }
+}
+
+export async function listCollectionTranslations(
+  db: Kysely<Database>,
+  translationGroup: string,
+): Promise<Array<Pick<Collection, 'id' | 'locale' | 'status' | 'slug' | 'title'>>> {
+  const group = translationGroup.trim()
+  if (!group) {
+    return []
+  }
+  return db
+    .selectFrom('collections')
+    .select(['id', 'locale', 'status', 'slug', 'title'])
+    .where('translation_group', '=', group)
+    .orderBy('locale', 'asc')
+    .execute()
+}
+
+export async function findCollectionTranslation(
+  db: Kysely<Database>,
+  translationGroup: string,
+  locale: string,
+): Promise<Collection | undefined> {
+  const group = translationGroup.trim()
+  const code = locale.trim()
+  if (!group || !code) {
+    return undefined
+  }
+  return db
+    .selectFrom('collections')
+    .selectAll()
+    .where('translation_group', '=', group)
+    .where('locale', '=', code)
+    .executeTakeFirst()
 }

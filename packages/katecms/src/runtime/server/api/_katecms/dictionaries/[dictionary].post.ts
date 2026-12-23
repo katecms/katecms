@@ -1,6 +1,7 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { can, createDictionary, listDictionaries } from '@katecms/core'
+import { contentLocaleFromRequest } from '../../../utils/locale'
 import { getDb } from '../../../utils/db'
 import { requireUser } from '../../../utils/session'
 import { requirePermission } from '../../../utils/permissions'
@@ -44,7 +45,8 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
   requireTermFields(def, fields)
 
   const db = getDb()
-  const existing = await listDictionaries(db, dictionarySlug)
+  const locale = contentLocaleFromRequest(event)
+  const existing = await listDictionaries(db, dictionarySlug, locale)
   assertDictionaryParent(existing, dictionarySlug, parentId)
 
   try {
@@ -54,8 +56,9 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
       slug,
       fields,
       parent_id: parentId,
+      locale,
     })
-    const rows = await listDictionaries(db, dictionarySlug)
+    const rows = await listDictionaries(db, dictionarySlug, locale)
     const listed = flattenDictionaryTerms(rows)
     const node = listed.find(item => item.row.id === row.id)
     const canUpdate = can(actor, 'dictionaries', 'update', { roles, scope: dictionarySlug })

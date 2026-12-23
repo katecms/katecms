@@ -13,6 +13,7 @@ import { resolveField } from '../../utils/helpers'
 import { provideKateCmsFieldValues } from '../../utils/field-values'
 import { provideKateCmsFieldErrors } from '../../utils/field-errors'
 import { slugify } from '../../utils/slugify'
+import { translateAdminSource, useAdminI18n } from '../../composables/useAdminI18n'
 import type {
   AdminDictionaryMeta,
   DictionaryTermFormModel,
@@ -46,6 +47,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-dictionary-form'
+const { t } = useAdminI18n()
 
 const fieldDefs = computed(() => props.dictionary.fields ?? {})
 const values = reactive<Record<string, unknown>>({})
@@ -57,8 +59,8 @@ provideKateCmsFieldErrors(fieldErrors)
 
 const readOnly = computed(() => !props.canUpdate)
 
-const titleField = { type: 'text' as const, label: 'Title', required: true }
-const slugField = { type: 'text' as const, label: 'Slug', required: true }
+const titleField = computed(() => ({ type: 'text' as const, label: t('title'), required: true }))
+const slugField = computed(() => ({ type: 'text' as const, label: t('slug'), required: true }))
 
 const parentChoices = computed<SelectChoice[]>(() =>
   (props.parents ?? []).map((parent) => {
@@ -73,9 +75,9 @@ const parentChoices = computed<SelectChoice[]>(() =>
 
 const parentField = computed(() => ({
   type: 'select' as const,
-  label: 'Parent',
+  label: t('parent'),
   allowNull: true,
-  placeholder: '— None —',
+  placeholder: t('— None —'),
   choices: parentChoices.value,
 }))
 
@@ -203,13 +205,13 @@ const canSubmit = computed(() => !readOnly.value && !props.saving)
 function collectFieldErrors(slug = props.modelValue.slug): Record<string, string> {
   const next: Record<string, string> = {}
   if (!props.modelValue.title.trim()) {
-    next['cms-dictionary-title'] = 'Title is required.'
+    next['cms-dictionary-title'] = t('Title is required.')
   }
   if (!slug.trim()) {
-    next['cms-dictionary-slug'] = 'Slug is required.'
+    next['cms-dictionary-slug'] = t('Slug is required.')
   }
   for (const issue of validateRequiredFields(fieldDefs.value, values)) {
-    next[issue.key] = issue.message
+    next[issue.key] = translateAdminSource(issue.message)
   }
   return next
 }
@@ -278,7 +280,7 @@ const requiredNotice = computed(() => {
   if (messages.length === 1) {
     return messages[0]
   }
-  return 'Please fill in the required fields.'
+  return t('Please fill in the required fields.')
 })
 
 const buttonLabel = computed(() => props.submitLabel)

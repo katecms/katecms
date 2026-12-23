@@ -5,45 +5,48 @@ import { useCmsPaths } from '../../composables/useCmsPaths'
 import type { PublicCollectionNav } from '../../utils/collections'
 import type { PublicDictionaryNav } from '../../utils/dictionaries'
 import type { PublicOptionNav } from '../../utils/options'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
-useHead({ title: 'Dashboard' })
+const { t } = useAdminI18n()
+useHead({ title: () => t('dashboard') })
 
 const rootClass = 'katecms-dashboard'
 const paths = useCmsPaths()
+const runtimeConfig = useRuntimeConfig()
+const { namedLabel, tx } = useConfigTranslations()
 const collections = computed(() => {
-  const map = (useRuntimeConfig().public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
+  const map = (runtimeConfig.public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
   return Object.entries(map).map(([slug, def]) => ({
     slug,
-    label: def.labels?.name || slug,
-    singular: def.labels?.singularName || def.labels?.name || slug,
+    label: namedLabel(def.labelLocales ?? def.labels, slug),
   }))
 })
 const dictionaries = computed(() => {
-  const map = (useRuntimeConfig().public.katecms?.dictionaries ?? {}) as Record<string, PublicDictionaryNav>
+  const map = (runtimeConfig.public.katecms?.dictionaries ?? {}) as Record<string, PublicDictionaryNav>
   return Object.entries(map).map(([slug, def]) => ({
     slug,
-    label: def.labels?.name || slug,
-    singular: def.labels?.singularName || def.labels?.name || slug,
+    label: namedLabel(def.labelLocales ?? def.labels, slug),
   }))
 })
 const optionPages = computed(() => {
-  const map = (useRuntimeConfig().public.katecms?.options ?? {}) as Record<string, PublicOptionNav>
+  const map = (runtimeConfig.public.katecms?.options ?? {}) as Record<string, PublicOptionNav>
   return Object.entries(map).map(([slug, def]) => ({
     slug,
-    label: def.label || slug,
+    label: tx(def.labelLocales ?? def.label) || slug,
   }))
 })
 </script>
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader title="Dashboard" />
+    <KateCmsAdminHeader :title="t('dashboard')" />
 
     <div
       v-if="!collections.length"
       :class="`${rootClass}__empty`"
     >
-      No collections are defined in the CMS config.
+      {{ t('No collections are defined in the CMS config.') }}
     </div>
 
     <div
@@ -65,7 +68,7 @@ const optionPages = computed(() => {
     </div>
 
     <template v-if="dictionaries.length">
-      <KateCmsAdminHeader title="Dictionaries" />
+      <KateCmsAdminHeader :title="t('dictionaries')" />
       <div :class="`${rootClass}__list`">
         <div
           v-for="item in dictionaries"
@@ -83,7 +86,7 @@ const optionPages = computed(() => {
     </template>
 
     <template v-if="optionPages.length">
-      <KateCmsAdminHeader title="Options" />
+      <KateCmsAdminHeader :title="t('options')" />
       <div :class="`${rootClass}__list`">
         <div
           v-for="item in optionPages"

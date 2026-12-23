@@ -1,6 +1,6 @@
 import { computed, getCurrentInstance } from 'vue'
-import { /* createError, */ navigateTo, useAsyncData, useNuxtApp, useRequestFetch, useRoute } from '#imports'
-import { resolveArchivePath } from '@katecms/core'
+import { /* createError, */ navigateTo, useAsyncData, useNuxtApp, useRequestFetch, useRoute, useRuntimeConfig } from '#imports'
+import { prefixPublicPath, resolveArchivePath, splitPublicLocale } from '@katecms/core'
 import { publicEntryPath } from '../utils/collections'
 import type { AdminEntry, ResolveResponse } from '../utils/collections'
 import { isTruthyQueryParam, parsePublicStatusParam } from '../utils/preview'
@@ -129,7 +129,13 @@ export async function getCollection(options: GetCollectionOptions = {}) {
   const route = useRoute()
   const currentPath = useCurrentPublicPath()
   const tracksDocument = options.path == null || samePublicPath(options.path, currentPath.value)
-  const path = computed(() => options.path || currentPath.value)
+  const locales = useRuntimeConfig().public.katecms?.locales ?? {
+    enabled: false,
+    default: 'en',
+    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+  }
+  const split = computed(() => splitPublicLocale(options.path || currentPath.value, locales))
+  const path = computed(() => split.value.path)
   const preview = computed(() => options.preview ?? isTruthyQueryParam(route.query.preview))
   const status = computed(() =>
     statusQueryValue(options.status)
@@ -140,10 +146,10 @@ export async function getCollection(options: GetCollectionOptions = {}) {
   const requestFetch = useRequestFetch()
 
   const { data, pending, error, refresh } = await useAsyncData(
-    `katecms-resolve:${path.value}:${preview.value ? '1' : '0'}:${status.value ?? ''}:${page.value ?? ''}:${perPage.value ?? ''}`,
+    `katecms-resolve:${split.value.locale}:${path.value}:${preview.value ? '1' : '0'}:${status.value ?? ''}:${page.value ?? ''}:${perPage.value ?? ''}`,
     () => requestFetch<ResolveResponse>('/api/_katecms/resolve', {
       query: {
-        path: path.value,
+        path: options.path || currentPath.value,
         ...(preview.value ? { preview: '1' } : {}),
         ...(status.value ? { status: status.value } : {}),
         ...(page.value ? { page: page.value } : {}),
@@ -153,7 +159,16 @@ export async function getCollection(options: GetCollectionOptions = {}) {
     { watch: [path, preview, status, page, perPage] },
   )
 
+  if (split.value.redirect) {
+    await nuxtApp.runWithContext(() => navigateTo(split.value.redirect!, { redirectCode: 301 }))
+    return []
+  }
+
   const resolved = data.value
+  if (resolved?.kind === 'redirect') {
+    await nuxtApp.runWithContext(() => navigateTo(resolved.location, { redirectCode: 301 }))
+    return []
+  }
   const isArchivePayload = resolved?.kind === 'archive'
   const isTermPayload = resolved?.kind === 'term'
   if (error.value || !resolved || (!isArchivePayload && !isTermPayload && resolved.kind !== 'entry')) {
@@ -173,7 +188,8 @@ export async function getCollection(options: GetCollectionOptions = {}) {
     && resolved.entry.frontPage
     && !samePublicPath(path.value, '/')
   ) {
-    const target = resolved.entry.status === 'draft' ? '/?preview=1' : '/'
+    const home = prefixPublicPath('/', split.value.locale, locales)
+    const target = resolved.entry.status === 'draft' ? `${home}?preview=1` : home
     await nuxtApp.runWithContext(() => navigateTo(target, { redirectCode: 301 }))
     return []
   }
@@ -222,7 +238,8 @@ export async function getCollection(options: GetCollectionOptions = {}) {
     if (!resolvedEntry) {
       return null
     }
-    return publicEntryPath(meta, resolvedEntry)
+    const built = publicEntryPath(meta, resolvedEntry)
+    return built ? prefixPublicPath(built.split('?')[0] || built, split.value.locale, locales) + (built.includes('?') ? `?${built.split('?')[1]}` : '') : null
   })
 
   function permalink(item: AdminEntry): string | null {

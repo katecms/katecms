@@ -10,8 +10,10 @@ import type { MediaItem, SelectChoice } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
 
-useHead({ title: 'New user' })
+const { t } = useAdminI18n()
+useHead({ title: () => t('New user') })
 
 const rootClass = 'katecms-user-form'
 const formId = 'cms-user-create-form'
@@ -34,23 +36,23 @@ const form = reactive({
   avatar: null as MediaItem | null,
 })
 
-const emailField = { type: 'email' as const, label: 'Email', required: true }
-const nameField = { label: 'Name' }
-const passwordField = {
+const emailField = computed(() => ({ type: 'email' as const, label: t('email'), required: true }))
+const nameField = computed(() => ({ label: t('name') }))
+const passwordField = computed(() => ({
   type: 'password' as const,
-  label: 'Password',
+  label: t('password'),
   required: true,
-}
+}))
 
 const assignableRoles = computed(() => roles.value.filter(role => role.slug !== OWNER_ROLE))
 
 const roleChoices = computed<SelectChoice[]>(() =>
-  assignableRoles.value.map(role => ({ val: role.slug, lbl: role.label })),
+  assignableRoles.value.map(role => ({ val: role.slug, lbl: t(role.label) })),
 )
 
 const roleField = computed(() => ({
   type: 'select' as const,
-  label: 'Role',
+  label: t('Role'),
   choices: roleChoices.value,
 }))
 
@@ -79,7 +81,7 @@ async function load() {
   catch (err) {
     notice.value = {
       variant: 'danger',
-      message: parseAuthError(err, 'Could not load the form.').message,
+      message: parseAuthError(err, t('Could not load the form.')).message,
     }
   }
   finally {
@@ -109,7 +111,7 @@ async function submit() {
   catch (err) {
     notice.value = {
       variant: 'danger',
-      message: parseAuthError(err, 'Could not create the user.').message,
+      message: parseAuthError(err, t('Could not create the user.')).message,
     }
   }
   finally {
@@ -123,7 +125,7 @@ onMounted(load)
 <template>
   <div :class="rootClass">
     <KateCmsAdminHeader
-      title="New user"
+      :title="t('New user')"
       :back-to="paths.users"
     >
       <KateCmsUiButton
@@ -132,7 +134,7 @@ onMounted(load)
         :form="formId"
         :disabled="!canSubmit"
       >
-        {{ saving ? 'Creating…' : 'Create' }}
+        {{ saving ? t('Creating…') : t('Create') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -140,7 +142,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -159,7 +161,7 @@ onMounted(load)
     >
       <KateCmsFieldWrapper
         field-key="cms-user-avatar"
-        :field="{ label: 'Avatar' }"
+        :field="{ label: t('Avatar') }"
         label-tag="span"
       >
         <KateCmsUserAvatarField v-model="form.avatar" />

@@ -1,0 +1,234 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { $fetch, useHead } from '#imports'
+import type { TranslationCatalog, TranslatableText } from '@katecms/core'
+import { parseAuthError } from '../../utils/auth-error'
+import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useContentLocale } from '../../composables/useContentLocale'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
+
+const { t } = useAdminI18n()
+const { locales } = useContentLocale()
+const { refresh: refreshCatalog } = useConfigTranslations()
+
+useHead({ title: () => t('translations') })
+
+const sources = ref<TranslatableText[]>([])
+const drafts = ref<Record<string, string>>({})
+const loading = ref(true)
+const saving = ref(false)
+const error = ref('')
+const saved = ref(false)
+
+const languages = computed(() => locales.value.available)
+
+const groups = computed(() => {
+  const map = new Map<string, TranslatableText[]>()
+  for (const source of sources.value) {
+    const list = map.get(source.domain) ?? []
+    list.push(source)
+    map.set(source.domain, list)
+  }
+  return [...map.entries()].map(([domain, items]) => ({ domain, items }))
+})
+
+function draftKey(locale: string, item: TranslatableText): string {
+  return `${locale}\0${item.domain}\0${item.text}`
+}
+
+async function load() {
+  loading.value = true
+  error.value = ''
+  saved.value = false
+  try {
+    const res = await $fetch<{
+      sources: TranslatableText[]
+      catalogs: Record<string, TranslationCatalog>
+    }>('/api/_katecms/translations')
+    sources.value = res.sources ?? []
+    const next: Record<string, string> = {}
+    for (const language of languages.value) {
+      const catalog = res.catalogs?.[language.code] ?? {}
+      for (const source of sources.value) {
+        next[draftKey(language.code, source)] = catalog[source.domain]?.[source.text] ?? ''
+      }
+    }
+    drafts.value = next
+  }
+  catch (err) {
+    error.value = parseAuthError(err, t('Could not load translations.')).message
+  }
+  finally {
+    loading.value = false
+  }
+}
+
+async function save() {
+  saving.value = true
+  error.value = ''
+  saved.value = false
+  try {
+    await $fetch('/api/_katecms/translations', {
+      method: 'PATCH',
+      body: {
+        items: languages.value.flatMap(language =>
+          sources.value.map(source => ({
+            domain: source.domain,
+            locale: language.code,
+            msgid: source.text,
+            msgstr: drafts.value[draftKey(language.code, source)] ?? '',
+          })),
+        ),
+      },
+    })
+    saved.value = true
+    await refreshCatalog()
+  }
+  catch (err) {
+    error.value = parseAuthError(err, t('Could not save translations.')).message
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+onMounted(load)
+</script>
+
+<template>
+  <div class="katecms-translations">
+    <KateCmsAdminHeader :title="t('translations')">
+      <KateCmsUiButton
+        tag="button"
+        :disabled="saving || loading"
+        @click="save"
+      >
+        {{ saving ? t('saving') : t('save') }}
+      </KateCmsUiButton>
+    </KateCmsAdminHeader>
+
+    <KateCmsUiNotice
+      v-if="loading"
+      placement="static"
+      variant="info"
+      :message="t('loading')"
+      :closable="false"
+    />
+    <KateCmsUiNotice
+      v-else-if="error"
+      placement="static"
+      variant="danger"
+      :message="error"
+      @close="error = ''"
+    />
+    <KateCmsUiNotice
+      v-else-if="saved"
+      placement="static"
+      variant="success"
+      :message="t('Translations saved.')"
+      @close="saved = false"
+    />
+    <KateCmsUiNotice
+      v-else-if="!sources.length"
+      placement="static"
+      variant="info"
+      :message="t('No translatable strings in the config.')"
+      :closable="false"
+    />
+
+    <section
+      v-for="group in groups"
+      :key="group.domain"
+      class="katecms-translations__group"
+    >
+      <h2>{{ group.domain }}</h2>
+      <div
+        class="katecms-translations__table"
+        role="table"
+        :aria-label="group.domain"
+      >
+        <div
+          class="katecms-translations__row katecms-translations__row--head"
+          role="row"
+        >
+          <span role="columnheader">{{ t('Source') }}</span>
+          <span
+            v-for="language in languages"
+            :key="language.code"
+            role="columnheader"
+          >
+            {{ language.name }}
+          </span>
+        </div>
+        <div
+          v-for="item in group.items"
+          :key="draftKey('source', item)"
+          class="katecms-translations__row"
+          role="row"
+        >
+          <span role="cell">{{ item.text }}</span>
+          <div
+            v-for="language in languages"
+            :key="`${language.code}-${draftKey(language.code, item)}`"
+            role="cell"
+          >
+            <KateCmsInputControl
+              v-model="drafts[draftKey(language.code, item)]"
+              :field-key="`translation-${language.code}-${group.domain}-${item.text}`"
+              :field="{ placeholder: item.text }"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped lang="scss">
+@use "../../assets/styles" as *;
+
+.katecms-translations {
+  display: flex;
+  flex-direction: column;
+  gap: math-rem(16);
+  padding: math-rem(8);
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: math-rem(8);
+  }
+
+  &__table {
+    display: flex;
+    flex-direction: column;
+    overflow-x: auto;
+    background: $color-surface;
+    border: 1px solid $color-border;
+    border-radius: $border-radius;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 14rem) repeat(v-bind('languages.length'), minmax(12rem, 1fr));
+    gap: math-rem(12);
+    align-items: center;
+    min-width: min-content;
+    padding: math-rem(10) math-rem(14);
+    border-bottom: 1px solid $color-border;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--head {
+      background: $color-bg;
+      font-size: math-rem(12);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: $color-muted;
+    }
+  }
+}
+</style>

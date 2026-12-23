@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useAdminI18n } from '../../composables/useAdminI18n'
+
 defineProps<{
   title: string
   /** When set, a back button is shown before the title. */
@@ -10,6 +12,7 @@ defineProps<{
 }>()
 
 const rootClass = 'katecms-admin-header'
+const { t } = useAdminI18n()
 </script>
 
 <template>
@@ -18,7 +21,7 @@ const rootClass = 'katecms-admin-header'
       v-if="backTo"
       tag="a"
       :variant="['secondary', 'icon']"
-      :link="{ url: backTo, title: 'Back' }"
+      :link="{ url: backTo, title: t('Back') }"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

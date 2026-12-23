@@ -11,6 +11,7 @@ export const defaults = {
   loginPath: 'login',
   registerPath: 'register',
   registration: false,
+  adminLocale: 'en',
   collections: {} as Collections,
   dictionaries: {} as Dictionaries,
   options: {} as OptionPages,

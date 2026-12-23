@@ -71,6 +71,7 @@ export function toSafeUser(user: User | SafeUser): SafeUser {
     name: user.name,
     avatar: user.avatar ?? null,
     role: user.role,
+    locale: 'locale' in user ? user.locale ?? null : null,
   }
 }
 

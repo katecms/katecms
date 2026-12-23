@@ -6,6 +6,7 @@ import type { OptionPages } from './option'
 import type { ResolvedRole, Roles } from './roles'
 import type { Dictionaries } from './dictionary'
 import type { FormConfig, ResolvedFormConfig } from './form'
+import type { LocalesConfig, ResolvedLocales } from '../locales'
 
 /** User-facing CMS configuration (framework-agnostic). */
 export interface KateCmsConfig {
@@ -20,6 +21,17 @@ export interface KateCmsConfig {
    * Default: `false`.
    */
   registration?: boolean
+  /**
+   * Default admin interface language. Two-letter code. Default: `en`.
+   * Each user can still choose their own language.
+   */
+  adminLocale?: string
+  /**
+   * Content languages. Omit to keep a single-language site with no URL prefix.
+   * The first item with `default: true` is the language without a prefix.
+   * If several are marked, the earliest one wins. If none are marked, the first item wins.
+   */
+  locales?: LocalesConfig
   collections?: Collections
   dictionaries?: Dictionaries
   /** Singleton settings pages, keyed by slug (`site` → `options.key`). */
@@ -53,6 +65,8 @@ export interface ResolvedKateCmsConfig {
   loginPath: string
   registerPath: string
   registration: boolean
+  adminLocale: string
+  locales: ResolvedLocales
   collections: Collections
   dictionaries: Dictionaries
   options: OptionPages

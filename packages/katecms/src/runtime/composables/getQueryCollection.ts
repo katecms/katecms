@@ -1,5 +1,6 @@
 import { computed } from 'vue'
-import { useAsyncData, useRequestFetch, useRoute } from '#imports'
+import { useAsyncData, useRequestFetch, useRoute, useRuntimeConfig } from '#imports'
+import { splitPublicLocale } from '@katecms/core'
 import { publicEntryPath } from '../utils/collections'
 import type { CollectionOrderField, DictionaryQuery, FieldsQuery } from '@katecms/core'
 import type { AdminEntry, QueryCollectionResponse } from '../utils/collections'
@@ -218,6 +219,12 @@ export async function getQueryCollection(options: GetQueryCollectionOptions) {
   const authorNotInSet = computed(() => options.authorNotIn !== undefined)
   const slugSet = computed(() => options.slug !== undefined || options.slugs !== undefined)
   const requestFetch = useRequestFetch()
+  const locales = useRuntimeConfig().public.katecms?.locales ?? {
+    enabled: false,
+    default: 'en',
+    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+  }
+  const locale = computed(() => splitPublicLocale(route.path || '/', locales).locale)
 
   const { data, pending, error, refresh } = await useAsyncData(
     [
@@ -244,6 +251,7 @@ export async function getQueryCollection(options: GetQueryCollectionOptions) {
     () => requestFetch<QueryCollectionResponse>('/api/_katecms/query', {
       query: {
         collection: collection.value,
+        locale: locale.value,
         ...(preview.value ? { preview: '1' } : {}),
         ...(status.value ? { status: status.value } : {}),
         ...(page.value ? { page: page.value } : {}),

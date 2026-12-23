@@ -16,6 +16,7 @@ import { resolveField } from '../../utils/helpers'
 import { provideKateCmsFieldValues } from '../../utils/field-values'
 import { provideKateCmsFieldErrors } from '../../utils/field-errors'
 import { slugify } from '../../utils/slugify'
+import { translateAdminSource, useAdminI18n } from '../../composables/useAdminI18n'
 import type {
   AdminCollectionMeta,
   CollectionDictionaryPicker,
@@ -58,6 +59,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-collection-form'
+const { t } = useAdminI18n()
 const PAGE_TAB = 'page'
 const REVISIONS_TAB = 'revisions'
 const entrySidebar = useKateCmsEntrySidebar()
@@ -160,16 +162,16 @@ provideKateCmsFieldErrors(fieldErrors)
 const readOnly = computed(() => !props.canUpdate)
 const isTrash = computed(() => (props.savedStatus ?? props.modelValue.status) === 'trash')
 
-const statusChoices: SelectChoice[] = [
-  { val: 'published', lbl: 'Published' },
-  { val: 'draft', lbl: 'Draft' },
-]
+const statusChoices = computed<SelectChoice[]>(() => [
+  { val: 'published', lbl: t('published') },
+  { val: 'draft', lbl: t('draft') },
+])
 
-const statusField = {
+const statusField = computed(() => ({
   type: 'select' as const,
-  label: 'Status',
-  choices: statusChoices,
-}
+  label: t('status'),
+  choices: statusChoices.value,
+}))
 
 const parentChoices = computed<SelectChoice[]>(() =>
   (props.parents ?? []).map((parent) => {
@@ -184,9 +186,9 @@ const parentChoices = computed<SelectChoice[]>(() =>
 
 const parentField = computed(() => ({
   type: 'select' as const,
-  label: 'Parent',
+  label: t('parent'),
   allowNull: true,
-  placeholder: '— None —',
+  placeholder: t('— None —'),
   choices: parentChoices.value,
 }))
 
@@ -266,32 +268,32 @@ function setDictionaryValue(picker: CollectionDictionaryPicker, value: unknown) 
   })
 }
 
-const publishedField = {
+const publishedField = computed(() => ({
   type: 'date_time_picker' as const,
-  label: 'Publish date',
+  label: t('Publish date'),
   returnFormat: PUBLISH_FORMAT,
-}
+}))
 
-const authorField = {
+const authorField = computed(() => ({
   type: 'user' as const,
-  label: 'Author',
+  label: t('author'),
   returnFormat: 'id' as const,
-}
+}))
 
-const menuOrderField = {
+const menuOrderField = computed(() => ({
   type: 'number' as const,
-  label: 'Order',
+  label: t('Order'),
   step: 1,
-  instructions: 'Lower numbers appear first in lists.',
-}
+  instructions: t('Lower numbers appear first in lists.'),
+}))
 
 const titleField = computed(() => ({
   type: 'text' as const,
-  label: 'Title',
+  label: t('title'),
   required: true,
-  ...(props.frontPage ? { append: 'Homepage' } : {}),
+  ...(props.frontPage ? { append: t('homepage') } : {}),
 }))
-const slugField = { type: 'text' as const, label: 'Slug', required: true }
+const slugField = computed(() => ({ type: 'text' as const, label: t('slug'), required: true }))
 
 let syncingFromParent = false
 let hydrating = false
@@ -500,9 +502,9 @@ const canSubmit = computed(() =>
 
 const submitLabel = computed(() => {
   if (props.saving) {
-    return 'Saving…'
+    return t('saving')
   }
-  return props.modelValue.status === 'published' ? 'Publish' : 'Save draft'
+  return props.modelValue.status === 'published' ? t('publish') : t('saveDraft')
 })
 
 const requiredNotice = computed(() => {
@@ -513,20 +515,20 @@ const requiredNotice = computed(() => {
   if (messages.length === 1) {
     return messages[0]
   }
-  return 'Please fill in the required fields.'
+  return t('Please fill in the required fields.')
 })
 
 function collectFieldErrors(slug = props.modelValue.slug): Record<string, string> {
   const next: Record<string, string> = {}
   if (!props.modelValue.title.trim()) {
-    next['cms-entry-title'] = 'Title is required.'
+    next['cms-entry-title'] = t('Title is required.')
   }
   if (!slug.trim()) {
-    next['cms-entry-slug'] = 'Slug is required.'
+    next['cms-entry-slug'] = t('Slug is required.')
   }
   if (props.modelValue.status === 'published') {
     for (const issue of validateRequiredFields(fieldDefs.value, values)) {
-      next[issue.key] = issue.message
+      next[issue.key] = translateAdminSource(issue.message)
     }
   }
   return next
@@ -664,7 +666,7 @@ watch(
           @click="selectSidebarTab(PAGE_TAB)"
           @keydown="onSidebarTabKeydown($event, 0)"
         >
-          Page
+          {{ t('Page') }}
         </button>
         <button
           v-if="showRevisionsTab"
@@ -678,7 +680,7 @@ watch(
           @click="selectSidebarTab(REVISIONS_TAB)"
           @keydown="onSidebarTabKeydown($event, 1)"
         >
-          Revisions
+          {{ t('Revisions') }}
         </button>
         <button
           v-for="(tab, index) in sidebarTabs"
@@ -693,7 +695,7 @@ watch(
           @click="selectSidebarTab(tab.key)"
           @keydown="onSidebarTabKeydown($event, index + (showRevisionsTab ? 2 : 1))"
         >
-          {{ tab.label }}
+          {{ t(tab.label) }}
         </button>
       </div>
 
@@ -706,14 +708,14 @@ watch(
       >
         <div :class="`${rootClass}__block`">
           <div :class="`${rootClass}__block-title`">
-            Publish
+            {{ t('publish') }}
           </div>
 
           <KateCmsUiNotice
             v-if="isTrash"
             placement="static"
             variant="warning"
-            message="This entry is in the trash."
+            :message="t('inTrash')"
             :closable="false"
           />
 
@@ -766,9 +768,9 @@ watch(
               v-if="viewUrl && !isTrash"
               tag="a"
               :variant="['secondary', 'small', 'full']"
-              :link="{ url: viewUrl, title: 'View', target: '_blank' }"
+              :link="{ url: viewUrl, title: t('view'), target: '_blank' }"
             >
-              View
+              {{ t('view') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -779,7 +781,7 @@ watch(
               :disabled="saving"
               @click="emit('trash')"
             >
-              Move to trash
+              {{ t('moveToTrash') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -789,7 +791,7 @@ watch(
               :disabled="saving"
               @click="emit('restore')"
             >
-              Restore
+              {{ t('restore') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -800,7 +802,7 @@ watch(
               :disabled="saving"
               @click="emit('delete')"
             >
-              Delete permanently
+              {{ t('deletePermanently') }}
             </KateCmsUiButton>
           </div>
         </div>
@@ -810,7 +812,7 @@ watch(
           :class="`${rootClass}__block`"
         >
           <div :class="`${rootClass}__block-title`">
-            Dictionaries
+            {{ t('dictionaries') }}
           </div>
           <KateCmsSelectField
             v-for="picker in dictionaryPickers"

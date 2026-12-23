@@ -2,6 +2,7 @@ import {
   buildPublicPath,
   buildSlugPathMap,
   isCollectionPublic,
+  flattenNamedLabels,
   isDictionaryPublic,
   listCollectionsByDictionary,
   listDictionaries,
@@ -21,6 +22,7 @@ import { isHomepageEntry, loadHomepage } from './homepage'
 export async function resolvePublicDictionaryTerm(
   db: Kysely<Database>,
   path: string,
+  locale = 'en',
 ): Promise<ResolveTermResponse | undefined> {
   const dictionaries = Object.fromEntries(
     Object.entries(getDictionaries()).filter(([, def]) => isDictionaryPublic(def)),
@@ -35,7 +37,7 @@ export async function resolvePublicDictionaryTerm(
     return undefined
   }
   const slugPath = matched.slugPath
-  const rows = await listDictionaries(db, type)
+  const rows = await listDictionaries(db, type, locale)
   const slugPaths = buildSlugPathMap(rows)
   const row = rows.find(item => (slugPaths.get(item.id) ?? item.slug) === slugPath)
   if (!row) {
@@ -53,7 +55,7 @@ export async function resolvePublicDictionaryTerm(
   }
   const linked = await listCollectionsByDictionary(db, row.id)
   const collections = getCollections()
-  const homepage = await loadHomepage(db)
+  const homepage = await loadHomepage(db, locale)
   const entries: ResolveTermResponse['entries'] = []
   const types = [...new Set(linked.filter(item => item.status === 'published').map(item => item.type))]
   for (const collectionType of types) {
@@ -66,10 +68,11 @@ export async function resolvePublicDictionaryTerm(
       .select(['id', 'slug', 'parent_id'])
       .where('type', '=', collectionType)
       .where('status', '!=', 'trash')
+      .where('locale', '=', locale)
       .execute()
     const paths = buildSlugPathMap(family)
     for (const item of linked) {
-      if (item.type !== collectionType || item.status !== 'published') {
+      if (item.type !== collectionType || item.status !== 'published' || item.locale !== locale) {
         continue
       }
       const itemPath = paths.get(item.id) ?? item.slug
@@ -91,8 +94,7 @@ export async function resolvePublicDictionaryTerm(
     dictionary: {
       slug: type,
       labels: {
-        name: def.labels.name,
-        singularName: def.labels.singularName || def.labels.name,
+        ...flattenNamedLabels(def.labels, 'en', 'en'),
       },
     },
     term,

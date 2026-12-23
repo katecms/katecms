@@ -2,6 +2,7 @@ import { useRuntimeConfig } from '#imports'
 import {
   buildSlugPathMap,
   flattenCollectionTree,
+  flattenNamedLabels,
   formatRequiredFieldsError,
   isUniqueConstraintError,
   listDictionaries,
@@ -53,10 +54,7 @@ export function requireDictionary(slug: string): DictionaryDefinition {
 export function toDictionaryMeta(slug: string, def: DictionaryDefinition): AdminDictionaryMeta {
   return {
     slug,
-    labels: {
-      name: def.labels.name,
-      singularName: def.labels.singularName ?? def.labels.name,
-    },
+    labels: flattenNamedLabels(def.labels, 'en', 'en'),
     fields: (def.fields ?? {}) as Fields,
     collections: [...def.collections],
     multiple: def.multiple === true,
@@ -100,6 +98,8 @@ export function toAdminTerm(
     slug: row.slug,
     slugPath: slugPath || row.slug,
     title: row.title,
+    locale: row.locale,
+    translationGroup: row.translation_group,
     fields: (row.fields ?? {}) as Record<string, unknown>,
     parentId: row.parent_id,
     createdAt: toIso(row.created_at),
@@ -256,8 +256,7 @@ export async function loadCollectionDictionaryPickers(
     pickers.push({
       slug,
       labels: {
-        name: def.labels.name,
-        singularName: def.labels.singularName ?? def.labels.name,
+        ...flattenNamedLabels(def.labels, 'en', 'en'),
       },
       multiple: def.multiple === true,
       terms: listDictionaryParentOptions(rows),

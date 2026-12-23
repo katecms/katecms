@@ -26,6 +26,8 @@ export interface AdminDictionaryTerm {
   slug: string
   slugPath: string
   title: string
+  locale?: string
+  translationGroup?: string
   fields: Record<string, unknown>
   parentId: number | null
   /** Nesting level in a hierarchical list (0 = top-level). */
@@ -51,6 +53,7 @@ export interface DictionaryTermResponse {
   canUpdate: boolean
   canDelete: boolean
   parents: ParentOption[]
+  translations?: Array<{ locale: string, id: number }>
 }
 
 export interface DictionaryTermFormModel {
@@ -66,6 +69,7 @@ export interface PublicDictionaryNav {
     name: string
     singularName: string
   }
+  labelLocales?: unknown
   icon?: string
 }
 

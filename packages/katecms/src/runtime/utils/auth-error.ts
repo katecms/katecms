@@ -1,3 +1,5 @@
+import { translateAdminSource } from '../composables/useAdminI18n'
+
 export interface AuthClientError {
   message: string
   retryAfterMs: number
@@ -18,5 +20,5 @@ export function parseAuthError(err: unknown, fallback: string): AuthClientError 
   const retryAfterMs = [inner.retryAfterMs, data.retryAfterMs]
     .find((value): value is number => typeof value === 'number' && value > 0)
     ?? 0
-  return { message, retryAfterMs }
+  return { message: translateAdminSource(message), retryAfterMs }
 }

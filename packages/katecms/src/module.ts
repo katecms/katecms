@@ -18,8 +18,10 @@ import type {
   S3MediaConfig,
 } from '@katecms/core'
 import {
+  flattenNamedLabels,
   hasImageWork,
   mergeKateCmsConfig,
+  readOptionLabel,
   resolveKateCmsConfig,
 } from '@katecms/core'
 import { addAdminComponents } from './admin-components'
@@ -81,15 +83,13 @@ function toPublicNavIcon(icon: unknown): string {
   return typeof icon === 'string' ? icon.trim() : ''
 }
 
-function toPublicCollections(collections: ResolvedKateCmsConfig['collections']) {
+function toPublicCollections(collections: ResolvedKateCmsConfig['collections'], locale: string) {
   return Object.fromEntries(
     Object.entries(collections).map(([slug, def]) => [
       slug,
       {
-        labels: {
-          name: def.labels.name,
-          singularName: def.labels.singularName ?? def.labels.name,
-        },
+        labels: flattenNamedLabels(def.labels, locale, locale),
+        labelLocales: def.labels,
         icon: toPublicNavIcon(def.icon),
         public: def.public !== false,
         has_archive: typeof def.has_archive === 'string' ? def.has_archive : def.has_archive === true,
@@ -98,27 +98,26 @@ function toPublicCollections(collections: ResolvedKateCmsConfig['collections']) 
   )
 }
 
-function toPublicDictionaries(dictionaries: ResolvedKateCmsConfig['dictionaries']) {
+function toPublicDictionaries(dictionaries: ResolvedKateCmsConfig['dictionaries'], locale: string) {
   return Object.fromEntries(
     Object.entries(dictionaries).map(([slug, def]) => [
       slug,
       {
-        labels: {
-          name: def.labels.name,
-          singularName: def.labels.singularName ?? def.labels.name,
-        },
+        labels: flattenNamedLabels(def.labels, locale, locale),
+        labelLocales: def.labels,
         icon: toPublicNavIcon(def.icon),
       },
     ]),
   )
 }
 
-function toPublicOptions(options: ResolvedKateCmsConfig['options']) {
+function toPublicOptions(options: ResolvedKateCmsConfig['options'], locale: string) {
   return Object.fromEntries(
     Object.entries(options).map(([slug, def]) => [
       slug,
       {
-        label: def.label,
+        label: readOptionLabel(def.label, locale, locale),
+        labelLocales: def.label,
         icon: toPublicNavIcon(def.icon),
       },
     ]),
@@ -191,10 +190,12 @@ export default defineNuxtModule<KateCmsConfig>({
       loginPath: resolved.loginPath,
       registerPath: resolved.registerPath,
       registration: resolved.registration,
+      adminLocale: resolved.adminLocale,
+      locales: resolved.locales,
       imageVariants: hasImageWork(resolved.media),
-      collections: toPublicCollections(resolved.collections),
-      dictionaries: toPublicDictionaries(resolved.dictionaries),
-      options: toPublicOptions(resolved.options),
+      collections: toPublicCollections(resolved.collections, resolved.locales.default),
+      dictionaries: toPublicDictionaries(resolved.dictionaries, resolved.locales.default),
+      options: toPublicOptions(resolved.options, resolved.locales.default),
       form: {
         breakpoints: resolved.form.breakpoints,
       },
@@ -389,6 +390,11 @@ export default defineNuxtModule<KateCmsConfig>({
       handler: resolver.resolve('./runtime/server/api/_katecms/collections/[collection]/[id].delete'),
     })
     addServerHandler({
+      route: '/api/_katecms/collections/:collection/:id/translations',
+      method: 'post',
+      handler: resolver.resolve('./runtime/server/api/_katecms/collections/[collection]/[id]/translations.post'),
+    })
+    addServerHandler({
       route: '/api/_katecms/dictionaries/:dictionary',
       method: 'get',
       handler: resolver.resolve('./runtime/server/api/_katecms/dictionaries/[dictionary].get'),
@@ -412,6 +418,21 @@ export default defineNuxtModule<KateCmsConfig>({
       route: '/api/_katecms/dictionaries/:dictionary/:id',
       method: 'delete',
       handler: resolver.resolve('./runtime/server/api/_katecms/dictionaries/[dictionary]/[id].delete'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/dictionaries/:dictionary/:id/translations',
+      method: 'post',
+      handler: resolver.resolve('./runtime/server/api/_katecms/dictionaries/[dictionary]/[id]/translations.post'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/translations',
+      method: 'get',
+      handler: resolver.resolve('./runtime/server/api/_katecms/translations.get'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/translations',
+      method: 'patch',
+      handler: resolver.resolve('./runtime/server/api/_katecms/translations.patch'),
     })
     addServerHandler({
       route: '/api/_katecms/options/:page',
@@ -460,6 +481,10 @@ export default defineNuxtModule<KateCmsConfig>({
       {
         name: 'useAuth',
         from: resolver.resolve('./runtime/composables/useAuth'),
+      },
+      {
+        name: 'useAdminI18n',
+        from: resolver.resolve('./runtime/composables/useAdminI18n'),
       },
       {
         name: 'useCmsPaths',
@@ -581,6 +606,11 @@ export default defineNuxtModule<KateCmsConfig>({
               file: resolver.resolve('./runtime/pages/admin/settings.vue'),
             },
             {
+              name: 'admin-translations',
+              path: 'translations',
+              file: resolver.resolve('./runtime/pages/admin/translations.vue'),
+            },
+            {
               name: 'admin-options',
               path: 'options/:page',
               file: resolver.resolve('./runtime/pages/admin/options/[page].vue'),
@@ -611,19 +641,24 @@ declare module '@nuxt/schema' {
       loginPath: string
       registerPath: string
       registration: boolean
+      adminLocale: string
+      locales: ResolvedKateCmsConfig['locales']
       imageVariants: boolean
       collections: Record<string, {
         labels: { name: string, singularName: string }
+        labelLocales: unknown
         icon: string
         public: boolean
         has_archive: boolean | string
       }>
       dictionaries: Record<string, {
         labels: { name: string, singularName: string }
+        labelLocales: unknown
         icon: string
       }>
       options: Record<string, {
         label: string
+        labelLocales: unknown
         icon: string
       }>
       form: {
@@ -650,19 +685,24 @@ declare module 'nuxt/schema' {
       loginPath: string
       registerPath: string
       registration: boolean
+      adminLocale: string
+      locales: ResolvedKateCmsConfig['locales']
       imageVariants: boolean
       collections: Record<string, {
         labels: { name: string, singularName: string }
+        labelLocales: unknown
         icon: string
         public: boolean
         has_archive: boolean | string
       }>
       dictionaries: Record<string, {
         labels: { name: string, singularName: string }
+        labelLocales: unknown
         icon: string
       }>
       options: Record<string, {
         label: string
+        labelLocales: unknown
         icon: string
       }>
       form: {

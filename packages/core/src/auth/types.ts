@@ -5,6 +5,8 @@ export interface SafeUser {
   name: string | null
   avatar: unknown
   role: string
+  /** Admin interface language. Null means the site default. */
+  locale: string | null
 }
 
 /**

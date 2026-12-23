@@ -13,6 +13,7 @@ import { resolveField } from '../../utils/helpers'
 import { provideKateCmsFieldValues } from '../../utils/field-values'
 import { provideKateCmsFieldErrors } from '../../utils/field-errors'
 import type { AdminOptionMeta } from '../../utils/options'
+import { translateAdminSource, useAdminI18n } from '../../composables/useAdminI18n'
 
 const props = withDefaults(defineProps<{
   page: AdminOptionMeta
@@ -34,6 +35,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-options-form'
+const { t } = useAdminI18n()
 
 const fieldDefs = computed(() => (props.page.fields ?? {}) as Fields)
 const values = reactive<Record<string, unknown>>({})
@@ -142,7 +144,7 @@ const canSubmit = computed(() => !readOnly.value && !props.saving)
 function collectFieldErrors(): Record<string, string> {
   const next: Record<string, string> = {}
   for (const issue of validateRequiredFields(fieldDefs.value, values)) {
-    next[issue.key] = issue.message
+    next[issue.key] = translateAdminSource(issue.message)
   }
   return next
 }
@@ -200,7 +202,7 @@ const requiredNotice = computed(() => {
   if (messages.length === 1) {
     return messages[0]
   }
-  return 'Please fill in the required fields.'
+  return t('Please fill in the required fields.')
 })
 </script>
 

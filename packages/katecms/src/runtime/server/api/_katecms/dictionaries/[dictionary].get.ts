@@ -1,6 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { can, listDictionaries } from '@katecms/core'
+import { contentLocaleFromRequest } from '../../../utils/locale'
 import { getDb } from '../../../utils/db'
 import { requireUser } from '../../../utils/session'
 import { requirePermission } from '../../../utils/permissions'
@@ -23,7 +24,7 @@ export default defineEventHandler(async (event): Promise<DictionaryListResponse>
   requirePermission(actor, 'dictionaries', 'read', roles, dictionarySlug)
 
   const db = getDb()
-  const rows = await listDictionaries(db, dictionarySlug)
+  const rows = await listDictionaries(db, dictionarySlug, contentLocaleFromRequest(event))
   const listed = flattenDictionaryTerms(rows)
   const canUpdate = can(actor, 'dictionaries', 'update', { roles, scope: dictionarySlug })
   const canDelete = can(actor, 'dictionaries', 'delete', { roles, scope: dictionarySlug })

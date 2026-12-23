@@ -10,6 +10,9 @@ export interface AdminOptionMeta {
 export interface OptionPageResponse {
   page: AdminOptionMeta
   values: Record<string, unknown>
+  status?: 'published' | 'draft' | 'trash'
+  locale?: string
+  translations?: Array<{ locale: string, status: string }>
   canRead: boolean
   canUpdate: boolean
 }
@@ -17,6 +20,7 @@ export interface OptionPageResponse {
 /** Slim option page descriptors sent on `public.katecms.options` (sidebar). */
 export interface PublicOptionNav {
   label: string
+  labelLocales?: unknown
   icon?: string
 }
 

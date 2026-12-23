@@ -26,6 +26,7 @@ import {
 } from '../../../utils/collections'
 import type { CollectionEntryResponse } from '../../../../utils/collections'
 import { frontPageFlag, loadHomepage } from '../../../utils/homepage'
+import { contentLocaleFromRequest } from '../../../utils/locale'
 import {
   applyDictionaryAssignments,
   loadCollectionDictionaryPickers,
@@ -62,6 +63,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
   const menuOrder = readMenuOrder(body?.menuOrder, 0)
   const publishedAt = readPublishedAt(body?.publishedAt)
   const db = getDb()
+  const locale = contentLocaleFromRequest(event)
   const authorId = await resolveAuthorId(db, actor, roles, body?.authorId, actor.id)
 
   if (status === 'trash') {
@@ -80,6 +82,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
       parent_id: parentId,
       menu_order: menuOrder,
       author_id: authorId,
+      locale,
       ...(publishedAt !== undefined ? { published_at: publishedAt } : {}),
     })
     if (body?.dictionaries !== undefined) {
@@ -93,7 +96,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     if (collectionRevisionsEnabled(def)) {
       await recordEntryRevision(db, row.id, actor.id, null, entryRevisionSnapshot(row, dictionaryIds))
     }
-    const homepage = await loadHomepage(db)
+    const homepage = await loadHomepage(db, locale)
     const response: CollectionEntryResponse = {
       collection: meta,
       entry: toAdminEntry(row, slugPath, {
@@ -106,7 +109,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
       dictionaries: pickers,
     }
     if (meta.hierarchical) {
-      const parents = await listCollectionParentOptions(db, collectionSlug, row.id)
+      const parents = await listCollectionParentOptions(db, collectionSlug, row.id, locale)
       response.parents = parents.map(toParentOption)
     }
     return response

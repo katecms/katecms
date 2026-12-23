@@ -6,10 +6,11 @@ import {
   MEDIA_TYPE_CHOICES,
   isMediaSort,
   isMediaTypeFilter,
-  monthLabel,
   searchNeedle,
 } from '../../utils/media-library-query'
 import type { MediaLibraryFilterState, MediaSort, MediaTypeFilter } from '../../utils/media-library-query'
+import { translatedMonthLabel } from '../../utils/media-library-query'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const props = withDefaults(defineProps<{
   filters: MediaLibraryFilterState
@@ -25,10 +26,12 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-media-filters'
+const { t } = useAdminI18n()
 const searchDraft = ref(props.filters.search)
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 
-const typeChoices = MEDIA_TYPE_CHOICES
+const typeChoices = computed(() => MEDIA_TYPE_CHOICES.map(choice => ({ ...choice, lbl: t(choice.lbl) })))
+const sortChoices = computed(() => MEDIA_SORT_CHOICES.map(choice => ({ ...choice, lbl: t(choice.lbl) })))
 
 const monthChoices = computed(() => {
   const values = [...props.months]
@@ -37,8 +40,8 @@ const monthChoices = computed(() => {
   }
   values.sort((a, b) => b.localeCompare(a))
   return [
-    { val: 'all', lbl: 'All dates' },
-    ...values.map(value => ({ val: value, lbl: monthLabel(value) })),
+    { val: 'all', lbl: t('All dates') },
+    ...values.map(value => ({ val: value, lbl: translatedMonthLabel(value, t) })),
   ]
 })
 
@@ -118,7 +121,7 @@ function flushSearch() {
         :id="`${idPrefix}-type`"
         v-model="typeModel"
         :choices="typeChoices"
-        aria-label="Media type"
+        :aria-label="t('Media type')"
       />
     </div>
     <div :class="`${rootClass}__field`">
@@ -126,15 +129,15 @@ function flushSearch() {
         :id="`${idPrefix}-month`"
         v-model="monthModel"
         :choices="monthChoices"
-        aria-label="Date"
+        :aria-label="t('date')"
       />
     </div>
     <div :class="[`${rootClass}__field`, `${rootClass}__field--sort`]">
       <KateCmsUiSelect
         :id="`${idPrefix}-sort`"
         v-model="sortModel"
-        :choices="MEDIA_SORT_CHOICES"
-        aria-label="Sort"
+        :choices="sortChoices"
+        :aria-label="t('Sort')"
         max-height="400px"
       />
     </div>
@@ -145,7 +148,7 @@ function flushSearch() {
       <KateCmsInputControl
         v-model="searchDraft"
         :field-key="`${idPrefix}-search`"
-        :field="{ placeholder: 'Search media' }"
+        :field="{ placeholder: t('Search media') }"
       />
     </form>
   </div>

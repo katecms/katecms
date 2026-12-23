@@ -9,6 +9,7 @@ import {
 } from '@katecms/core'
 import type { Field } from '@katecms/core'
 import { resolveField } from '../../utils/helpers'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type RepeaterFieldConfig = Extract<Field, { type: 'repeater' }>
 
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<Record<string, unknown>[]>({ default: () => [] })
 
 const rootClass = 'katecms-repeater-field'
+const { t } = useAdminI18n()
 
 const subFields = computed<Record<string, Field>>(() => {
   const fields = props.field?.subFields ?? {}
@@ -33,7 +35,7 @@ const subFields = computed<Record<string, Field>>(() => {
 })
 const minRows = computed(() => props.field?.min ?? 0)
 const maxRows = computed(() => props.field?.max)
-const buttonLabel = computed(() => props.field?.buttonLabel || 'Add Row')
+const buttonLabel = computed(() => props.field?.buttonLabel || t('Add Row'))
 const collapsedKey = computed(() => resolveCollapsedKey(props.field))
 const collapsible = computed(() => !!collapsedKey.value)
 
@@ -616,8 +618,8 @@ onBeforeUnmount(() => {
               v-if="collapsible"
               type="button"
               :class="`${rootClass}__toggle`"
-              :aria-label="view.expanded ? 'Collapse row' : 'Expand row'"
-              :title="view.expanded ? 'Collapse row' : 'Expand row'"
+              :aria-label="view.expanded ? t('Collapse row') : t('Expand row')"
+              :title="view.expanded ? t('Collapse row') : t('Expand row')"
               :aria-expanded="view.expanded"
               @click="toggleRow(index)"
             >
@@ -635,8 +637,8 @@ onBeforeUnmount(() => {
             <button
               :class="`${rootClass}__handle`"
               type="button"
-              aria-label="Drag to reorder"
-              title="Drag to reorder"
+              :aria-label="t('Drag to reorder')"
+              :title="t('Drag to reorder')"
               @mousedown="onHandleMouseDown(index, $event)"
               v-text="index + 1"
             />
@@ -669,8 +671,8 @@ onBeforeUnmount(() => {
                   type="button"
                   :class="`${rootClass}__btn`"
                   :disabled="!canAdd"
-                  aria-label="Add row"
-                  title="Add row"
+                  :aria-label="t('Add row')"
+                  :title="t('Add row')"
                   @click="addRowBefore(index)"
                 >
                   <svg
@@ -686,8 +688,8 @@ onBeforeUnmount(() => {
                   type="button"
                   :class="`${rootClass}__btn`"
                   :disabled="!canAdd"
-                  aria-label="Duplicate row"
-                  title="Duplicate row"
+                  :aria-label="t('Duplicate row')"
+                  :title="t('Duplicate row')"
                   @click="duplicateRow(index)"
                 >
                   <svg
@@ -703,8 +705,8 @@ onBeforeUnmount(() => {
                   type="button"
                   :class="`${rootClass}__btn`"
                   :disabled="index === 0"
-                  aria-label="Move up"
-                  title="Move up"
+                  :aria-label="t('Move up')"
+                  :title="t('Move up')"
                   @click="moveRow(index, -1)"
                 >
                   <svg
@@ -720,8 +722,8 @@ onBeforeUnmount(() => {
                   type="button"
                   :class="`${rootClass}__btn`"
                   :disabled="!canRemove"
-                  aria-label="Remove row"
-                  title="Remove row"
+                  :aria-label="t('Remove row')"
+                  :title="t('Remove row')"
                   @click="removeRow(index)"
                 >
                   <svg
@@ -737,8 +739,8 @@ onBeforeUnmount(() => {
                   type="button"
                   :class="`${rootClass}__btn`"
                   :disabled="index === rows.length - 1"
-                  aria-label="Move down"
-                  title="Move down"
+                  :aria-label="t('Move down')"
+                  :title="t('Move down')"
                   @click="moveRow(index, 1)"
                 >
                   <svg

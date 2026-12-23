@@ -43,6 +43,8 @@ export interface UsersTable {
   status: Generated<UserStatus>
   /** Bumped when the password changes so older session cookies stop working. */
   session_version: Generated<number>
+  /** Admin interface language. Null means the site `adminLocale`. */
+  locale: string | null
   created_at: Timestamp
   updated_at: Timestamp
 }
@@ -53,6 +55,8 @@ export interface CollectionsTable {
   status: Generated<CollectionStatus>
   slug: string
   title: string
+  locale: ColumnType<string, string | undefined, string>
+  translation_group: ColumnType<string, string | undefined, string>
   fields: Json<Record<string, unknown>>
   blocks: Json<unknown[]>
   author_id: number | null
@@ -99,6 +103,8 @@ export interface DictionariesTable {
   slug: string
   title: string
   type: string
+  locale: ColumnType<string, string | undefined, string>
+  translation_group: ColumnType<string, string | undefined, string>
   fields: Json<Record<string, unknown>>
   parent_id: number | null
   created_at: Timestamp
@@ -115,6 +121,28 @@ export interface OptionsTable {
   value: Json | null
 }
 
+export interface OptionTranslationsTable {
+  page: string
+  locale: string
+  status: Generated<CollectionStatus>
+  fields: Json<Record<string, unknown>>
+  published_at: TimestampNullable
+}
+
+export interface MediaTranslationsTable {
+  media_id: number
+  locale: string
+  alt: string | null
+  caption: string | null
+}
+
+export interface StringTranslationsTable {
+  domain: string
+  locale: string
+  msgid: string
+  msgstr: string
+}
+
 export interface MigrationsTable {
   id: string
   applied_at: Timestamp
@@ -129,5 +157,8 @@ export interface Database {
   dictionaries: DictionariesTable
   collection_dictionaries: CollectionDictionariesTable
   options: OptionsTable
+  option_translations: OptionTranslationsTable
+  media_translations: MediaTranslationsTable
+  string_translations: StringTranslationsTable
   _katecms_migrations: MigrationsTable
 }

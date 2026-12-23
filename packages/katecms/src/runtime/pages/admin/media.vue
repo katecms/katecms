@@ -13,8 +13,13 @@ import {
   normalizeMediaLibraryFilters,
 } from '../../utils/media-library-query'
 import type { MediaLibraryFilterState, MediaLibraryPage } from '../../utils/media-library-query'
+import { useContentLocale } from '../../composables/useContentLocale'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
-useHead({ title: 'Media library' })
+const { locale: contentLocale } = useContentLocale()
+
+const { t, dateLocale } = useAdminI18n()
+useHead({ title: () => t('Media library') })
 
 const rootClass = 'katecms-media'
 const imageVariants = Boolean(useRuntimeConfig().public.katecms?.imageVariants)
@@ -49,8 +54,8 @@ const selected = ref<MediaItem | null>(null)
 const editAlt = ref('')
 const editCaption = ref('')
 
-const altField = { type: 'text' as const, label: 'Alt text' }
-const captionField = { type: 'textarea' as const, label: 'Caption', rows: 3 }
+const altField = computed(() => ({ type: 'text' as const, label: t('alt') }))
+const captionField = computed(() => ({ type: 'textarea' as const, label: t('caption'), rows: 3 }))
 
 const FORMAT_ORDER: Record<string, number> = { avif: 0, webp: 1 }
 
@@ -60,7 +65,7 @@ function isProcessing(item: MediaItem): boolean {
 
 function errMessage(err: unknown, fallback: string): string {
   const e = err as { statusMessage?: string, data?: { message?: string, statusMessage?: string } }
-  return e.data?.statusMessage || e.data?.message || e.statusMessage || fallback
+  return t(e.data?.statusMessage || e.data?.message || e.statusMessage || fallback)
 }
 
 function formatSize(bytes: number): string {
@@ -78,7 +83,7 @@ function formatDate(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return iso
   }
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 function pictureSources(item: MediaItem): MediaItem['variants'] {
@@ -139,7 +144,7 @@ async function load(options?: { silent?: boolean }) {
   }
   catch (err) {
     if (id === requestId) {
-      error.value = errMessage(err, 'Could not load the media library.')
+      error.value = errMessage(err, t('Could not load the media library.'))
     }
   }
   finally {
@@ -182,7 +187,7 @@ async function loadMore() {
   }
   catch (err) {
     if (id === requestId) {
-      error.value = errMessage(err, 'Could not load more files.')
+      error.value = errMessage(err, t('Could not load more files.'))
     }
   }
   finally {
@@ -234,8 +239,8 @@ function showRegenNotice(ids: number[]) {
     notice.value = {
       variant: 'danger',
       message: ids.length === 1
-        ? 'Could not regenerate this image.'
-        : 'Could not regenerate image variants.',
+        ? t('Could not regenerate this image.')
+        : t('Could not regenerate image variants.'),
     }
     return
   }
@@ -243,14 +248,14 @@ function showRegenNotice(ids: number[]) {
     notice.value = {
       variant: 'warning',
       message: failed === 1
-        ? 'Regeneration finished. 1 image failed.'
-        : `Regeneration finished. ${failed} images failed.`,
+        ? t('Regeneration finished. 1 image failed.')
+        : t('Regeneration finished. {count} images failed.', { count: failed }),
     }
     return
   }
   notice.value = {
     variant: 'success',
-    message: 'Image variants regenerated.',
+    message: t('Image variants regenerated.'),
   }
 }
 
@@ -325,7 +330,7 @@ async function onFilesSelected(event: Event) {
     }
   }
   catch (err) {
-    error.value = errMessage(err, 'Could not upload the file.')
+    error.value = errMessage(err, t('Could not upload the file.'))
   }
   finally {
     uploading.value = false
@@ -338,11 +343,31 @@ async function onFilesSelected(event: Event) {
   pollVariants(pendingIds)
 }
 
-function openEditor(item: MediaItem) {
+function showEditor(item: MediaItem) {
   selected.value = item
   editAlt.value = item.alt ?? ''
   editCaption.value = item.caption ?? ''
   error.value = null
+}
+
+async function loadEditor(id: number) {
+  const res = await $fetch<{ media: MediaItem }>(`/api/_katecms/media/${id}`, {
+    query: { locale: contentLocale.value, exact: '1' },
+  })
+  showEditor(res.media)
+  replaceItem(res.media)
+}
+
+async function reloadSelectedMedia() {
+  if (!selected.value) {
+    return
+  }
+  await loadEditor(selected.value.id)
+}
+
+function openEditor(item: MediaItem) {
+  showEditor(item)
+  void loadEditor(item.id)
 }
 
 function closeEditor() {
@@ -358,12 +383,14 @@ async function saveMeta() {
   try {
     const res = await $fetch<{ media: MediaItem }>(`/api/_katecms/media/${selected.value.id}`, {
       method: 'PATCH',
+      query: { locale: contentLocale.value },
       body: { alt: editAlt.value, caption: editCaption.value },
     })
+    showEditor(res.media)
     replaceItem(res.media)
   }
   catch (err) {
-    error.value = errMessage(err, 'Could not save changes.')
+    error.value = errMessage(err, t('Could not save changes.'))
   }
   finally {
     saving.value = false
@@ -400,7 +427,7 @@ function dropDeleted(ids: number[]) {
 }
 
 async function remove(item: MediaItem) {
-  if (!confirm(`Delete “${item.filename}”?`)) {
+  if (!confirm(t('Delete “{name}”?', { name: item.filename }))) {
     return
   }
   error.value = null
@@ -409,7 +436,7 @@ async function remove(item: MediaItem) {
     dropDeleted([item.id])
   }
   catch (err) {
-    error.value = errMessage(err, 'Could not delete the file.')
+    error.value = errMessage(err, t('Could not delete the file.'))
   }
 }
 
@@ -418,7 +445,7 @@ async function removeMarked() {
   if (!ids.length || deleting.value) {
     return
   }
-  const label = ids.length === 1 ? 'Delete 1 file?' : `Delete ${ids.length} files?`
+  const label = ids.length === 1 ? t('Delete 1 file?') : t('Delete {count} files?', { count: ids.length })
   if (!confirm(label)) {
     return
   }
@@ -437,8 +464,8 @@ async function removeMarked() {
   dropDeleted(ids.filter(id => !failedSet.has(id)))
   if (failed.length) {
     error.value = failed.length === 1
-      ? 'Could not delete 1 file.'
-      : `Could not delete ${failed.length} files.`
+      ? t('Could not delete 1 file.')
+      : t('Could not delete {count} files.', { count: failed.length })
   }
   deleting.value = false
   if (!items.value.length && hasMore.value) {
@@ -447,7 +474,7 @@ async function removeMarked() {
 }
 
 async function regenerateAll() {
-  if (!confirm('Regenerate image variants for the whole library? This may take a while.')) {
+  if (!confirm(t('Regenerate image variants for the whole library? This may take a while.'))) {
     return
   }
   regenerating.value = true
@@ -462,7 +489,7 @@ async function regenerateAll() {
     if (!pendingIds.length) {
       notice.value = {
         variant: 'success',
-        message: res.count ? 'Image variants regenerated.' : 'No images to regenerate.',
+        message: res.count ? t('Image variants regenerated.') : t('No images to regenerate.'),
       }
       regenerating.value = false
       return
@@ -476,7 +503,7 @@ async function regenerateAll() {
     })
   }
   catch (err) {
-    error.value = errMessage(err, 'Could not start regeneration.')
+    error.value = errMessage(err, t('Could not start regeneration.'))
     regenerating.value = false
   }
 }
@@ -499,7 +526,7 @@ async function regenerateOne(item: MediaItem) {
     })
   }
   catch (err) {
-    error.value = errMessage(err, 'Could not regenerate this image.')
+    error.value = errMessage(err, t('Could not regenerate this image.'))
   }
 }
 
@@ -510,13 +537,16 @@ onBeforeUnmount(stopLoadObserver)
 watch([scroller, sentinel, hasMore], () => {
   void nextTick(startLoadObserver)
 })
+watch(contentLocale, () => {
+  void reloadSelectedMedia()
+})
 </script>
 
 <template>
   <div :class="rootClass">
     <KateCmsAdminHeader
-      title="Media library"
-      :count="total === 1 ? '1 item' : `${total} items`"
+      :title="t('Media library')"
+      :count="total === 1 ? t('1 item') : t('{count} items', { count: total })"
     >
       <input
         ref="fileInput"
@@ -532,24 +562,24 @@ watch([scroller, sentinel, hasMore], () => {
         :disabled="deleting"
         @click="removeMarked"
       >
-        {{ deleting ? 'Deleting…' : `Delete selected (${markedCount})` }}
+        {{ deleting ? t('Deleting…') : t('Delete selected ({count})', { count: markedCount }) }}
       </KateCmsUiButton>
       <KateCmsUiButton
         v-if="imageVariants"
         tag="button"
         variant="secondary"
         :disabled="regenerating || !items.length"
-        title="Regenerate image variants from the current media config"
+        :title="t('Regenerate image variants from the current media config')"
         @click="regenerateAll"
       >
-        {{ regenerating ? 'Regenerating…' : 'Regenerate' }}
+        {{ regenerating ? t('Regenerating…') : t('Regenerate') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         tag="button"
         :disabled="uploading"
         @click="fileInput?.click()"
       >
-        {{ uploading ? 'Uploading…' : 'Upload files' }}
+        {{ uploading ? t('Uploading…') : t('Upload files') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -579,14 +609,14 @@ watch([scroller, sentinel, hasMore], () => {
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
       v-else-if="!items.length && !error"
       placement="static"
       variant="info"
-      :message="filtersActive ? 'No files match.' : 'No files yet. Upload the first one.'"
+      :message="filtersActive ? t('No files match.') : t('No files yet. Upload the first one.')"
       :closable="false"
     />
 
@@ -605,7 +635,7 @@ watch([scroller, sentinel, hasMore], () => {
             <input
               type="checkbox"
               :checked="isMarked(item.id)"
-              :aria-label="`Select ${item.filename}`"
+              :aria-label="t('Select {name}', { name: item.filename })"
               @change="toggleMarked(item.id)"
             >
           </label>
@@ -636,7 +666,7 @@ watch([scroller, sentinel, hasMore], () => {
               :class="`${rootClass}__processing`"
             >
               <span :class="`${rootClass}__spinner`" />
-              Processing…
+              {{ t('Processing…') }}
             </span>
           </button>
           <div :class="`${rootClass}__meta`">
@@ -670,7 +700,7 @@ watch([scroller, sentinel, hasMore], () => {
               <path d="M8 6V4h8v2" />
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
             </svg>
-            Delete
+            {{ t('delete') }}
           </KateCmsUiButton>
         </div>
       </div>
@@ -679,7 +709,7 @@ watch([scroller, sentinel, hasMore], () => {
         ref="sentinel"
         :class="`${rootClass}__more`"
       >
-        {{ loadingMore ? 'Loading…' : '' }}
+        {{ loadingMore ? t('loading') : '' }}
       </div>
     </div>
 
@@ -691,12 +721,12 @@ watch([scroller, sentinel, hasMore], () => {
       <div :class="`${rootClass}__modal`">
         <div :class="`${rootClass}__modal-head`">
           <div :class="`${rootClass}__modal-title`">
-            File details
+            {{ t('File details') }}
           </div>
           <KateCmsUiButton
             tag="button"
             :variant="['tertiary', 'small', 'icon']"
-            aria-label="Close"
+            :aria-label="t('Close')"
             @click="closeEditor"
           >
             <svg
@@ -735,7 +765,7 @@ watch([scroller, sentinel, hasMore], () => {
             <div :class="`${rootClass}__details`">
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  Uploaded
+                  {{ t('Uploaded') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ formatDate(selected.created_at) }}
@@ -743,7 +773,7 @@ watch([scroller, sentinel, hasMore], () => {
               </div>
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  Author
+                  {{ t('author') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ selected.uploaded_by_name || '—' }}
@@ -751,7 +781,7 @@ watch([scroller, sentinel, hasMore], () => {
               </div>
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  File name
+                  {{ t('File name') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ selected.filename }}
@@ -759,7 +789,7 @@ watch([scroller, sentinel, hasMore], () => {
               </div>
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  Type
+                  {{ t('Type') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ selected.mime_type }}
@@ -767,7 +797,7 @@ watch([scroller, sentinel, hasMore], () => {
               </div>
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  Size
+                  {{ t('Size') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ formatSize(selected.filesize) }}
@@ -778,7 +808,7 @@ watch([scroller, sentinel, hasMore], () => {
                 :class="`${rootClass}__row`"
               >
                 <div :class="`${rootClass}__term`">
-                  Dimensions
+                  {{ t('Dimensions') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ selected.width }} × {{ selected.height }} px
@@ -801,7 +831,7 @@ watch([scroller, sentinel, hasMore], () => {
                 :class="`${rootClass}__row`"
               >
                 <div :class="`${rootClass}__term`">
-                  Variants
+                  {{ t('Variants') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   <div :class="`${rootClass}__variants`">
@@ -825,6 +855,7 @@ watch([scroller, sentinel, hasMore], () => {
               </div>
             </div>
 
+            <KateCmsContentLocaleSwitch />
             <form
               :class="`${rootClass}__form`"
               @submit.prevent="saveMeta"
@@ -850,7 +881,7 @@ watch([scroller, sentinel, hasMore], () => {
                 type="submit"
                 :disabled="saving"
               >
-                {{ saving ? 'Saving…' : 'Save' }}
+                {{ saving ? t('saving') : t('save') }}
               </KateCmsUiButton>
             </form>
 
@@ -861,7 +892,7 @@ watch([scroller, sentinel, hasMore], () => {
               :disabled="selected.variants_status === 'pending'"
               @click="regenerateOne(selected)"
             >
-              {{ selected.variants_status === 'pending' ? 'Processing…' : 'Regenerate variants' }}
+              {{ selected.variants_status === 'pending' ? t('Processing…') : t('Regenerate variants') }}
             </KateCmsUiButton>
           </div>
         </div>

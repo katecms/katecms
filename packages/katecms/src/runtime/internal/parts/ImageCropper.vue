@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const props = withDefaults(defineProps<{
   src: string
@@ -16,6 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-image-cropper'
+const { t } = useAdminI18n()
 
 const PAD = 16
 const MIN_SIZE = 24
@@ -320,13 +322,13 @@ onBeforeUnmount(() => {
         variant="secondary"
         @click="emit('cancel')"
       >
-        Cancel
+        {{ t('cancel') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         tag="button"
         @click="apply"
       >
-        Crop
+        {{ t('Crop') }}
       </KateCmsUiButton>
     </div>
   </div>

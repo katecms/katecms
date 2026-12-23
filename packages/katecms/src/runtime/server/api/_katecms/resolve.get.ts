@@ -28,6 +28,8 @@ import {
 import { loadAssignedEntryDictionaries } from '../../utils/dictionaries'
 import { resolvePublicDictionaryTerm } from '../../utils/public-term'
 import { frontPageFlag, loadHomepage } from '../../utils/homepage'
+import { publicLocaleFromPath } from '../../utils/locale'
+import { localizeRelationFields } from '../../utils/localize-relations'
 import {
   isTruthyQueryParam,
   parsePublicStatusParam,
@@ -53,7 +55,8 @@ async function resolveHomepage(
   collections: ReturnType<typeof getCollections>,
 ): Promise<ResolveResponse | null> {
   const db = getDb()
-  const choice = await loadHomepage(db)
+  const split = publicLocaleFromPath(typeof query.path === 'string' ? query.path : '/')
+  const choice = await loadHomepage(db, split.locale)
   if (!choice) {
     return null
   }
@@ -72,7 +75,7 @@ async function resolveHomepage(
     requested: parsePublicStatusParam(query.status),
   })
   const row = await findCollectionById(db, choice.id)
-  if (!row || row.type !== choice.collection || !statuses.includes(row.status)) {
+  if (!row || row.type !== choice.collection || row.locale !== split.locale || !statuses.includes(row.status)) {
     return null
   }
   const slugPath = await loadCollectionSlugPath(db, choice.collection, row.id)
@@ -110,7 +113,15 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
   }
 
   const collections = getCollections()
-  const normalized = normalizePublicPath(path)
+  const split = publicLocaleFromPath(path)
+  if (split.redirect) {
+    return {
+      kind: 'redirect',
+      location: split.redirect,
+    }
+  }
+  const locale = split.locale
+  const normalized = normalizePublicPath(split.path)
   if (normalized === '/') {
     const homepage = await resolveHomepage(event, query, collections)
     if (homepage) {
@@ -118,10 +129,10 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
     }
   }
 
-  const matched = matchPublicCollectionRoute(collections, path)
+  const matched = matchPublicCollectionRoute(collections, split.path)
   if (!matched) {
     const db = getDb()
-    const termPage = await resolvePublicDictionaryTerm(db, path)
+    const termPage = await resolvePublicDictionaryTerm(db, split.path, locale)
     if (termPage) {
       return termPage
     }
@@ -146,7 +157,7 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
   })
 
   const db = getDb()
-  const homepage = await loadHomepage(db)
+  const homepage = await loadHomepage(db, locale)
   const meta = toCollectionMeta(matched.collectionSlug, def)
 
   if (matched.kind === 'archive') {
@@ -156,12 +167,14 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
     const [rows, total, pathRows] = await Promise.all([
       listCollections(db, matched.collectionSlug, {
         status: listStatus,
+        locale,
         ...collectionListPaging(page, perPage),
       }),
-      countCollections(db, matched.collectionSlug, { status: listStatus }),
+      countCollections(db, matched.collectionSlug, { status: listStatus, locale }),
       db.selectFrom('collections')
         .select(['id', 'slug', 'parent_id'])
         .where('type', '=', matched.collectionSlug)
+        .where('locale', '=', locale)
         .execute(),
     ])
     const paths = buildSlugPathMap(pathRows)
@@ -189,17 +202,25 @@ export default defineEventHandler(async (event): Promise<ResolveResponse> => {
     matched.collectionSlug,
     matched.segments,
     statuses,
+    locale,
   )
   if (!row) {
     fail(404, 'Page not found.')
   }
 
   const dictionaries = await loadAssignedEntryDictionaries(db, row.id, matched.collectionSlug)
+  const localizedFields = await localizeRelationFields(
+    db,
+    (row.fields ?? {}) as Record<string, unknown>,
+    def.fields,
+    locale,
+    statuses,
+  )
 
   return {
     kind: 'entry',
     collection: meta,
-    entry: toAdminEntry(row, matched.slugPath, {
+    entry: toAdminEntry({ ...row, fields: localizedFields }, matched.slugPath, {
       dictionaries,
       ...frontPageFlag(homepage, row),
     }),

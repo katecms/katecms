@@ -216,6 +216,7 @@ describe('user field helpers', () => {
       avatar: null,
       role: 'owner',
       status: 'active',
+      locale: null,
       created_at: '2024-01-01T00:00:00.000Z',
     })
     expect(ada).not.toHaveProperty('password_hash')

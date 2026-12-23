@@ -22,6 +22,7 @@ import {
   resolveMediaConfig,
   setCollectionDictionaries,
   setOption,
+  setOptionTranslation,
   toMediaItem,
   toRelationEntryValue,
   toRelationTermValue,
@@ -558,7 +559,11 @@ async function main() {
     }
 
     console.log('options')
-    await setOption(db, 'site', {
+    await setOptionTranslation(db, {
+      page: 'site',
+      locale: 'en',
+      status: 'published',
+      fields: {
       title: 'KateCMS playground',
       tagline: '',
       description: 'Seeded site options.\nUsed by the public header and the admin options page.',
@@ -569,6 +574,7 @@ async function main() {
         x: 'https://x.com/katecms',
         github: 'https://github.com/ldu1991/katecms',
       },
+    },
     })
 
     const counts = {

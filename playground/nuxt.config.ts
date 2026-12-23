@@ -1,3 +1,5 @@
+import { __ } from '@katecms/core'
+
 export default defineNuxtConfig({
   modules: [
     'katecms',
@@ -8,6 +10,11 @@ export default defineNuxtConfig({
   compatibilityDate: 'latest',
   katecms: {
     registration: true,
+    adminLocale: 'en',
+    locales: [
+      { name: 'English', code: 'en', default: true },
+      { name: 'Русский', code: 'ru' },
+    ],
     // database: {
     //   driver: 'postgres',
     // },
@@ -111,8 +118,8 @@ export default defineNuxtConfig({
     collections: {
       pages: {
         labels: {
-          name: 'Pages', // основное название для типа записи // required
-          singularName: 'Page', // название для одной записи этого типа, default: labels.singularName = labels.name
+          name: __('Pages', 'demosite'),
+          singularName: __('Page', 'demosite'),
         },
         hierarchical: true, // default: false
         autosave: true, // новая запись: уход → черновик

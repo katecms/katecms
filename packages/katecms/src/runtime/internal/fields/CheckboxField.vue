@@ -6,6 +6,7 @@ import {
   encodeChoiceValue,
 } from '@katecms/core'
 import type { ChoiceMap, Field } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type CheckboxFieldConfig = Extract<Field, { type: 'checkbox' }>
 
@@ -87,12 +88,13 @@ const canAddCustom = computed(() =>
 
 const toggleLabel = computed(() => {
   if (props.field?.allowCustomChoices) {
-    return 'Select all'
+    return t('Select all')
   }
-  return props.field?.customChoiceButtonText || 'Select all'
+  return props.field?.customChoiceButtonText || t('Select all')
 })
 
-const addLabel = computed(() => props.field?.customChoiceButtonText || 'Add')
+const { t } = useAdminI18n()
+const addLabel = computed(() => props.field?.customChoiceButtonText || t('add'))
 
 function addCustom() {
   const term = customDraft.value.trim()

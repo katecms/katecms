@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { $fetch, navigateTo, useHead, useRoute } from '#imports'
+import { $fetch, navigateTo, useHead, useRoute, useRuntimeConfig } from '#imports'
 import {
   MIN_PASSWORD_LENGTH,
   OWNER_ROLE,
@@ -11,11 +11,13 @@ import { parseAuthError } from '../../../utils/auth-error'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
 import { useAuth } from '../../../composables/useAuth'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
 
 const rootClass = 'katecms-user-form'
 const formId = 'cms-user-edit-form'
 const route = useRoute()
 const paths = useCmsPaths()
+const { t } = useAdminI18n()
 const { refresh: refreshAuth } = useAuth()
 const userId = Number(route.params.id)
 
@@ -42,22 +44,23 @@ const form = reactive({
   role: SUBSCRIBER_ROLE,
   status: 'active' as AdminUser['status'],
   avatar: null as MediaItem | null,
+  locale: 'en',
 })
 
-useHead({ title: () => form.name.trim() || form.email || 'Edit user' })
+useHead({ title: () => form.name.trim() || form.email || t('Edit user') })
 
-const emailField = { type: 'email' as const, label: 'Email', required: true }
-const nameField = { label: 'Name' }
-const currentPasswordField = {
+const emailField = computed(() => ({ type: 'email' as const, label: t('email'), required: true }))
+const nameField = computed(() => ({ label: t('name') }))
+const currentPasswordField = computed(() => ({
   type: 'password' as const,
-  label: 'Current password',
-  instructions: 'Required when you set a new password.',
-}
-const passwordField = {
+  label: t('Current password'),
+  instructions: t('Required when you set a new password.'),
+}))
+const passwordField = computed(() => ({
   type: 'password' as const,
-  label: 'Password',
-  instructions: 'Leave blank to keep the current password.',
-}
+  label: t('password'),
+  instructions: t('Leave blank to keep the current password.'),
+}))
 
 const assignableRoles = computed(() => roles.value.filter(role => role.slug !== OWNER_ROLE))
 
@@ -66,29 +69,29 @@ const roleChoices = computed<SelectChoice[]>(() => {
   const choices: SelectChoice[] = []
   for (const role of assignableRoles.value) {
     seen.add(role.slug)
-    choices.push({ val: role.slug, lbl: role.label })
+    choices.push({ val: role.slug, lbl: t(role.label) })
   }
   if (form.role && form.role !== OWNER_ROLE && !seen.has(form.role)) {
     const label = roles.value.find(role => role.slug === form.role)?.label ?? form.role
-    choices.unshift({ val: form.role, lbl: label })
+    choices.unshift({ val: form.role, lbl: t(label) })
   }
   return choices
 })
 
 const roleField = computed(() => ({
   type: 'select' as const,
-  label: 'Role',
+  label: t('Role'),
   choices: roleChoices.value,
 }))
 
-const statusField = {
+const statusField = computed(() => ({
   type: 'select' as const,
-  label: 'Status',
+  label: t('status'),
   choices: [
-    { val: 'active', lbl: 'Active' },
-    { val: 'banned', lbl: 'Banned' },
+    { val: 'active', lbl: t('Active') },
+    { val: 'banned', lbl: t('Banned') },
   ] satisfies SelectChoice[],
-}
+}))
 
 const isSelf = computed(() => currentUserId.value === userId)
 
@@ -130,7 +133,7 @@ async function load() {
     if (!user) {
       notice.value = {
         variant: 'danger',
-        message: 'User not found or no access.',
+        message: t('User not found or no access.'),
       }
       return
     }
@@ -146,12 +149,13 @@ async function load() {
     form.role = user.role
     form.status = user.status
     form.avatar = user.avatar
+    form.locale = user.locale || useRuntimeConfig().public.katecms?.adminLocale || 'en'
     found.value = true
   }
   catch (err) {
     notice.value = {
       variant: 'danger',
-      message: parseAuthError(err, 'Could not load the user.').message,
+      message: parseAuthError(err, t('Could not load the user.')).message,
     }
   }
   finally {
@@ -181,6 +185,9 @@ async function submit() {
     body.role = form.role
     body.status = form.status
   }
+  if (isSelf.value) {
+    body.locale = form.locale
+  }
 
   try {
     await $fetch(`/api/_katecms/users/${userId}` as string, {
@@ -194,13 +201,13 @@ async function submit() {
     form.currentPassword = ''
     notice.value = {
       variant: 'success',
-      message: 'Changes saved.',
+      message: t('Changes saved.'),
     }
   }
   catch (err) {
     notice.value = {
       variant: 'danger',
-      message: parseAuthError(err, 'Could not save changes.').message,
+      message: parseAuthError(err, t('Could not save changes.')).message,
     }
   }
   finally {
@@ -212,8 +219,8 @@ async function remove() {
   if (!canDeleteUser.value || saving.value) {
     return
   }
-  const label = form.name.trim() || form.email.trim() || 'this user'
-  if (!window.confirm(`Delete “${label}” permanently? This cannot be undone.`)) {
+  const label = form.name.trim() || form.email.trim() || t('this user')
+  if (!window.confirm(t('Delete “{name}” permanently? This cannot be undone.', { name: label }))) {
     return
   }
   saving.value = true
@@ -225,7 +232,7 @@ async function remove() {
   catch (err) {
     notice.value = {
       variant: 'danger',
-      message: parseAuthError(err, 'Could not delete the user.').message,
+      message: parseAuthError(err, t('Could not delete the user.')).message,
     }
     saving.value = false
   }
@@ -237,7 +244,7 @@ onMounted(load)
 <template>
   <div :class="rootClass">
     <KateCmsAdminHeader
-      :title="`Edit user: ${form.name || form.email || 'Unknown'}`"
+      :title="t('Edit user: {name}', { name: form.name || form.email || t('Unknown') })"
       :back-to="paths.users"
     >
       <KateCmsUiButton
@@ -248,7 +255,7 @@ onMounted(load)
         :disabled="saving"
         @click="remove"
       >
-        Delete
+        {{ t('delete') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         tag="button"
@@ -256,7 +263,7 @@ onMounted(load)
         :form="formId"
         :disabled="!canSubmit"
       >
-        {{ saving ? 'Saving…' : 'Save' }}
+        {{ saving ? t('saving') : t('save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -264,7 +271,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -281,8 +288,8 @@ onMounted(load)
       :timeout="7000"
       @close="showSelfNotice = false"
     >
-      <div>You are editing your own account.</div>
-      <div>Role and status cannot be changed here. Ask another administrator if those fields need an update.</div>
+      <div>{{ t('You are editing your own account.') }}</div>
+      <div>{{ t('Role and status cannot be changed here. Ask another administrator if those fields need an update.') }}</div>
     </KateCmsUiNotice>
 
     <form
@@ -293,7 +300,7 @@ onMounted(load)
     >
       <KateCmsFieldWrapper
         field-key="cms-user-avatar"
-        :field="{ label: 'Avatar' }"
+        :field="{ label: t('Avatar') }"
         label-tag="span"
       >
         <KateCmsUserAvatarField v-model="form.avatar" />
@@ -309,6 +316,18 @@ onMounted(load)
           field-key="cms-user-email"
           :field="emailField"
           autocomplete="off"
+        />
+      </KateCmsFieldWrapper>
+
+      <KateCmsFieldWrapper
+        v-if="isSelf"
+        field-key="cms-user-locale"
+        :field="{ type: 'select', label: t('language'), choices: [{ val: 'en', lbl: 'English' }, { val: 'ru', lbl: 'Русский' }] }"
+      >
+        <KateCmsUiSelect
+          v-model="form.locale"
+          :choices="[{ val: 'en', lbl: 'English' }, { val: 'ru', lbl: 'Русский' }]"
+          :aria-label="t('language')"
         />
       </KateCmsFieldWrapper>
 

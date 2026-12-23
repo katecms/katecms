@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { collectionStatusLabel } from '../../utils/collections'
 import type { EntryRevisionItem } from '../../utils/collections'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 defineProps<{
   items: EntryRevisionItem[]
@@ -15,13 +16,14 @@ const emit = defineEmits<{
 }>()
 
 const rootClass = 'katecms-entry-revisions'
+const { t, dateLocale } = useAdminI18n()
 
 function when(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
     return value
   }
-  return date.toLocaleString('en-GB', {
+  return date.toLocaleString(dateLocale.value, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -34,16 +36,16 @@ function when(value: string): string {
 <template>
   <div :class="rootClass">
     <div :class="`${rootClass}__title`">
-      Revisions
+      {{ t('Revisions') }}
     </div>
     <p :class="`${rootClass}__hint`">
-      A revision is saved each time this entry changes.
+      {{ t('A revision is saved each time this entry changes.') }}
     </p>
     <p
       v-if="loading"
       :class="`${rootClass}__hint`"
     >
-      Loading…
+      {{ t('loading') }}
     </p>
     <p
       v-else-if="error"
@@ -55,7 +57,7 @@ function when(value: string): string {
       v-else-if="!items.length"
       :class="`${rootClass}__hint`"
     >
-      No revisions yet.
+      {{ t('No revisions yet.') }}
     </p>
     <ul
       v-else
@@ -73,7 +75,7 @@ function when(value: string): string {
           {{ item.authorName }}
         </div>
         <div :class="`${rootClass}__summary`">
-          {{ item.title }} · {{ collectionStatusLabel(item.status) }}
+          {{ item.title }} · {{ t(collectionStatusLabel(item.status)) }}
         </div>
         <KateCmsUiButton
           v-if="canRestore"
@@ -81,10 +83,10 @@ function when(value: string): string {
           type="button"
           :variant="['secondary', 'small']"
           :disabled="disabled"
-          :aria-label="`Restore revision from ${when(item.createdAt)}`"
+          :aria-label="t('Restore revision from {when}', { when: when(item.createdAt) })"
           @click="emit('restore', item.id)"
         >
-          Restore
+          {{ t('restore') }}
         </KateCmsUiButton>
       </li>
     </ul>

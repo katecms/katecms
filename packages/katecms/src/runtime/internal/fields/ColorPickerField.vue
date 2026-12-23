@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { PropType } from 'vue'
 import type { Field, ColorArrayValue } from '@katecms/core'
 import { isColorArrayValue } from '@katecms/core'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 type ColorPickerFieldConfig = Extract<Field, { type: 'color_picker' }>
 type ColorFormat = 'hex' | 'rgba' | 'hsla'
@@ -25,6 +26,7 @@ const props = defineProps({
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-color-picker-field'
+const { t } = useAdminI18n()
 const rootEl = ref<HTMLElement | null>(null)
 const open = ref(false)
 const dropUp = ref(false)
@@ -75,7 +77,7 @@ const previewColor = computed(() => {
 })
 
 const displayText = computed(() => {
-  if (!hasValue.value) return 'Select a color'
+  if (!hasValue.value) return t('Select a color')
   return formatColorString(format.value)
 })
 
@@ -683,7 +685,7 @@ watch(formatButtons, (buttons) => {
             :variant="['secondary', 'small']"
             @click="clearValue"
           >
-            Clear
+            {{ t('Clear') }}
           </KateCmsUiButton>
         </div>
       </div>

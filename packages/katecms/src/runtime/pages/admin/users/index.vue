@@ -6,8 +6,10 @@ import { parseAuthError } from '../../../utils/auth-error'
 import { avatarSrc, userInitials } from '../../../utils/admin-users'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
 
-useHead({ title: 'Users' })
+const { t, dateLocale } = useAdminI18n()
+useHead({ title: () => t('users') })
 
 const rootClass = 'katecms-users'
 const paths = useCmsPaths()
@@ -24,11 +26,11 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 function roleLabel(slug: string): string {
-  return roles.value.find(role => role.slug === slug)?.label ?? slug
+  return t(roles.value.find(role => role.slug === slug)?.label ?? slug)
 }
 
 function statusLabel(status: AdminUser['status']): string {
-  return status === 'banned' ? 'Banned' : 'Active'
+  return status === 'banned' ? t('Banned') : t('Active')
 }
 
 function formatDate(iso: string): string {
@@ -36,7 +38,7 @@ function formatDate(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return iso
   }
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 /** Whether the actor may open the editor for a given row. */
@@ -62,7 +64,7 @@ async function remove(user: AdminUser) {
     return
   }
   const label = user.name?.trim() || user.email
-  if (!window.confirm(`Delete “${label}” permanently? This cannot be undone.`)) {
+  if (!window.confirm(t('Delete “{name}” permanently? This cannot be undone.', { name: label }))) {
     return
   }
   deletingId.value = user.id
@@ -72,7 +74,7 @@ async function remove(user: AdminUser) {
     users.value = users.value.filter(entry => entry.id !== user.id)
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not delete the user.').message
+    error.value = parseAuthError(err, t('Could not delete the user.')).message
   }
   finally {
     deletingId.value = null
@@ -92,7 +94,7 @@ async function load() {
     canDelete.value = res.canDelete
   }
   catch (err) {
-    error.value = parseAuthError(err, 'Could not load users.').message
+    error.value = parseAuthError(err, t('Could not load users.')).message
   }
   finally {
     loading.value = false
@@ -104,13 +106,13 @@ onMounted(load)
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader title="Users">
+    <KateCmsAdminHeader :title="t('users')">
       <KateCmsUiButton
         tag="a"
         :disabled="!canCreate"
-        :link="{ url: `${paths.users}/create`, title: 'Add user' }"
+        :link="{ url: `${paths.users}/create`, title: t('Add user') }"
       >
-        Add user
+        {{ t('Add user') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -118,7 +120,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      message="Loading…"
+      :message="t('loading')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -132,7 +134,7 @@ onMounted(load)
       v-else-if="!users.length"
       placement="static"
       variant="info"
-      message="No users yet."
+      :message="t('No users yet.')"
       :closable="false"
     />
 
@@ -146,16 +148,16 @@ onMounted(load)
       >
         <span
           role="columnheader"
-          aria-label="Avatar"
+          :aria-label="t('Avatar')"
         />
-        <span role="columnheader">Email</span>
-        <span role="columnheader">Name</span>
-        <span role="columnheader">Role</span>
-        <span role="columnheader">Status</span>
-        <span role="columnheader">Created</span>
+        <span role="columnheader">{{ t('email') }}</span>
+        <span role="columnheader">{{ t('name') }}</span>
+        <span role="columnheader">{{ t('Role') }}</span>
+        <span role="columnheader">{{ t('status') }}</span>
+        <span role="columnheader">{{ t('Created') }}</span>
         <span
           role="columnheader"
-          aria-label="Actions"
+          :aria-label="t('Actions')"
         />
       </div>
       <div :class="`${rootClass}__rows`">
@@ -183,7 +185,7 @@ onMounted(load)
             <span
               v-if="user.id === currentUserId"
               :class="`${rootClass}__badge`"
-            >you</span>
+            >{{ t('you') }}</span>
           </div>
           <div role="cell">
             {{ user.name || '—' }}
@@ -209,9 +211,9 @@ onMounted(load)
               v-if="canEditRow(user)"
               tag="a"
               :variant="['secondary', 'small']"
-              :link="{ url: `${paths.users}/${user.id}`, title: 'Edit' }"
+              :link="{ url: `${paths.users}/${user.id}`, title: t('edit') }"
             >
-              Edit
+              {{ t('edit') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="canDeleteRow(user)"
@@ -219,10 +221,10 @@ onMounted(load)
               type="button"
               :variant="['red', 'small']"
               :disabled="deletingId === user.id"
-              :aria-label="`Delete ${user.name || user.email}`"
+              :aria-label="t('Delete {name}', { name: user.name || user.email })"
               @click="remove(user)"
             >
-              {{ deletingId === user.id ? 'Deleting…' : 'Delete' }}
+              {{ deletingId === user.id ? t('Deleting…') : t('delete') }}
             </KateCmsUiButton>
           </div>
         </div>

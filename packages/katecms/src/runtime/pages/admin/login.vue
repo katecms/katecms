@@ -4,22 +4,23 @@ import { $fetch, navigateTo, useHead, useRuntimeConfig } from '#imports'
 import { parseAuthError } from '../../utils/auth-error'
 import { useAuthCooldown } from '../../composables/useAuthCooldown'
 import { useCmsPaths } from '../../composables/useCmsPaths'
+import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const rootClass = 'katecms-auth'
 
+const paths = useCmsPaths()
+const { t } = useAdminI18n()
 
 useHead({
   bodyAttrs: {
     id: 'katecms-body',
   },
-  title: 'Sign in',
+  title: () => t('login'),
 })
-
-const paths = useCmsPaths()
 const registrationOpen = useRuntimeConfig().public.katecms?.registration
 const { remainingSec, locked, start: startCooldown } = useAuthCooldown()
-const emailField = { label: 'Email', required: true }
-const passwordField = { type: 'password' as const, label: 'Password', required: true }
+const emailField = computed(() => ({ label: t('email'), required: true }))
+const passwordField = computed(() => ({ type: 'password' as const, label: t('password'), required: true }))
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -34,12 +35,12 @@ const canSubmit = computed(() =>
 
 const submitLabel = computed(() => {
   if (loading.value) {
-    return 'Signing in…'
+    return t('signingIn')
   }
   if (locked.value) {
-    return `Wait ${remainingSec.value} sec.`
+    return t('Wait {count} sec.', { count: remainingSec.value })
   }
-  return 'Sign in'
+  return t('login')
 })
 
 async function submit() {
@@ -61,7 +62,7 @@ async function submit() {
     await navigateTo(paths.admin)
   }
   catch (err) {
-    const parsed = parseAuthError(err, 'Could not sign in.')
+    const parsed = parseAuthError(err, t('Could not sign in.'))
     error.value = parsed.message
     startCooldown(parsed.retryAfterMs, () => {
       error.value = null
@@ -77,10 +78,10 @@ async function submit() {
   <div :class="rootClass">
     <div :class="`${rootClass}__card`">
       <div :class="`${rootClass}__title`">
-        Sign in
+        {{ t('login') }}
       </div>
       <div :class="`${rootClass}__subtitle`">
-        Sign in to the CMS admin.
+        {{ t('loginSubtitle') }}
       </div>
 
       <form
@@ -123,16 +124,16 @@ async function submit() {
         v-if="error"
         :class="`${rootClass}__error`"
       >
-        Error: {{ error }}
+        {{ t('Error: {message}', { message: error }) }}
       </div>
 
       <div
         v-if="registrationOpen"
         :class="`${rootClass}__footer`"
       >
-        No account?
+        {{ t('noAccount') }}
         <NuxtLink :to="paths.register">
-          Register
+          {{ t('register') }}
         </NuxtLink>
       </div>
     </div>

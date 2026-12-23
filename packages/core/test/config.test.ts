@@ -257,6 +257,27 @@ describe('resolveKateCmsConfig', () => {
     expect(resolveKateCmsConfig({ registration: true }).registration).toBe(true)
   })
 
+  it('defaults the admin language and leaves content locales off', () => {
+    const resolved = resolveKateCmsConfig()
+    expect(resolved.adminLocale).toBe('en')
+    expect(resolved.locales.enabled).toBe(false)
+    expect(resolved.locales.default).toBe('en')
+  })
+
+  it('picks the first marked content language', () => {
+    const resolved = resolveKateCmsConfig({
+      adminLocale: 'ru',
+      locales: [
+        { name: 'English', code: 'en' },
+        { name: 'Русский', code: 'ru', default: true },
+        { name: 'Deutsch', code: 'de', default: true },
+      ],
+    })
+    expect(resolved.adminLocale).toBe('ru')
+    expect(resolved.locales.enabled).toBe(true)
+    expect(resolved.locales.default).toBe('ru')
+  })
+
   it('resolves form defaults and custom breakpoints', () => {
     const resolved = resolveKateCmsConfig()
     expect(resolved.form.uploadDir).toBe('')

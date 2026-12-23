@@ -19,6 +19,7 @@ export function useCmsPaths() {
       `${admin}/dictionaries/${encodeURIComponent(slug)}/${id}`,
     option: (slug: string) => `${admin}/options/${encodeURIComponent(slug)}`,
     settings: `${admin}/settings`,
+    translations: `${admin}/translations`,
     login: cmsAdminChildPath(config?.adminPath || 'admin', config?.loginPath || 'login'),
     register: cmsAdminChildPath(config?.adminPath || 'admin', config?.registerPath || 'register'),
   }

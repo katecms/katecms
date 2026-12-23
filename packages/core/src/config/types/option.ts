@@ -15,8 +15,8 @@ export type OptionFields = Record<string, OptionField>
  * Field schema lives in config; stored `options.value` is the fields map.
  */
 export interface OptionPageDefinition {
-  /** Label shown in the admin menu (e.g. `Site`). */
-  label: string
+  /** Label shown in the admin menu (e.g. `Site`), a `__()` string, or a map of locale code to that label. */
+  label: string | import('../translate').TranslatableText | Record<string, string>
   /** Inline SVG for the admin menu. Invalid or empty values use the default icon. */
   icon?: string
   fields?: OptionFields

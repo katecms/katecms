@@ -178,6 +178,18 @@ export function monthLabel(value: string): string {
   return `${MONTH_NAMES[month - 1]} ${match[1]}`
 }
 
+export function translatedMonthLabel(value: string, translate: (key: string) => string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(value)
+  if (!match) {
+    return value
+  }
+  const month = Number(match[2])
+  if (month < 1 || month > 12) {
+    return value
+  }
+  return `${translate(MONTH_NAMES[month - 1]!)} ${match[1]}`
+}
+
 /** Local calendar month for an ISO timestamp, as `YYYY-MM`. */
 export function monthKey(iso: string, offsetMinutes: number): string {
   const time = new Date(iso).getTime()

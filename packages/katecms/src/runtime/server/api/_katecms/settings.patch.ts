@@ -5,6 +5,7 @@ import { requireUser } from '../../utils/session'
 import { requirePermission } from '../../utils/permissions'
 import { fail, getCollections } from '../../utils/collections'
 import { readHomepageValue, saveHomepage } from '../../utils/homepage'
+import { contentLocaleFromRequest } from '../../utils/locale'
 
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
@@ -22,7 +23,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    await saveHomepage(getDb(), getCollections(), clearing ? null : choice)
+    await saveHomepage(getDb(), getCollections(), clearing ? null : choice, contentLocaleFromRequest(event))
   }
   catch (error) {
     const message = error instanceof Error ? error.message : 'Could not save the homepage.'

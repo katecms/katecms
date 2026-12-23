@@ -3,6 +3,7 @@ import {
   buildFormValues,
   can,
   formatRequiredFieldsError,
+  readOptionLabel,
   validateRequiredFields,
 } from '@katecms/core'
 import type { Fields, OptionFields, OptionPageDefinition, OptionPages, RoleHolder, RoleMap } from '@katecms/core'
@@ -38,7 +39,7 @@ export function readOptionPageSlug(raw: string | undefined): string {
 export function toOptionMeta(slug: string, def: OptionPageDefinition): AdminOptionMeta {
   return {
     slug,
-    label: def.label,
+    label: readOptionLabel(def.label, 'en', 'en'),
     fields: def.fields ?? {},
   }
 }

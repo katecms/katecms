@@ -8,7 +8,7 @@ KateCMS stores a site’s content and gives editors an admin for it. A Nuxt app 
 
 - **Pages stay in the app.** Routes and layout are yours. `getCollection`, `getQueryCollection`, `getTerms`, and `getOptions` return the content for those pages.
 - **The model is config.** A collection is a key, labels, a rewrite, and a field list. Dictionaries attach terms to entries. Option pages hold settings that are not entries. Blocks are reusable field groups.
-- **An admin is included.** `/admin` covers entries, media, users, and roles. The first account is created when the database has no users.
+  - **An admin is included.** `/admin` covers entries, media, users, and roles. The first account is created when the database has no users. Content can be multilingual; the admin interface language is a per-user setting.
 - **PostgreSQL, SQLite, or Cloudflare D1.** Schema updates are numbered migrations, so an update does not wipe existing rows.
 - **Files are not stored in the row.** Local disk is the default. S3 and Cloudflare R2 store the bytes. `cdn.baseUrl` can replace the public URL. The `media` table keeps the key and metadata.
 - **Roles name the access.** Built-in roles are owner, admin, and subscriber. A custom role lists what it can read or change, including a single entry.
@@ -129,6 +129,7 @@ CDN_BASE_URL=
   - [Setup](#config-setup)
   - [`katecms` keys](#config-keys)
   - [Paths](#config-paths)
+  - [Languages](#config-languages)
   - [Database](#config-database)
   - [Media](#config-media)
   - [Roles](#config-roles)
@@ -209,6 +210,8 @@ export default defineNuxtConfig({
 | `loginPath` | `string` | `'login'` | Login segment, URL `/${adminPath}/login` |
 | `registerPath` | `string` | `'register'` | Registration segment, URL `/${adminPath}/register` |
 | `registration` | `boolean` | `false` | Self-registration. `true` opens it after the first user. `false` keeps it closed; the first account is still created as `owner`. Creating users in the admin does not depend on this flag |
+| `adminLocale` | `string` | `'en'` | Default admin interface language. Two-letter code |
+| `locales` | `LocalesConfig` | omitted | Content languages. Omit for a single-language site with no URL prefix |
 | `collections` | `Collections` | `{}` | Entry types. Object key = slug |
 | `dictionaries` | `Dictionaries` | `{}` | Dictionaries. Object key = slug |
 | `blocks` | `Blocks` | `{}` | Block registry. Object key = slug |
@@ -230,6 +233,42 @@ katecms: {
   registerPath: 'register',
 }
 ```
+
+<a id="config-languages"></a>
+### Languages
+
+Admin chrome and site content use separate language settings.
+
+`adminLocale` is the default language of the admin interface: menus, buttons, login, and registration. Catalogs exist for `en` and `ru`. Omit the key to keep English. Each signed-in user can pick their own interface language on their profile. The first account (owner) can also pick it on the registration form. Later self-registered users start with `adminLocale` and can change it after login.
+
+`locales` lists the content languages. Each item:
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | `string` | — | Label in the admin language switch, required |
+| `code` | `string` | — | Two-letter code, required, for example `en` |
+| `locale` | `string` | `en_US` for `en`, otherwise `{code}_{CODE}` | Tag used to pick a flag, for example `en_US` or `en_GB` |
+| `flag` | `string` | bundled country flag | Custom flag URL. When empty, the region of `locale` selects a PNG (`en_GB` → `gb.png`) |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | Text direction. The module sets `<html dir>` and `<html lang>` |
+| `default` | `boolean` | first item | Language without a URL prefix. If several are marked, the earliest wins |
+
+```ts
+katecms: {
+  adminLocale: 'en',
+  locales: [
+    { name: 'English', locale: 'en_US', code: 'en', direction: 'ltr', default: true },
+    { name: 'Русский', locale: 'ru_RU', code: 'ru', direction: 'ltr' },
+    { name: 'Deutsch', locale: 'de_DE', code: 'de', direction: 'ltr' },
+    { name: 'العربية', locale: 'ar_SA', code: 'ar', direction: 'rtl' },
+  ],
+}
+```
+
+The header language switch changes content only: collections, dictionaries, option pages, media, and Settings → Homepage. Admin chrome stays on the user’s interface language. **All languages** lists every translation as its own row. Single-entry editors hide that item.
+
+The default content language has no prefix (`/blog/post`). Other languages use `/{code}/…` (`/de/blog/post`). `getCollection`, `getQueryCollection`, `getTerms`, and `getOptions` read the language from the current path. A request for the default language with its prefix redirects to the unprefixed path.
+
+Each content language has its own homepage. Settings → Homepage follows the header language and lists published public entries in that language. Publishing a translation of the current homepage assigns it as that language’s homepage when the language has none yet.
 
 <a id="config-database"></a>
 ### Database
@@ -365,7 +404,7 @@ Auto-imported by the module. Drafts are available only with `preview: true` (and
 <a id="getCollection"></a>
 ### getCollection()
 
-The entry or archive for the current path (`rewrite` / `has_archive`).
+The entry or archive for the current path (`rewrite` / `has_archive`). When `locales` is set, the path prefix selects the content language.
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|

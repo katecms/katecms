@@ -132,7 +132,7 @@ export async function getCollection(options: GetCollectionOptions = {}) {
   const locales = useRuntimeConfig().public.katecms?.locales ?? {
     enabled: false,
     default: 'en',
-    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+    available: [{ name: 'English', code: 'en', locale: 'en_US', flag: '', direction: 'ltr', default: true }],
   }
   const split = computed(() => splitPublicLocale(options.path || currentPath.value, locales))
   const path = computed(() => split.value.path)

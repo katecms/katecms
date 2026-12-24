@@ -180,7 +180,7 @@ watch(collectionSlug, load)
     v-if="loading"
     placement="static"
     variant="info"
-    :message="t('loading')"
+    :message="t('Loading…')"
     :closable="false"
   />
   <KateCmsUiNotice

@@ -1031,7 +1031,7 @@ defineExpose({
           @click="addCustomOption"
           @mouseenter="highlightedIndex = flatFiltered.length"
         >
-          {{ addOptionText === 'Add' ? t('add') : addOptionText }} "{{ searchTerm.trim() }}"
+          {{ addOptionText === 'Add' ? t('Add') : addOptionText }} "{{ searchTerm.trim() }}"
         </button>
 
         <div

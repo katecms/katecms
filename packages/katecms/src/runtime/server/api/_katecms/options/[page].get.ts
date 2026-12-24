@@ -12,7 +12,7 @@ import {
   toOptionMeta,
 } from '../../../utils/options'
 import type { OptionPageResponse } from '../../../../utils/options'
-import { contentLocaleFromRequest } from '../../../utils/locale'
+import { editorLocaleFromRequest } from '../../../utils/locale'
 
 /**
  * Load one options page for the requested content language.
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event): Promise<OptionPageResponse> => 
   const roles = useRuntimeConfig().katecms?.roles ?? {}
   const actor = await getCurrentUser(event)
   const flags = optionFlags(actor, roles, slug)
-  const locale = contentLocaleFromRequest(event)
+  const locale = editorLocaleFromRequest(event)
   const db = getDb()
   const row = await findOptionTranslation(db, slug, locale)
   const translations = await listOptionTranslations(db, slug)

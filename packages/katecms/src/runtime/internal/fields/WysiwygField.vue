@@ -734,7 +734,7 @@ function removeLink() {
               :variant="['secondary', 'small']"
               @click="linkOpen = false"
             >
-              {{ t('cancel') }}
+              {{ t('Cancel') }}
             </KateCmsUiButton>
           </div>
 

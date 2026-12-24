@@ -4,6 +4,7 @@ import {
   findCollectionById,
   findCollectionRevisionById,
   listCollectionParentOptions,
+  listCollectionTranslations,
   loadCollectionSlugPath,
   updateCollection,
 } from '@katecms/core'
@@ -28,9 +29,11 @@ import {
   toCollectionMeta,
   toParentOption,
   collectionRevisionsEnabled,
+  getCollections,
 } from '../../../../../utils/collections'
 import type { CollectionEntryResponse } from '../../../../../../utils/collections'
-import { frontPageFlag, loadHomepage } from '../../../../../utils/homepage'
+import { assignHomepageFromPublishedTranslation, frontPageFlag, loadHomepage } from '../../../../../utils/homepage'
+import { getLocalesConfig } from '../../../../../utils/locale'
 import {
   applyDictionaryAssignments,
   loadCollectionDictionaryPickers,
@@ -107,7 +110,10 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     const slugPath = (await loadCollectionSlugPath(db, collectionSlug, id)) || row.slug
     const flags = entryFlags(actor, row, roles)
     const meta = toCollectionMeta(collectionSlug, def)
-    const homepage = await loadHomepage(db)
+    const defaultLocale = getLocalesConfig().default
+    await assignHomepageFromPublishedTranslation(db, getCollections(), row, defaultLocale)
+    const homepage = await loadHomepage(db, row.locale || defaultLocale, defaultLocale)
+    const translations = await listCollectionTranslations(db, row.translation_group)
     const response: CollectionEntryResponse = {
       collection: meta,
       entry: toAdminEntry(row, slugPath, {
@@ -118,6 +124,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
       canUpdate: flags.canUpdate,
       canDelete: flags.canDelete,
       dictionaries: pickers,
+      translations: translations.map(item => ({ locale: item.locale, id: item.id, status: item.status })),
     }
     if (meta.hierarchical) {
       const parents = await listCollectionParentOptions(db, collectionSlug, id)

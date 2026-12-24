@@ -2,16 +2,18 @@ import { computed, watch } from 'vue'
 import { $fetch, useState } from '#imports'
 import { readNamedLabels, translateText } from '@katecms/core'
 import type { TranslationCatalog } from '@katecms/core'
+import { useAdminI18n } from './useAdminI18n'
 import { useContentLocale } from './useContentLocale'
 
 /** Translations saved for strings registered with `__()` . */
 export function useConfigTranslations() {
-  const { locale, locales } = useContentLocale()
+  const { locale: adminLocale } = useAdminI18n()
+  const { locales } = useContentLocale()
   const catalog = useState<TranslationCatalog>('katecms-string-catalog', () => ({}))
   const loadedLocale = useState<string>('katecms-string-catalog-locale', () => '')
 
   async function refresh() {
-    const code = locale.value
+    const code = adminLocale.value
     try {
       const res = await $fetch<{ catalog: TranslationCatalog }>('/api/_katecms/translations', {
         query: { locale: code },
@@ -25,7 +27,7 @@ export function useConfigTranslations() {
     }
   }
 
-  watch(locale, () => {
+  watch(adminLocale, () => {
     void refresh()
   }, { immediate: true })
 
@@ -36,7 +38,7 @@ export function useConfigTranslations() {
   function namedLabel(labels: unknown, fallback: string): string {
     const resolved = readNamedLabels(
       labels as { name: unknown } | Record<string, { name: unknown }> | null,
-      locale.value,
+      adminLocale.value,
       locales.value.default,
     )
     return tx(resolved.name) || fallback
@@ -45,7 +47,7 @@ export function useConfigTranslations() {
   function namedSingular(labels: unknown, fallback: string): string {
     const resolved = readNamedLabels(
       labels as { name: unknown, singularName?: unknown } | Record<string, { name: unknown, singularName?: unknown }> | null,
-      locale.value,
+      adminLocale.value,
       locales.value.default,
     )
     return tx(resolved.singularName) || tx(resolved.name) || fallback
@@ -53,7 +55,7 @@ export function useConfigTranslations() {
 
   return {
     catalog,
-    locale: computed(() => locale.value),
+    locale: computed(() => adminLocale.value),
     loadedLocale,
     refresh,
     tx,

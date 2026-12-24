@@ -1,7 +1,7 @@
 import { normalizePublicPath } from '../rewrite'
-import { isTranslatableText, labelSource } from './translate'
-import type { CollectionLabels } from './types/collection'
-import type { DictionaryLabels } from './types/dictionary'
+import { isTranslatableText, labelSource, type TranslatableText } from './translate'
+import type { CollectionLabels, DictionaryLabels } from './types'
+
 
 /** Locale stored for existing rows and used when a language is omitted. */
 export const DEFAULT_LOCALE = 'en'
@@ -11,14 +11,23 @@ export const LOCALE_CODE_RE = /^[a-z]{2}$/
 
 /** Admin UI languages that have a JSON catalog. */
 export const ADMIN_UI_LOCALES = [
-  { code: 'en', name: 'English' },
-  { code: 'ru', name: 'Русский' },
+  { code: 'en', name: 'English', locale: 'en_US' },
+  { code: 'ru', name: 'Русский', locale: 'ru_RU' },
 ] as const
+
+/** Content-language cookie value that lists every locale. */
+export const ALL_CONTENT_LOCALES = 'all'
+
+export type LocaleDirection = 'ltr' | 'rtl'
 
 export interface LocaleDefinition {
   name: string
   code: string
+  /** BCP 47-style tag used to pick a country flag, for example `en_US`. */
+  locale?: string
   flag?: string
+  /** Text direction. Default: `ltr`. */
+  direction?: LocaleDirection
   default?: boolean
 }
 
@@ -27,7 +36,9 @@ export type LocalesConfig = LocaleDefinition[]
 export interface ResolvedLocale {
   name: string
   code: string
+  locale: string
   flag: string
+  direction: LocaleDirection
   default: boolean
 }
 
@@ -41,7 +52,7 @@ export interface ResolvedLocales {
 const IMPLICIT_LOCALES: ResolvedLocales = {
   enabled: false,
   default: DEFAULT_LOCALE,
-  available: [{ name: 'English', code: DEFAULT_LOCALE, flag: '', default: true }],
+  available: [{ name: 'English', code: DEFAULT_LOCALE, locale: 'en_US', flag: '', direction: 'ltr', default: true }],
 }
 
 export function resolveAdminLocale(value?: string | null): { adminLocale: string, warnings: string[] } {
@@ -71,6 +82,8 @@ export function resolveLocalesConfig(
     const code = item?.code?.trim().toLowerCase() ?? ''
     const name = item?.name?.trim() ?? ''
     const flag = item?.flag?.trim() ?? ''
+    const locale = normalizeLocaleTag(item?.locale, code)
+    const direction = normalizeDirection(item?.direction, code, warnings)
     if (!name) {
       warnings.push(`[KateCMS] Ignoring locale "${item?.code ?? ''}". name is required.`)
       continue
@@ -79,6 +92,9 @@ export function resolveLocalesConfig(
       warnings.push(`[KateCMS] Ignoring locale "${item?.code ?? ''}". Codes are two letters, like "en".`)
       continue
     }
+    if (item?.locale?.trim() && !locale) {
+      warnings.push(`[KateCMS] Ignoring locale tag "${item.locale}" for "${code}". Use a tag like "en_US".`)
+    }
     if (seen.has(code)) {
       continue
     }
@@ -86,7 +102,9 @@ export function resolveLocalesConfig(
     available.push({
       name,
       code,
+      locale: locale || defaultLocaleTag(code),
       flag,
+      direction,
       default: item?.default === true,
     })
   }
@@ -118,6 +136,66 @@ export function localeCodes(locales: ResolvedLocales): string[] {
 
 export function isKnownLocale(locales: ResolvedLocales, code: string): boolean {
   return locales.available.some(item => item.code === code)
+}
+
+export function localeDirection(locales: ResolvedLocales | null | undefined, code: string): LocaleDirection {
+  const match = locales?.available.find(item => item.code === code)
+  return match?.direction === 'rtl' ? 'rtl' : 'ltr'
+}
+
+function normalizeDirection(
+  value: unknown,
+  code: string,
+  warnings: string[],
+): LocaleDirection {
+  if (value == null || value === '') {
+    return 'ltr'
+  }
+  const raw = String(value).trim().toLowerCase()
+  if (raw === 'ltr' || raw === 'rtl') {
+    return raw
+  }
+  warnings.push(`[KateCMS] Ignoring direction "${String(value)}" for "${code}". Use "ltr" or "rtl".`)
+  return 'ltr'
+}
+
+export function isAllContentLocales(code: string): boolean {
+  return code.trim().toLowerCase() === ALL_CONTENT_LOCALES
+}
+
+/** Country code for a bundled flag file, from `en_US` or the language code. */
+export function localeCountryCode(localeTag: string, languageCode = ''): string {
+  const tag = localeTag.trim()
+  const region = /[_-]([A-Za-z]{2})$/.exec(tag)
+  if (region) {
+    return region[1]!.toLowerCase()
+  }
+  const code = (languageCode || tag).trim().toLowerCase()
+  return LOCALE_CODE_RE.test(code) ? code : ''
+}
+
+function defaultLocaleTag(code: string): string {
+  if (code === 'en') {
+    return 'en_US'
+  }
+  return `${code}_${code.toUpperCase()}`
+}
+
+function normalizeLocaleTag(value: string | undefined, code: string): string {
+  const raw = value?.trim() ?? ''
+  if (!raw) {
+    return ''
+  }
+  const match = /^([A-Za-z]{2})[_-]([A-Za-z]{2})$/.exec(raw)
+  if (!match) {
+    return ''
+  }
+  const language = match[1]!.toLowerCase()
+  const region = match[2]!.toUpperCase()
+  if (language !== code) {
+    return ''
+  }
+  return `${language}_${region}`
 }
 
 export function isAdminUiLocale(code: string): boolean {
@@ -193,7 +271,7 @@ export function readNamedLabels<T extends { name: unknown, singularName?: unknow
 }
 
 export function readOptionLabel(
-  label: string | Record<string, string> | null | undefined,
+  label: string | TranslatableText | Record<string, string> | null | undefined,
   locale: string,
   fallbackLocale: string,
 ): string {

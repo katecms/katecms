@@ -1,18 +1,10 @@
 import { computed, watch } from 'vue'
 import { useRuntimeConfig } from '#imports'
 import { ADMIN_UI_LOCALES, isAdminUiLocale } from '@katecms/core'
-import en from '../i18n/en.json'
 import ru from '../i18n/ru.json'
 import { useAuth } from './useAuth'
 
-const catalogs: Record<string, Record<string, string>> = { en, ru }
-
-const englishToKey = new Map<string, string>()
-for (const [key, value] of Object.entries(en)) {
-  if (!englishToKey.has(value)) {
-    englishToKey.set(value, key)
-  }
-}
+const catalogs: Record<string, Record<string, string>> = { ru }
 
 let activeLocale = 'en'
 
@@ -35,11 +27,10 @@ function interpolate(text: string, vars?: Record<string, string | number>): stri
 }
 
 function lookup(locale: string, key: string): string {
-  const catalog = catalogs[locale] ?? catalogs.en!
-  return catalog[key] || catalogs.en?.[key] || key
+  return catalogs[locale]?.[key] || key
 }
 
-/** Translate a catalog key or an English source string. */
+/** Translate an English source string. Missing translations stay in English. */
 export function translateAdminText(
   key: string,
   vars?: Record<string, string | number>,
@@ -53,13 +44,9 @@ export function translateAdminSource(text: string, locale = activeLocale): strin
   if (!text) {
     return text
   }
-  const catalog = catalogs[locale] ?? catalogs.en!
-  if (catalog[text]) {
-    return catalog[text]!
-  }
-  const key = englishToKey.get(text)
-  if (key) {
-    return lookup(locale, key)
+  const translated = lookup(locale, text)
+  if (translated !== text) {
+    return translated
   }
   const required = /^(.+) is required\.$/.exec(text)
   if (required) {

@@ -12,8 +12,31 @@ export default defineNuxtConfig({
     registration: true,
     adminLocale: 'en',
     locales: [
-      { name: 'English', code: 'en', default: true },
-      { name: 'Русский', code: 'ru' },
+      {
+        name: 'English',
+        locale: 'en_US',
+        code: 'en',
+        direction: 'ltr',
+        default: true,
+      },
+      {
+        name: 'Русский',
+        locale: 'ru_RU',
+        code: 'ru',
+        direction: 'ltr',
+      },
+      {
+        name: 'Deutsch',
+        locale: 'de_DE',
+        code: 'de',
+        direction: 'ltr',
+      },
+      {
+        name: 'العربية',
+        locale: 'ar_SA',
+        code: 'ar',
+        direction: 'rtl',
+      },
     ],
     // database: {
     //   driver: 'postgres',

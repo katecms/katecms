@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
         variant="secondary"
         @click="emit('cancel')"
       >
-        {{ t('cancel') }}
+        {{ t('Cancel') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         tag="button"

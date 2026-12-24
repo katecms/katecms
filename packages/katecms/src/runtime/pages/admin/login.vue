@@ -15,12 +15,12 @@ useHead({
   bodyAttrs: {
     id: 'katecms-body',
   },
-  title: () => t('login'),
+  title: () => t('Sign in'),
 })
 const registrationOpen = useRuntimeConfig().public.katecms?.registration
 const { remainingSec, locked, start: startCooldown } = useAuthCooldown()
-const emailField = computed(() => ({ label: t('email'), required: true }))
-const passwordField = computed(() => ({ type: 'password' as const, label: t('password'), required: true }))
+const emailField = computed(() => ({ label: t('Email'), required: true }))
+const passwordField = computed(() => ({ type: 'password' as const, label: t('Password'), required: true }))
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -35,12 +35,12 @@ const canSubmit = computed(() =>
 
 const submitLabel = computed(() => {
   if (loading.value) {
-    return t('signingIn')
+    return t('Signing in…')
   }
   if (locked.value) {
     return t('Wait {count} sec.', { count: remainingSec.value })
   }
-  return t('login')
+  return t('Sign in')
 })
 
 async function submit() {
@@ -78,10 +78,10 @@ async function submit() {
   <div :class="rootClass">
     <div :class="`${rootClass}__card`">
       <div :class="`${rootClass}__title`">
-        {{ t('login') }}
+        {{ t('Sign in') }}
       </div>
       <div :class="`${rootClass}__subtitle`">
-        {{ t('loginSubtitle') }}
+        {{ t('Sign in to the CMS admin.') }}
       </div>
 
       <form
@@ -131,9 +131,9 @@ async function submit() {
         v-if="registrationOpen"
         :class="`${rootClass}__footer`"
       >
-        {{ t('noAccount') }}
+        {{ t('No account?') }}
         <NuxtLink :to="paths.register">
-          {{ t('register') }}
+          {{ t('Register') }}
         </NuxtLink>
       </div>
     </div>

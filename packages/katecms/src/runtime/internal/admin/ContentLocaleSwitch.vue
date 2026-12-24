@@ -25,13 +25,25 @@ const missing = computed(() =>
     v-if="locales.enabled && missing.length"
     class="katecms-content-locale"
   >
-    <button
+    <KateCmsUiButton
       v-for="item in missing"
       :key="`add-${item.code}`"
+      tag="button"
       type="button"
+      :variant="['secondary', 'full']"
       @click="emit('add', item.code)"
     >
-      {{ t('addTranslation') }}: {{ item.name }}
-    </button>
+      {{ t('Add translation') }}: {{ item.name }}
+    </KateCmsUiButton>
   </div>
 </template>
+
+<style scoped lang="scss">
+@use "../../assets/styles" as *;
+
+.katecms-content-locale {
+  display: flex;
+  flex-direction: column;
+  gap: math-rem(8);
+}
+</style>

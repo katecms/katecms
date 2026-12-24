@@ -33,7 +33,14 @@ const error = ref<string | null>(null)
 const canUpdate = ref(false)
 const canDelete = ref(false)
 const translations = ref<Array<{ locale: string, id: number }>>([])
-const { locale: contentLocale, setLocale } = useContentLocale()
+const { locale: contentLocale, locales, setLocale } = useContentLocale()
+const showTranslationActions = computed(() => {
+  if (!locales.value.enabled) {
+    return false
+  }
+  const existing = new Set(translations.value.map(item => item.locale))
+  return locales.value.available.some(item => !existing.has(item.code))
+})
 const termLocale = ref('en')
 const entryForm = ref<{ validateForSubmit: () => boolean } | null>(null)
 const termPanels = useKateCmsTermPanels()
@@ -41,10 +48,10 @@ const termPanels = useKateCmsTermPanels()
 const slugPath = ref('')
 const viewUrl = computed(() => dictionary.value
   ? localizedPublicPath(
-    dictionaryTermUrl(dictionary.value, slugPath.value),
-    termLocale.value,
-    useRuntimeConfig().public.katecms?.locales,
-  )
+      dictionaryTermUrl(dictionary.value, slugPath.value),
+      termLocale.value,
+      useRuntimeConfig().public.katecms?.locales,
+    )
   : null)
 
 const form = reactive<DictionaryTermFormModel>({
@@ -67,8 +74,13 @@ function applyTerm(res: DictionaryTermResponse) {
   form.fields = { ...(res.term.fields ?? {}) }
   canUpdate.value = res.canUpdate
   canDelete.value = res.canDelete
-  translations.value = res.translations ?? []
-  termLocale.value = res.term.locale || contentLocale.value
+  if (res.translations) {
+    translations.value = res.translations
+  }
+  termLocale.value = res.term.locale || (contentLocale.value === 'all' ? 'en' : contentLocale.value)
+  if (contentLocale.value === 'all' && termLocale.value) {
+    setLocale(termLocale.value)
+  }
   found.value = true
 }
 
@@ -161,6 +173,9 @@ async function removeTerm() {
 onMounted(load)
 watch([dictionarySlug, termId], load)
 watch(contentLocale, (code) => {
+  if (code === 'all') {
+    return
+  }
   const match = translations.value.find(item => item.locale === code)
   if (match && match.id !== termId.value) {
     void navigateTo(paths.dictionaryTerm(dictionarySlug.value, match.id))
@@ -178,9 +193,9 @@ watch(contentLocale, (code) => {
         v-if="viewUrl"
         tag="a"
         variant="secondary"
-        :link="{ url: viewUrl, title: t('view'), target: '_blank' }"
+        :link="{ url: viewUrl, title: t('View'), target: '_blank' }"
       >
-        {{ t('view') }}
+        {{ t('View') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         v-if="found && canUpdate"
@@ -189,7 +204,7 @@ watch(contentLocale, (code) => {
         :form="formId"
         :disabled="saving"
       >
-        {{ saving ? t('saving') : t('save') }}
+        {{ saving ? t('Saving…') : t('Save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -197,7 +212,7 @@ watch(contentLocale, (code) => {
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -208,48 +223,49 @@ watch(contentLocale, (code) => {
       :closable="false"
     />
 
-    <KateCmsContentLocaleSwitch
-      v-if="found"
-      :translations="translations"
-      @add="addTranslation"
-    />
-
     <template v-if="found && dictionary">
-      <div :class="`${rootClass}__fields`">
-        <KateCmsDictionaryTermForm
-          ref="entryForm"
-          :form-id="formId"
-          :model-value="form"
-          :dictionary="dictionary"
-          :entry-key="termId"
-          :parents="parents"
-          :saving="saving"
-          :error="error"
-          :can-update="canUpdate"
-          :show-submit="false"
-          @update:model-value="(value: DictionaryTermFormModel) => Object.assign(form, value)"
-          @submit="submit"
-        />
-        <component
-          :is="panel"
-          v-for="panel in termPanels"
-          :key="panel"
-        />
-      </div>
+      <div :class="[`${rootClass}__layout`, { 'has-sidebar': canDelete || showTranslationActions }]">
+        <div :class="`${rootClass}__fields`">
+          <KateCmsDictionaryTermForm
+            ref="entryForm"
+            :form-id="formId"
+            :model-value="form"
+            :dictionary="dictionary"
+            :entry-key="termId"
+            :parents="parents"
+            :saving="saving"
+            :error="error"
+            :can-update="canUpdate"
+            :show-submit="false"
+            @update:model-value="(value: DictionaryTermFormModel) => Object.assign(form, value)"
+            @submit="submit"
+          />
+          <component
+            :is="panel"
+            v-for="panel in termPanels"
+            :key="panel"
+          />
+        </div>
 
-      <div
-        v-if="canDelete"
-        :class="`${rootClass}__danger`"
-      >
-        <KateCmsUiButton
-          tag="button"
-          type="button"
-          :variant="['red']"
-          :disabled="saving"
-          @click="removeTerm"
+        <aside
+          v-if="canDelete || showTranslationActions"
+          :class="`${rootClass}__sidebar`"
         >
-          {{ t('delete') }}
-        </KateCmsUiButton>
+          <KateCmsContentLocaleSwitch
+            :translations="translations"
+            @add="addTranslation"
+          />
+          <KateCmsUiButton
+            v-if="canDelete"
+            tag="button"
+            type="button"
+            :variant="['red', 'full']"
+            :disabled="saving"
+            @click="removeTerm"
+          >
+            {{ t('Delete') }}
+          </KateCmsUiButton>
+        </aside>
       </div>
     </template>
   </div>
@@ -265,15 +281,42 @@ $root: '.katecms-dictionary-entry';
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: math-rem(16);
     min-height: 0;
-    padding: 0 math-rem(8) math-rem(8);
-    overflow: auto;
+    overflow: hidden;
 
-    &__danger {
+    &__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &.has-sidebar {
+        grid-template-columns: minmax(0, 1fr) math-rem(350);
+      }
+      flex: 1;
+      min-height: 0;
+
+      @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: auto;
+      }
+    }
+
+    &__fields {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 math-rem(8) math-rem(8);
+    }
+
+    &__sidebar {
       display: flex;
-      flex-shrink: 0;
-      justify-content: flex-start;
+      flex-direction: column;
+      gap: math-rem(12);
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: math-rem(16);
+      background: $color-bg;
+      border-left: 1px solid $color-border;
     }
   }
 }

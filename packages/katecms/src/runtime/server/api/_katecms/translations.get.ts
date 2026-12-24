@@ -2,6 +2,7 @@ import { defineEventHandler, getQuery } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import {
   collectTranslatableStrings,
+  isAdminUiLocale,
   listStringTranslations,
   loadTranslationCatalog,
 } from '@katecms/core'
@@ -17,7 +18,9 @@ export default defineEventHandler(async (event) => {
   const locales = getLocalesConfig()
   const query = getQuery(event)
   const requested = typeof query.locale === 'string' ? query.locale.trim().toLowerCase() : ''
-  const locale = locales.available.some(item => item.code === requested) ? requested : locales.default
+  const locale = locales.available.some(item => item.code === requested) || isAdminUiLocale(requested)
+    ? requested
+    : locales.default
   const config = useRuntimeConfig().katecms
   const sources = collectTranslatableStrings({
     collections: config?.collections,

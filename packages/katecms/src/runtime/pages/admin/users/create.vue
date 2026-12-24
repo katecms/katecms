@@ -36,11 +36,11 @@ const form = reactive({
   avatar: null as MediaItem | null,
 })
 
-const emailField = computed(() => ({ type: 'email' as const, label: t('email'), required: true }))
-const nameField = computed(() => ({ label: t('name') }))
+const emailField = computed(() => ({ type: 'email' as const, label: t('Email'), required: true }))
+const nameField = computed(() => ({ label: t('Name') }))
 const passwordField = computed(() => ({
   type: 'password' as const,
-  label: t('password'),
+  label: t('Password'),
   required: true,
 }))
 
@@ -142,7 +142,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice

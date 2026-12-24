@@ -46,6 +46,7 @@ const props = defineProps<{
   revisionsError?: string
   /** The entry is the site homepage. Title then shows an append. */
   frontPage?: boolean
+  translations?: Array<{ locale: string, id?: number, status?: string }>
 }>()
 
 const emit = defineEmits<{
@@ -56,6 +57,7 @@ const emit = defineEmits<{
   'restore': []
   'restoreRevision': [id: number]
   'delete': []
+  'addTranslation': [locale: string]
 }>()
 
 const rootClass = 'katecms-collection-form'
@@ -163,13 +165,13 @@ const readOnly = computed(() => !props.canUpdate)
 const isTrash = computed(() => (props.savedStatus ?? props.modelValue.status) === 'trash')
 
 const statusChoices = computed<SelectChoice[]>(() => [
-  { val: 'published', lbl: t('published') },
-  { val: 'draft', lbl: t('draft') },
+  { val: 'published', lbl: t('Published') },
+  { val: 'draft', lbl: t('Draft') },
 ])
 
 const statusField = computed(() => ({
   type: 'select' as const,
-  label: t('status'),
+  label: t('Status'),
   choices: statusChoices.value,
 }))
 
@@ -186,7 +188,7 @@ const parentChoices = computed<SelectChoice[]>(() =>
 
 const parentField = computed(() => ({
   type: 'select' as const,
-  label: t('parent'),
+  label: t('Parent'),
   allowNull: true,
   placeholder: t('— None —'),
   choices: parentChoices.value,
@@ -276,7 +278,7 @@ const publishedField = computed(() => ({
 
 const authorField = computed(() => ({
   type: 'user' as const,
-  label: t('author'),
+  label: t('Author'),
   returnFormat: 'id' as const,
 }))
 
@@ -289,11 +291,11 @@ const menuOrderField = computed(() => ({
 
 const titleField = computed(() => ({
   type: 'text' as const,
-  label: t('title'),
+  label: t('Title'),
   required: true,
-  ...(props.frontPage ? { append: t('homepage') } : {}),
+  ...(props.frontPage ? { append: t('Homepage') } : {}),
 }))
-const slugField = computed(() => ({ type: 'text' as const, label: t('slug'), required: true }))
+const slugField = computed(() => ({ type: 'text' as const, label: t('Slug'), required: true }))
 
 let syncingFromParent = false
 let hydrating = false
@@ -502,9 +504,9 @@ const canSubmit = computed(() =>
 
 const submitLabel = computed(() => {
   if (props.saving) {
-    return t('saving')
+    return t('Saving…')
   }
-  return props.modelValue.status === 'published' ? t('publish') : t('saveDraft')
+  return props.modelValue.status === 'published' ? t('Publish') : t('Save draft')
 })
 
 const requiredNotice = computed(() => {
@@ -708,14 +710,14 @@ watch(
       >
         <div :class="`${rootClass}__block`">
           <div :class="`${rootClass}__block-title`">
-            {{ t('publish') }}
+            {{ t('Publish') }}
           </div>
 
           <KateCmsUiNotice
             v-if="isTrash"
             placement="static"
             variant="warning"
-            :message="t('inTrash')"
+            :message="t('This entry is in the trash.')"
             :closable="false"
           />
 
@@ -768,9 +770,9 @@ watch(
               v-if="viewUrl && !isTrash"
               tag="a"
               :variant="['secondary', 'small', 'full']"
-              :link="{ url: viewUrl, title: t('view'), target: '_blank' }"
+              :link="{ url: viewUrl, title: t('View'), target: '_blank' }"
             >
-              {{ t('view') }}
+              {{ t('View') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -781,7 +783,7 @@ watch(
               :disabled="saving"
               @click="emit('trash')"
             >
-              {{ t('moveToTrash') }}
+              {{ t('Move to trash') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -791,7 +793,7 @@ watch(
               :disabled="saving"
               @click="emit('restore')"
             >
-              {{ t('restore') }}
+              {{ t('Restore') }}
             </KateCmsUiButton>
 
             <KateCmsUiButton
@@ -802,9 +804,14 @@ watch(
               :disabled="saving"
               @click="emit('delete')"
             >
-              {{ t('deletePermanently') }}
+              {{ t('Delete permanently') }}
             </KateCmsUiButton>
           </div>
+
+          <KateCmsContentLocaleSwitch
+            :translations="translations"
+            @add="emit('addTranslation', $event)"
+          />
         </div>
 
         <div
@@ -812,7 +819,7 @@ watch(
           :class="`${rootClass}__block`"
         >
           <div :class="`${rootClass}__block-title`">
-            {{ t('dictionaries') }}
+            {{ t('Dictionaries') }}
           </div>
           <KateCmsSelectField
             v-for="picker in dictionaryPickers"

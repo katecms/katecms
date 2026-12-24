@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { can, findDictionaryById, listDictionaries, updateDictionary } from '@katecms/core'
+import { can, findDictionaryById, listDictionaries, listDictionaryTranslations, updateDictionary } from '@katecms/core'
 import type { DictionaryUpdate } from '@katecms/core'
 import { getDb } from '../../../../utils/db'
 import { requireUser } from '../../../../utils/session'
@@ -83,6 +83,7 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
     const node = listed.find(item => item.row.id === row.id)
     const canUpdate = can(actor, 'dictionaries', 'update', { roles, scope: dictionarySlug })
     const canDelete = can(actor, 'dictionaries', 'delete', { roles, scope: dictionarySlug })
+    const translations = await listDictionaryTranslations(db, row.translation_group)
     return {
       dictionary: toDictionaryMeta(dictionarySlug, def),
       term: toAdminTerm(row, node?.slugPath ?? row.slug, {
@@ -93,6 +94,7 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
       canUpdate,
       canDelete,
       parents: listDictionaryParentOptions(nextRows, id),
+      translations: translations.map(item => ({ locale: item.locale, id: item.id })),
     }
   }
   catch (error) {

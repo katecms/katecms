@@ -11,7 +11,7 @@ import { getDb } from '../../../utils/db'
 import { parseMediaId, toClientMediaRow } from '../../../utils/media'
 import { requirePermission } from '../../../utils/permissions'
 import { requireUser } from '../../../utils/session'
-import { contentLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
+import { editorLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
 
 interface UpdateBody {
   alt?: unknown
@@ -50,7 +50,7 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
   }
 
   const db = getDb()
-  const locale = contentLocaleFromRequest(event)
+  const locale = editorLocaleFromRequest(event)
   const locales = getLocalesConfig()
   if (Object.keys(patch).length > 0) {
     const current = await findMediaById(db, id)

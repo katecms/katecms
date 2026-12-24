@@ -45,7 +45,7 @@ function when(value: string): string {
       v-if="loading"
       :class="`${rootClass}__hint`"
     >
-      {{ t('loading') }}
+      {{ t('Loading…') }}
     </p>
     <p
       v-else-if="error"
@@ -86,7 +86,7 @@ function when(value: string): string {
           :aria-label="t('Restore revision from {when}', { when: when(item.createdAt) })"
           @click="emit('restore', item.id)"
         >
-          {{ t('restore') }}
+          {{ t('Restore') }}
         </KateCmsUiButton>
       </li>
     </ul>

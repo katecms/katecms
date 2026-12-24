@@ -4,7 +4,7 @@ import { can } from '@katecms/core'
 import { getDb } from '../../utils/db'
 import { requireUser } from '../../utils/session'
 import { getCollections } from '../../utils/collections'
-import { contentLocaleFromRequest } from '../../utils/locale'
+import { editorLocaleFromRequest, getLocalesConfig } from '../../utils/locale'
 import {
   listHomepageEntries,
   loadHomepage,
@@ -23,10 +23,11 @@ export default defineEventHandler(async (event) => {
     }
   }
   const db = getDb()
-  const locale = contentLocaleFromRequest(event)
+  const locales = getLocalesConfig()
+  const locale = editorLocaleFromRequest(event)
   const choices = publicCollectionChoices(getCollections())
   const [homepage, groups] = await Promise.all([
-    loadHomepage(db, locale),
+    loadHomepage(db, locale, locales.default),
     Promise.all(choices.map(async choice => ({
       slug: choice.slug,
       label: choice.label,

@@ -133,6 +133,16 @@
   ],
   "api": [
     {
+      "m": "GET",
+      "path": "/_katecms/flags/:code",
+      "p": "packages/katecms/src/runtime/server/routes/katecms/flags/[code].get.ts"
+    },
+    {
+      "m": "GET",
+      "path": "/_katecms/globe.svg",
+      "p": "packages/katecms/src/runtime/server/routes/katecms/globe.get.ts"
+    },
+    {
       "m": "POST",
       "path": "/api/_katecms/auth/login",
       "p": "packages/katecms/src/runtime/server/api/_katecms/auth/login.post.ts"
@@ -508,6 +518,10 @@
     {
       "side": "server",
       "p": "packages/katecms-seo/src/runtime/server/plugins/migrate.ts"
+    },
+    {
+      "side": "client",
+      "p": "packages/katecms/src/runtime/plugins/locale-direction.ts"
     }
   ],
   "middleware": [
@@ -555,6 +569,10 @@
     {
       "n": "registerKateCmsEntrySidebarTab",
       "p": "packages/katecms/src/runtime/composables/useKateCmsExtensions.ts"
+    },
+    {
+      "n": "useAdminI18n",
+      "p": "packages/katecms/src/runtime/composables/useAdminI18n.ts"
     },
     {
       "n": "useCmsPaths",

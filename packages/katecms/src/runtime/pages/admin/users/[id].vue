@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { $fetch, navigateTo, useHead, useRoute, useRuntimeConfig } from '#imports'
 import {
+  ADMIN_UI_LOCALES,
   MIN_PASSWORD_LENGTH,
   OWNER_ROLE,
   SUBSCRIBER_ROLE,
@@ -12,6 +13,7 @@ import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-
 import { useAuth } from '../../../composables/useAuth'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { bundledFlagUrl } from '../../../utils/locale-flags'
 
 const rootClass = 'katecms-user-form'
 const formId = 'cms-user-edit-form'
@@ -49,8 +51,14 @@ const form = reactive({
 
 useHead({ title: () => form.name.trim() || form.email || t('Edit user') })
 
-const emailField = computed(() => ({ type: 'email' as const, label: t('email'), required: true }))
-const nameField = computed(() => ({ label: t('name') }))
+const localeChoices = computed(() => ADMIN_UI_LOCALES.map(item => ({
+  val: item.code,
+  lbl: item.name,
+  img: bundledFlagUrl(item.locale, item.code),
+})))
+
+const emailField = computed(() => ({ type: 'email' as const, label: t('Email'), required: true }))
+const nameField = computed(() => ({ label: t('Name') }))
 const currentPasswordField = computed(() => ({
   type: 'password' as const,
   label: t('Current password'),
@@ -58,7 +66,7 @@ const currentPasswordField = computed(() => ({
 }))
 const passwordField = computed(() => ({
   type: 'password' as const,
-  label: t('password'),
+  label: t('Password'),
   instructions: t('Leave blank to keep the current password.'),
 }))
 
@@ -86,7 +94,7 @@ const roleField = computed(() => ({
 
 const statusField = computed(() => ({
   type: 'select' as const,
-  label: t('status'),
+  label: t('Status'),
   choices: [
     { val: 'active', lbl: t('Active') },
     { val: 'banned', lbl: t('Banned') },
@@ -255,7 +263,7 @@ onMounted(load)
         :disabled="saving"
         @click="remove"
       >
-        {{ t('delete') }}
+        {{ t('Delete') }}
       </KateCmsUiButton>
       <KateCmsUiButton
         tag="button"
@@ -263,7 +271,7 @@ onMounted(load)
         :form="formId"
         :disabled="!canSubmit"
       >
-        {{ saving ? t('saving') : t('save') }}
+        {{ saving ? t('Saving…') : t('Save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -271,7 +279,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -322,12 +330,14 @@ onMounted(load)
       <KateCmsFieldWrapper
         v-if="isSelf"
         field-key="cms-user-locale"
-        :field="{ type: 'select', label: t('language'), choices: [{ val: 'en', lbl: 'English' }, { val: 'ru', lbl: 'Русский' }] }"
+        :field="{ type: 'select', label: t('Language'), choices: localeChoices }"
       >
         <KateCmsUiSelect
           v-model="form.locale"
-          :choices="[{ val: 'en', lbl: 'English' }, { val: 'ru', lbl: 'Русский' }]"
-          :aria-label="t('language')"
+          :choices="localeChoices"
+          selected-opt-image
+          option-icon
+          :aria-label="t('Language')"
         />
       </KateCmsFieldWrapper>
 

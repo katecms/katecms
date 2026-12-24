@@ -94,7 +94,7 @@ const toggleLabel = computed(() => {
 })
 
 const { t } = useAdminI18n()
-const addLabel = computed(() => props.field?.customChoiceButtonText || t('add'))
+const addLabel = computed(() => props.field?.customChoiceButtonText || t('Add'))
 
 function addCustom() {
   const term = customDraft.value.trim()

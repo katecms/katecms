@@ -1,12 +1,13 @@
 import { computed } from 'vue'
 import { useCookie, useRuntimeConfig } from '#imports'
+import { ALL_CONTENT_LOCALES, isAllContentLocales } from '@katecms/core'
 
 export function useContentLocale() {
   const config = useRuntimeConfig()
   const locales = computed(() => config.public.katecms?.locales ?? {
     enabled: false,
     default: 'en',
-    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+    available: [{ name: 'English', code: 'en', locale: 'en_US', flag: '', direction: 'ltr', default: true }],
   })
   const cookie = useCookie<string>('katecms-content-locale', {
     default: () => locales.value.default,
@@ -16,12 +17,19 @@ export function useContentLocale() {
   })
   const locale = computed(() => {
     const code = cookie.value?.trim().toLowerCase() || locales.value.default
+    if (isAllContentLocales(code)) {
+      return ALL_CONTENT_LOCALES
+    }
     return locales.value.available.some(item => item.code === code) ? code : locales.value.default
   })
+  const editorLocale = computed(() => (
+    isAllContentLocales(locale.value) ? locales.value.default : locale.value
+  ))
+  const allLanguages = computed(() => isAllContentLocales(locale.value))
 
   function setLocale(code: string) {
     cookie.value = code
   }
 
-  return { locales, locale, setLocale }
+  return { locales, locale, editorLocale, allLanguages, setLocale }
 }

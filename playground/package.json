@@ -9,6 +9,7 @@
     "generate": "nuxt generate"
   },
   "dependencies": {
+    "@katecms/core": "workspace:^",
     "katecms-form-builder": "workspace:*",
     "katecms": "workspace:*",
     "katecms-seo": "workspace:*",

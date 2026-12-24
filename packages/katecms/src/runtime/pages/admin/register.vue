@@ -7,6 +7,7 @@ import { useAuthCooldown } from '../../composables/useAuthCooldown'
 import { useCmsPaths } from '../../composables/useCmsPaths'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { ADMIN_UI_LOCALES } from '@katecms/core'
+import { bundledFlagUrl } from '../../utils/locale-flags'
 
 const rootClass = 'katecms-auth'
 
@@ -19,15 +20,20 @@ useHead({
   bodyAttrs: {
     id: 'katecms-body',
   },
-  title: () => isFirstUser.value ? t('createOwner') : t('register'),
+  title: () => isFirstUser.value ? t('Create owner') : t('Register'),
 })
 
 const paths = useCmsPaths()
 const { remainingSec, locked, start: startCooldown } = useAuthCooldown()
-const emailField = computed(() => ({ label: t('email'), required: true }))
-const passwordField = computed(() => ({ type: 'password' as const, label: t('password'), required: true }))
-const passwordConfirmField = computed(() => ({ type: 'password' as const, label: t('confirmPassword'), required: true }))
+const emailField = computed(() => ({ label: t('Email'), required: true }))
+const passwordField = computed(() => ({ type: 'password' as const, label: t('Password'), required: true }))
+const passwordConfirmField = computed(() => ({ type: 'password' as const, label: t('Confirm password'), required: true }))
 const chosenLocale = ref(locale.value)
+const localeChoices = computed(() => ADMIN_UI_LOCALES.map(item => ({
+  val: item.code,
+  lbl: item.name,
+  img: bundledFlagUrl(item.locale, item.code),
+})))
 const email = ref('')
 const password = ref('')
 const passwordConfirm = ref('')
@@ -49,7 +55,7 @@ const submitLabel = computed(() => {
   if (locked.value) {
     return t('Wait {count} sec.', { count: remainingSec.value })
   }
-  return t('register')
+  return t('Register')
 })
 
 async function submit() {
@@ -89,7 +95,7 @@ async function submit() {
   <div :class="rootClass">
     <div :class="`${rootClass}__card`">
       <div :class="`${rootClass}__title`">
-        {{ isFirstUser ? t('createOwner') : t('register') }}
+        {{ isFirstUser ? t('Create owner') : t('Register') }}
       </div>
       <div :class="`${rootClass}__subtitle`">
         <template v-if="isFirstUser">
@@ -107,12 +113,14 @@ async function submit() {
         <KateCmsFieldWrapper
           v-if="isFirstUser"
           field-key="cms-register-locale"
-          :field="{ label: t('language') }"
+          :field="{ label: t('Language') }"
         >
           <KateCmsUiSelect
             v-model="chosenLocale"
-            :choices="ADMIN_UI_LOCALES.map(item => ({ val: item.code, lbl: item.name }))"
-            :aria-label="t('language')"
+            :choices="localeChoices"
+            selected-opt-image
+            option-icon
+            :aria-label="t('Language')"
           />
         </KateCmsFieldWrapper>
 
@@ -169,7 +177,7 @@ async function submit() {
       >
         {{ t('Already have an account?') }}
         <NuxtLink :to="paths.login">
-          {{ t('login') }}
+          {{ t('Sign in') }}
         </NuxtLink>
       </div>
     </div>

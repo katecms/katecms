@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
         :class="`${rootClass}__menu-item`"
         @click="closeMenu"
       >
-        {{ t('profile') }}
+        {{ t('Profile') }}
       </NuxtLink>
       <button
         type="button"

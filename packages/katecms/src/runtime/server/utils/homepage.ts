@@ -3,11 +3,12 @@ import {
   findCollectionById,
   findOption,
   listCollections,
+  listCollectionTranslations,
   loadCollectionSlugPath,
   setOption,
+  flattenNamedLabels,
 } from '@katecms/core'
 import type { CollectionDefinition, Collections } from '@katecms/core'
-import { flattenNamedLabels } from '@katecms/core'
 
 type CmsDb = Parameters<typeof findOption>[0]
 
@@ -65,9 +66,10 @@ export function readHomepageMap(value: unknown, defaultLocale = 'en'): Record<st
 export async function loadHomepage(
   db: CmsDb,
   locale = 'en',
+  defaultLocale = 'en',
 ): Promise<HomepageChoice | null> {
   const row = await findOption(db, HOMEPAGE_OPTION_KEY)
-  const map = readHomepageMap(row?.value, locale)
+  const map = readHomepageMap(row?.value, defaultLocale)
   return map[locale] ?? null
 }
 
@@ -120,8 +122,9 @@ export async function saveHomepage(
   collections: Collections,
   choice: HomepageChoice | null,
   locale = 'en',
+  defaultLocale = 'en',
 ): Promise<void> {
-  const map = await loadHomepageMap(db, locale)
+  const map = await loadHomepageMap(db, defaultLocale)
   if (!choice) {
     delete map[locale]
   }
@@ -143,6 +146,79 @@ export async function saveHomepage(
     return
   }
   await setOption(db, HOMEPAGE_OPTION_KEY, map)
+}
+
+/**
+ * Use a published translation as the homepage for its language when that
+ * language has no homepage yet and another language already uses a sibling.
+ */
+export async function assignHomepageFromPublishedTranslation(
+  db: CmsDb,
+  collections: Collections,
+  entry: {
+    id: number
+    type: string
+    locale?: string | null
+    status: string
+    translation_group?: string | null
+  },
+  defaultLocale = 'en',
+): Promise<HomepageChoice | null> {
+  const locale = entry.locale?.trim() || defaultLocale
+  const current = await loadHomepage(db, locale, defaultLocale)
+  if (current || entry.status !== 'published' || !homepageCollection(collections, entry.type)) {
+    return current
+  }
+  const group = entry.translation_group?.trim() ?? ''
+  if (!group) {
+    return null
+  }
+  const map = await loadHomepageMap(db, defaultLocale)
+  const translations = await listCollectionTranslations(db, group)
+  const siblingIsHomepage = translations.some((item) => {
+    if (item.id === entry.id) {
+      return false
+    }
+    const choice = map[item.locale]
+    return choice != null && choice.collection === entry.type && choice.id === item.id
+  })
+  if (!siblingIsHomepage) {
+    return null
+  }
+  const choice = { collection: entry.type, id: entry.id }
+  await saveHomepage(db, collections, choice, locale, defaultLocale)
+  return choice
+}
+
+/** Fill empty languages with published translations of the chosen homepage. */
+export async function assignHomepageTranslations(
+  db: CmsDb,
+  collections: Collections,
+  choice: HomepageChoice,
+  defaultLocale = 'en',
+): Promise<void> {
+  const source = await findCollectionById(db, choice.id)
+  const group = source?.translation_group?.trim() ?? ''
+  if (!source || source.type !== choice.collection || !group) {
+    return
+  }
+  const translations = await listCollectionTranslations(db, group)
+  for (const item of translations) {
+    if (item.id === choice.id || item.status !== 'published' || !item.locale) {
+      continue
+    }
+    const current = await loadHomepage(db, item.locale, defaultLocale)
+    if (current) {
+      continue
+    }
+    await saveHomepage(
+      db,
+      collections,
+      { collection: choice.collection, id: item.id },
+      item.locale,
+      defaultLocale,
+    )
+  }
 }
 
 export async function homepageSlugPath(

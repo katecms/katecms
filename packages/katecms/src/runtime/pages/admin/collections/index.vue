@@ -2,8 +2,24 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { $fetch, navigateTo, useHead, useRoute, useRuntimeConfig } from '#imports'
 import { localizedPublicPath } from '../../../utils/public-url'
-import { publicEntryPath } from '../../../utils/collections'
+import {
+  publicEntryPath,
+  collectionApi,
+  collectionStatusLabel,
+} from '../../../utils/collections'
 import type { CollectionStatus, SelectModelValue } from '@katecms/core'
+import { parseAuthError } from '../../../utils/auth-error'
+import { useContentLocale } from '../../../composables/useContentLocale'
+import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
+import type { PublicCollectionNav,
+  AdminCollectionMeta,
+  AdminEntry,
+  CollectionListFilter,
+  CollectionListResponse } from '../../../utils/collections'
+import { localUtcOffsetMinutes, translatedMonthLabel } from '../../../utils/media-library-query'
+
+import { useCmsPaths } from '../../../composables/useCmsPaths'
 
 const COLLECTION_LIST_SORTS = [
   'date-desc',
@@ -15,23 +31,6 @@ const COLLECTION_LIST_SORTS = [
 ] as const
 
 type CollectionListSort = typeof COLLECTION_LIST_SORTS[number]
-import { parseAuthError } from '../../../utils/auth-error'
-import { useContentLocale } from '../../../composables/useContentLocale'
-import { useAdminI18n } from '../../../composables/useAdminI18n'
-import { useConfigTranslations } from '../../../composables/useConfigTranslations'
-import type { PublicCollectionNav } from '../../../utils/collections'
-import { localUtcOffsetMinutes, translatedMonthLabel } from '../../../utils/media-library-query'
-import {
-  collectionApi,
-  collectionStatusLabel,
-} from '../../../utils/collections'
-import type {
-  AdminCollectionMeta,
-  AdminEntry,
-  CollectionListFilter,
-  CollectionListResponse,
-} from '../../../utils/collections'
-import { useCmsPaths } from '../../../composables/useCmsPaths'
 
 const route = useRoute()
 const paths = useCmsPaths()
@@ -139,18 +138,18 @@ const bulkDeleteIds = computed(() =>
 
 const emptyMessage = computed(() => {
   if (searchQuery.value || monthFilter.value !== 'all') {
-    return t('noEntriesMatch')
+    return t('No entries match.')
   }
   if (statusFilter.value === 'trash') {
-    return t('trashEmpty')
+    return t('Trash is empty.')
   }
   if (statusFilter.value === 'draft') {
-    return t('noDrafts')
+    return t('No drafts.')
   }
   if (statusFilter.value === 'published') {
-    return t('noPublished')
+    return t('No published entries.')
   }
-  return t('noEntries')
+  return t('No entries yet.')
 })
 
 watch(searchQuery, (value) => {
@@ -204,7 +203,7 @@ function entryDateDisplay(entry: AdminEntry): { label: string, value: string } {
     || (hasUpdated && updatedMs - publishedMs > 2000)
 
   if (!modified && entry.publishedAt) {
-    return { label: t('published'), value: formatListDate(entry.publishedAt) }
+    return { label: t('Published'), value: formatListDate(entry.publishedAt) }
   }
   return {
     label: t('Last Modified'),
@@ -483,7 +482,11 @@ async function emptyTrash() {
 }
 
 onMounted(load)
-const { locale: contentLocale } = useContentLocale()
+const { locale: contentLocale, locales, allLanguages } = useContentLocale()
+
+function localeName(code?: string): string {
+  return locales.value.available.find(item => item.code === code)?.name || code || ''
+}
 watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page, contentLocale], load)
 </script>
 
@@ -493,9 +496,9 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
       <KateCmsUiButton
         v-if="canCreate && collection"
         tag="a"
-        :link="{ url: paths.collectionCreate(collectionSlug), title: t('add') }"
+        :link="{ url: paths.collectionCreate(collectionSlug), title: t('Add') }"
       >
-        {{ t('add') }} {{ singularTitle }}
+        {{ t('Add') }} {{ singularTitle }}
       </KateCmsUiButton>
 
       <KateCmsUiButton
@@ -524,7 +527,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
         :disabled="emptyingTrash || pendingId !== null || loading"
         @click="emptyTrash"
       >
-        {{ emptyingTrash ? t('saving') : t('emptyTrash') }}
+        {{ emptyingTrash ? t('Saving…') : t('Empty Trash') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -532,10 +535,10 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
       <div :class="`${rootClass}__tabs`">
         <KateCmsUiButton
           v-for="tab in [
-            { id: 'all' as const, label: t('all'), count: counts.all },
-            { id: 'published' as const, label: t('published'), count: counts.published },
-            { id: 'draft' as const, label: t('draft'), count: counts.draft },
-            { id: 'trash' as const, label: t('trash'), count: counts.trash },
+            { id: 'all' as const, label: t('All'), count: counts.all },
+            { id: 'published' as const, label: t('Published'), count: counts.published },
+            { id: 'draft' as const, label: t('Draft'), count: counts.draft },
+            { id: 'trash' as const, label: t('Trash'), count: counts.trash },
           ]"
           :key="tab.id"
           tag="button"
@@ -553,7 +556,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
           id="collection-month"
           v-model="monthModel"
           :choices="monthChoices"
-          :aria-label="t('date')"
+          :aria-label="t('Date')"
         />
         <KateCmsUiSelect
           id="collection-sort"
@@ -570,14 +573,14 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
         <KateCmsInputControl
           v-model="searchInput"
           field-key="cms-collection-search"
-          :field="{ placeholder: t('searchTitle') }"
+          :field="{ placeholder: t('Search title or slug') }"
         />
         <KateCmsUiButton
           tag="button"
           type="submit"
           variant="secondary"
         >
-          {{ t('search') }}
+          {{ t('Search') }}
         </KateCmsUiButton>
       </form>
     </div>
@@ -586,7 +589,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -609,17 +612,21 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
       :class="`${rootClass}__table-wrap`"
     >
       <div
-        :class="[`${rootClass}__columns`, `${rootClass}__columns--head`]"
+        :class="[`${rootClass}__columns`, `${rootClass}__columns--head`, { 'is-all-languages': allLanguages }]"
         role="row"
       >
         <span
           role="columnheader"
           :aria-label="t('Select')"
         />
-        <span role="columnheader">{{ t('title') }}</span>
-        <span role="columnheader">{{ t('status') }}</span>
-        <span role="columnheader">{{ t('author') }}</span>
-        <span role="columnheader">{{ t('date') }}</span>
+        <span role="columnheader">{{ t('Title') }}</span>
+        <span
+          v-if="allLanguages"
+          role="columnheader"
+        >{{ t('Language') }}</span>
+        <span role="columnheader">{{ t('Status') }}</span>
+        <span role="columnheader">{{ t('Author') }}</span>
+        <span role="columnheader">{{ t('Date') }}</span>
         <span
           role="columnheader"
           :aria-label="t('Actions')"
@@ -629,7 +636,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
         <div
           v-for="entry in entries"
           :key="entry.id"
-          :class="[`${rootClass}__columns`, { 'is-marked': isMarked(entry.id) }]"
+          :class="[`${rootClass}__columns`, { 'is-marked': isMarked(entry.id), 'is-all-languages': allLanguages }]"
           role="row"
         >
           <div
@@ -648,6 +655,12 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
             :class="`${rootClass}__title`"
           >
             {{ entryListTitle(entry) }}
+          </div>
+          <div
+            v-if="allLanguages"
+            role="cell"
+          >
+            {{ localeName(entry.locale) }}
           </div>
           <div role="cell">
             <span
@@ -674,9 +687,9 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
               v-if="entry.status !== 'trash' && viewUrl(entry)"
               tag="a"
               :variant="['secondary', 'small']"
-              :link="{ url: viewUrl(entry)!, title: t('view'), target: '_blank' }"
+              :link="{ url: viewUrl(entry)!, title: t('View'), target: '_blank' }"
             >
-              {{ t('view') }}
+              {{ t('View') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="entry.canUpdate || entry.status === 'trash'"
@@ -684,10 +697,10 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
               :variant="['secondary', 'small']"
               :link="{
                 url: paths.collectionEntry(collectionSlug, entry.id),
-                title: t('edit'),
+                title: t('Edit'),
               }"
             >
-              {{ entry.canUpdate ? t('edit') : t('view') }}
+              {{ entry.canUpdate ? t('Edit') : t('View') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="entry.status !== 'trash' && entry.canUpdate"
@@ -696,7 +709,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
               :disabled="pendingId === entry.id || emptyingTrash"
               @click="moveToTrash(entry)"
             >
-              {{ t('trash') }}
+              {{ t('Trash') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="entry.status === 'trash' && entry.canUpdate"
@@ -705,7 +718,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
               :disabled="pendingId === entry.id || emptyingTrash"
               @click="restore(entry)"
             >
-              {{ t('restore') }}
+              {{ t('Restore') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="entry.status === 'trash' && entry.canDelete"
@@ -714,7 +727,7 @@ watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page,
               :disabled="pendingId === entry.id || emptyingTrash"
               @click="removePermanent(entry)"
             >
-              {{ t('delete') }}
+              {{ t('Delete') }}
             </KateCmsUiButton>
           </div>
         </div>
@@ -848,6 +861,10 @@ $root: '.katecms-collection-list';
     &__columns {
       display: grid;
       grid-template-columns: math-rem(44) minmax(math-rem(180), 2.2fr) math-rem(110) minmax(math-rem(120), 1fr) math-rem(190) minmax(math-rem(160), auto);
+
+      &.is-all-languages {
+        grid-template-columns: math-rem(44) minmax(math-rem(180), 2.2fr) math-rem(110) math-rem(110) minmax(math-rem(120), 1fr) math-rem(190) minmax(math-rem(160), auto);
+      }
       align-items: center;
       min-width: math-rem(820);
 

@@ -8,6 +8,7 @@ import {
   addServerHandler,
   addRouteMiddleware,
   addImports,
+  addPlugin,
   extendPages,
 } from '@nuxt/kit'
 import type {
@@ -81,6 +82,35 @@ function resolveModuleSqliteFilename(rootDir: string, filename: string): string 
 
 function toPublicNavIcon(icon: unknown): string {
   return typeof icon === 'string' ? icon.trim() : ''
+}
+
+/**
+ * Vite 8.3 CSS HMR rewrites bare flags (`vue`, `lang.scss`) to `vue=` / `lang.scss=`.
+ * PostCSS then sees raw SCSS and reports `Unknown word $root`. Restore the flags
+ * before the transform middleware. Fixed upstream in Vite 8.4.5.
+ */
+function restoreViteBareQueryFlags(url: string): string {
+  const q = url.indexOf('?')
+  if (q === -1) {
+    return url
+  }
+  const search = url.slice(q + 1)
+  if (!search.includes('vue=') && !search.includes('lang.')) {
+    return url
+  }
+  const restored = search.split('&').map((part) => {
+    const eq = part.indexOf('=')
+    if (eq === -1) {
+      return part
+    }
+    const key = part.slice(0, eq)
+    const value = part.slice(eq + 1)
+    if (value === '' && (key === 'vue' || key === 'direct' || key.startsWith('lang.'))) {
+      return key
+    }
+    return part
+  }).join('&')
+  return `${url.slice(0, q)}?${restored}`
 }
 
 function toPublicCollections(collections: ResolvedKateCmsConfig['collections'], locale: string) {
@@ -170,6 +200,8 @@ export default defineNuxtModule<KateCmsConfig>({
     nuxt.options.runtimeConfig.katecms = {
       ...existing,
       ...resolved,
+      flagsDir: resolver.resolve('./runtime/assets/img/countries'),
+      globeFile: resolver.resolve('./runtime/assets/img/globe.svg'),
       database: {
         ...resolved.database,
         sqliteFilename: resolveModuleSqliteFilename(
@@ -191,7 +223,13 @@ export default defineNuxtModule<KateCmsConfig>({
       registerPath: resolved.registerPath,
       registration: resolved.registration,
       adminLocale: resolved.adminLocale,
-      locales: resolved.locales,
+      locales: {
+        ...resolved.locales,
+        available: resolved.locales.available.map(item => ({
+          ...item,
+          flag: item.flag || `/_katecms/flags/${(item.locale.split('_')[1] || item.code).toLowerCase()}.png`,
+        })),
+      },
       imageVariants: hasImageWork(resolved.media),
       collections: toPublicCollections(resolved.collections, resolved.locales.default),
       dictionaries: toPublicDictionaries(resolved.dictionaries, resolved.locales.default),
@@ -207,6 +245,16 @@ export default defineNuxtModule<KateCmsConfig>({
       middleware: true,
       handler: resolver.resolve('./runtime/server/middleware/admin-headers'),
     })
+    addServerHandler({
+      route: '/_katecms/flags/:code',
+      method: 'get',
+      handler: resolver.resolve('./runtime/server/routes/katecms/flags/[code].get'),
+    })
+    addServerHandler({
+      route: '/_katecms/globe.svg',
+      method: 'get',
+      handler: resolver.resolve('./runtime/server/routes/katecms/globe.get'),
+    })
 
     const uploadsDir = join(nuxt.options.rootDir, 'public', 'uploads')
     nuxt.hook('nitro:config', (config) => {
@@ -215,6 +263,18 @@ export default defineNuxtModule<KateCmsConfig>({
     })
     nuxt.hook('vite:serverCreated', (server) => {
       const root = resolve(uploadsDir)
+      server.middlewares.stack.unshift({
+        route: '',
+        handle(req: { url?: string, originalUrl?: string }, _res: unknown, next: () => void) {
+          if (req.url) {
+            req.url = restoreViteBareQueryFlags(req.url)
+          }
+          if (req.originalUrl) {
+            req.originalUrl = restoreViteBareQueryFlags(req.originalUrl)
+          }
+          next()
+        },
+      })
       server.middlewares.stack.unshift({
         route: '',
         handle(req: { url?: string }, res: { statusCode: number, setHeader: (name: string, value: string) => void, end: () => void }, next: () => void) {
@@ -476,6 +536,7 @@ export default defineNuxtModule<KateCmsConfig>({
       path: resolver.resolve('./runtime/middleware/auth-guard'),
       global: true,
     })
+    addPlugin(resolver.resolve('./runtime/plugins/locale-direction'))
 
     addImports([
       {
@@ -633,7 +694,7 @@ declare module '@nuxt/schema' {
     katecms?: KateCmsConfig
   }
   interface RuntimeConfig {
-    katecms: ResolvedKateCmsConfig
+    katecms: ResolvedKateCmsConfig & { flagsDir: string, globeFile: string }
   }
   interface PublicRuntimeConfig {
     katecms: {
@@ -677,7 +738,7 @@ declare module 'nuxt/schema' {
     katecms?: KateCmsConfig
   }
   interface RuntimeConfig {
-    katecms: ResolvedKateCmsConfig
+    katecms: ResolvedKateCmsConfig & { flagsDir: string, globeFile: string }
   }
   interface PublicRuntimeConfig {
     katecms: {

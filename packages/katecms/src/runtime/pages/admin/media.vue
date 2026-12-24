@@ -16,7 +16,7 @@ import type { MediaLibraryFilterState, MediaLibraryPage } from '../../utils/medi
 import { useContentLocale } from '../../composables/useContentLocale'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 
-const { locale: contentLocale } = useContentLocale()
+const { editorLocale: contentLocale } = useContentLocale()
 
 const { t, dateLocale } = useAdminI18n()
 useHead({ title: () => t('Media library') })
@@ -54,8 +54,8 @@ const selected = ref<MediaItem | null>(null)
 const editAlt = ref('')
 const editCaption = ref('')
 
-const altField = computed(() => ({ type: 'text' as const, label: t('alt') }))
-const captionField = computed(() => ({ type: 'textarea' as const, label: t('caption'), rows: 3 }))
+const altField = computed(() => ({ type: 'text' as const, label: t('Alt text') }))
+const captionField = computed(() => ({ type: 'textarea' as const, label: t('Caption'), rows: 3 }))
 
 const FORMAT_ORDER: Record<string, number> = { avif: 0, webp: 1 }
 
@@ -609,7 +609,7 @@ watch(contentLocale, () => {
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -700,7 +700,7 @@ watch(contentLocale, () => {
               <path d="M8 6V4h8v2" />
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
             </svg>
-            {{ t('delete') }}
+            {{ t('Delete') }}
           </KateCmsUiButton>
         </div>
       </div>
@@ -709,7 +709,7 @@ watch(contentLocale, () => {
         ref="sentinel"
         :class="`${rootClass}__more`"
       >
-        {{ loadingMore ? t('loading') : '' }}
+        {{ loadingMore ? t('Loading…') : '' }}
       </div>
     </div>
 
@@ -773,7 +773,7 @@ watch(contentLocale, () => {
               </div>
               <div :class="`${rootClass}__row`">
                 <div :class="`${rootClass}__term`">
-                  {{ t('author') }}
+                  {{ t('Author') }}
                 </div>
                 <div :class="`${rootClass}__def`">
                   {{ selected.uploaded_by_name || '—' }}
@@ -881,7 +881,7 @@ watch(contentLocale, () => {
                 type="submit"
                 :disabled="saving"
               >
-                {{ saving ? t('saving') : t('save') }}
+                {{ saving ? t('Saving…') : t('Save') }}
               </KateCmsUiButton>
             </form>
 

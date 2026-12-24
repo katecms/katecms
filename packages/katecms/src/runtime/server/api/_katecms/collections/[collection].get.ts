@@ -33,7 +33,7 @@ import {
 import type { CollectionListResponse } from '../../../../utils/collections'
 import { loadCollectionDictionaryPickers } from '../../../utils/dictionaries'
 import { frontPageFlag, loadHomepage } from '../../../utils/homepage'
-import { contentLocaleFromRequest } from '../../../utils/locale'
+import { editorLocaleFromRequest, getLocalesConfig, listLocaleFromRequest } from '../../../utils/locale'
 
 function pageCollectionTree<T>(
   tree: Array<{ row: T, depth: number }>,
@@ -96,7 +96,8 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
   const page = readPage(query.page)
   const perPage = readPerPage(query.perPage, collectionPerPage(def))
   const db = getDb()
-  const locale = contentLocaleFromRequest(event)
+  const locale = listLocaleFromRequest(event)
+  const editorLocale = editorLocaleFromRequest(event)
   const meta = toCollectionMeta(collectionSlug, def)
   const paging = meta.hierarchical
     ? {}
@@ -110,6 +111,13 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
     locale,
   }
 
+  let pathQuery = db.selectFrom('collections')
+    .select(['id', 'slug', 'parent_id'])
+    .where('type', '=', collectionSlug)
+  if (locale) {
+    pathQuery = pathQuery.where('locale', '=', locale)
+  }
+
   const [rows, total, counts, pathRows, months] = await Promise.all([
     listCollections(db, collectionSlug, {
       ...listOptions,
@@ -117,11 +125,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
     }),
     countCollections(db, collectionSlug, listOptions),
     countCollectionStatuses(db, collectionSlug, locale),
-    db.selectFrom('collections')
-      .select(['id', 'slug', 'parent_id'])
-      .where('type', '=', collectionSlug)
-      .where('locale', '=', locale)
-      .execute(),
+    pathQuery.execute(),
     listCollectionMonths(db, collectionSlug, {
       status: listStatus,
       search,
@@ -150,7 +154,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
   const authorNameById = new Map(
     authors.map(user => [user.id, user.name?.trim() || user.email]),
   )
-  const homepage = await loadHomepage(db, locale)
+  const homepage = locale ? await loadHomepage(db, locale) : await loadHomepage(db, getLocalesConfig().default)
 
   const response: CollectionListResponse = {
     collection: meta,
@@ -161,7 +165,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
         ...entryFlags(actor, row, roles),
         authorName: row.author_id != null ? (authorNameById.get(row.author_id) ?? null) : null,
         ...(meta.hierarchical ? { depth } : {}),
-        ...frontPageFlag(homepage, row),
+        ...(locale ? frontPageFlag(homepage, row) : {}),
       },
     )),
     counts,
@@ -177,7 +181,7 @@ export default defineEventHandler(async (event): Promise<CollectionListResponse>
   response.dictionaries = await loadCollectionDictionaryPickers(db, collectionSlug)
 
   if (meta.hierarchical) {
-    const parents = await listCollectionParentOptions(db, collectionSlug, undefined, locale)
+    const parents = await listCollectionParentOptions(db, collectionSlug, undefined, locale ?? editorLocale)
     response.parents = parents.map(toParentOption)
   }
 

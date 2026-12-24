@@ -72,10 +72,10 @@ onBeforeUnmount(() => {
           :id="`${rootClass}-title`"
           :class="`${rootClass}__title`"
         >
-          {{ title || t('unsavedTitle') }}
+          {{ title || t('Unsaved changes') }}
         </div>
         <div :class="`${rootClass}__message`">
-          {{ message || t('unsavedMessage') }}
+          {{ message || t('Save your changes before leaving?') }}
         </div>
         <div :class="`${rootClass}__actions`">
           <KateCmsUiButton
@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
             :disabled="busy"
             @click="emit('discard')"
           >
-            {{ discardLabel || t('dontSave') }}
+            {{ discardLabel || t(`Don't save`) }}
           </KateCmsUiButton>
           <div :class="`${rootClass}__actions-end`">
             <KateCmsUiButton
@@ -93,14 +93,14 @@ onBeforeUnmount(() => {
               :disabled="busy"
               @click="emit('cancel')"
             >
-              {{ cancelLabel || t('cancel') }}
+              {{ cancelLabel || t('Cancel') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               tag="button"
               :disabled="busy"
               @click="emit('save')"
             >
-              {{ busy ? t('saving') : (saveLabel || t('save')) }}
+              {{ busy ? t('Saving…') : (saveLabel || t('Save')) }}
             </KateCmsUiButton>
           </div>
         </div>

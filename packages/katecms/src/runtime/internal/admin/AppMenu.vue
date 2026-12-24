@@ -98,7 +98,7 @@ const groups = computed<MenuGroup[]>(() => {
       items: [
         {
           key: 'dashboard',
-          label: t('dashboard'),
+          label: t('Dashboard'),
           to: paths.admin,
           icon: DASHBOARD_ICON,
           active: isActive(paths.admin, true),
@@ -110,7 +110,7 @@ const groups = computed<MenuGroup[]>(() => {
   if (collectionItems.length) {
     result.push({
       key: 'collections',
-      label: t('collections'),
+      label: t('Collections'),
       items: collectionItems,
     })
   }
@@ -118,7 +118,7 @@ const groups = computed<MenuGroup[]>(() => {
   if (dictionaryItems.length) {
     result.push({
       key: 'dictionaries',
-      label: t('dictionaries'),
+      label: t('Dictionaries'),
       items: dictionaryItems,
     })
   }
@@ -126,7 +126,7 @@ const groups = computed<MenuGroup[]>(() => {
   if (optionItems.length) {
     result.push({
       key: 'options',
-      label: t('options'),
+      label: t('Options'),
       items: optionItems,
     })
   }
@@ -137,14 +137,14 @@ const groups = computed<MenuGroup[]>(() => {
     items: [
       {
         key: 'media',
-        label: t('media'),
+        label: t('Media'),
         to: paths.media,
         icon: MEDIA_ICON,
         active: isActive(paths.media),
       },
       {
         key: 'users',
-        label: t('users'),
+        label: t('Users'),
         to: paths.users,
         icon: USERS_ICON,
         active: isActive(paths.users),
@@ -152,13 +152,13 @@ const groups = computed<MenuGroup[]>(() => {
       ...(visibleAccess.value.has('options')
         ? [{
             key: 'settings',
-            label: t('settings'),
+            label: t('Settings'),
             to: paths.settings,
             icon: OPTIONS_ICON,
             active: isActive(paths.settings),
           }, {
             key: 'translations',
-            label: t('translations'),
+            label: t('Translations'),
             to: paths.translations,
             icon: OPTIONS_ICON,
             active: isActive(paths.translations),

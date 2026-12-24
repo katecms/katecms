@@ -228,6 +228,9 @@ importers:
 
   playground:
     dependencies:
+      '@katecms/core':
+        specifier: workspace:^
+        version: link:../packages/core
       katecms:
         specifier: workspace:*
         version: link:../packages/katecms

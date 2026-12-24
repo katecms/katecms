@@ -24,7 +24,14 @@ const savedNoticeId = ref(0)
 const canRead = ref(false)
 const canUpdate = ref(false)
 const translations = ref<Array<{ locale: string, status: string }>>([])
-const { locale: contentLocale, setLocale } = useContentLocale()
+const { locale: contentLocale, locales, setLocale } = useContentLocale()
+const showTranslationSidebar = computed(() => {
+  if (!locales.value.enabled) {
+    return false
+  }
+  const existing = new Set(translations.value.map(item => item.locale))
+  return locales.value.available.some(item => !existing.has(item.code))
+})
 const { t } = useAdminI18n()
 const entryForm = ref<{ validateForSubmit: () => boolean } | null>(null)
 
@@ -34,7 +41,7 @@ const { tx } = useConfigTranslations()
 const pageTitle = computed(() => {
   const map = (runtimeConfig.public.katecms?.options ?? {}) as Record<string, PublicOptionNav>
   const nav = map[pageSlug.value]
-  return tx(nav?.labelLocales ?? nav?.label ?? page.value?.label) || page.value?.label || t('options')
+  return tx(nav?.labelLocales ?? nav?.label ?? page.value?.label) || page.value?.label || t('Options')
 })
 useHead({ title: pageTitle })
 
@@ -116,10 +123,6 @@ async function addOptionTranslation(locale: string) {
 
 <template>
   <div :class="rootClass">
-    <KateCmsContentLocaleSwitch
-      :translations="translations"
-      @add="addOptionTranslation"
-    />
     <KateCmsAdminHeader :title="pageTitle">
       <KateCmsUiButton
         v-if="found && canUpdate"
@@ -128,7 +131,7 @@ async function addOptionTranslation(locale: string) {
         :form="formId"
         :disabled="saving"
       >
-        {{ saving ? t('saving') : t('save') }}
+        {{ saving ? t('Saving…') : t('Save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -143,7 +146,7 @@ async function addOptionTranslation(locale: string) {
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -156,19 +159,30 @@ async function addOptionTranslation(locale: string) {
 
     <div
       v-else-if="page"
-      :class="`${rootClass}__fields`"
+      :class="[`${rootClass}__layout`, { 'has-sidebar': showTranslationSidebar }]"
     >
-      <KateCmsOptionPageForm
-        ref="entryForm"
-        :form-id="formId"
-        :page="page"
-        :model-value="form"
-        :saving="saving"
-        :error="error"
-        :can-update="canUpdate"
-        @update:model-value="replaceForm"
-        @submit="submit"
-      />
+      <div :class="`${rootClass}__fields`">
+        <KateCmsOptionPageForm
+          ref="entryForm"
+          :form-id="formId"
+          :page="page"
+          :model-value="form"
+          :saving="saving"
+          :error="error"
+          :can-update="canUpdate"
+          @update:model-value="replaceForm"
+          @submit="submit"
+        />
+      </div>
+      <aside
+        v-if="showTranslationSidebar"
+        :class="`${rootClass}__sidebar`"
+      >
+        <KateCmsContentLocaleSwitch
+          :translations="translations"
+          @add="addOptionTranslation"
+        />
+      </aside>
     </div>
   </div>
 </template>
@@ -186,11 +200,39 @@ $root: '.katecms-options-page';
     padding: 0;
     height: 100%;
 
+    &__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &.has-sidebar {
+        grid-template-columns: minmax(0, 1fr) math-rem(350);
+      }
+      flex: 1;
+      min-height: 0;
+
+      @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: auto;
+      }
+    }
+
     &__fields {
       padding: 0 math-rem(8) math-rem(8);
-      flex-grow: 1;
+      min-width: 0;
       min-height: 0;
       overflow: auto;
+    }
+
+    &__sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: math-rem(12);
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      padding: math-rem(16);
+      background: $color-bg;
+      border-left: 1px solid $color-border;
     }
 
     :deep(.katecms-admin-header) {

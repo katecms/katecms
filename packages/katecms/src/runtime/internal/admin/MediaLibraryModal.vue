@@ -257,7 +257,7 @@ function confirmSelection() {
                 v-if="loading && !library.length"
                 :class="`${rootClass}__hint`"
               >
-                {{ t('loading') }}
+                {{ t('Loading…') }}
               </div>
               <div
                 v-else-if="!library.length && !hasMore"
@@ -313,7 +313,7 @@ function confirmSelection() {
                   ref="sentinel"
                   :class="`${rootClass}__hint`"
                 >
-                  {{ loadingMore ? t('loading') : '' }}
+                  {{ loadingMore ? t('Loading…') : '' }}
                 </div>
               </template>
             </template>

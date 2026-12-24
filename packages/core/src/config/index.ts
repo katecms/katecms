@@ -21,12 +21,16 @@ export { ADMIN_ROLE, BUILT_IN_ROLES, OWNER_ROLE, SUBSCRIBER_ROLE, resolveRoles }
 export type { ResolveRolesResult } from './resolve-roles'
 export {
   ADMIN_UI_LOCALES,
+  ALL_CONTENT_LOCALES,
   DEFAULT_LOCALE,
   LOCALE_CODE_RE,
   flattenNamedLabels,
   isAdminUiLocale,
+  isAllContentLocales,
   isKnownLocale,
   localeCodes,
+  localeCountryCode,
+  localeDirection,
   prefixPublicPath,
   readNamedLabels,
   readOptionLabel,
@@ -36,6 +40,7 @@ export {
 } from './locales'
 export type {
   LocaleDefinition,
+  LocaleDirection,
   LocalesConfig,
   PublicLocalePath,
   ResolvedLocale,

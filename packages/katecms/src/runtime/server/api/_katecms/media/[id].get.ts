@@ -6,7 +6,7 @@ import { getDb } from '../../../utils/db'
 import { parseMediaId, toClientMediaRow } from '../../../utils/media'
 import { requirePermission } from '../../../utils/permissions'
 import { requireUser } from '../../../utils/session'
-import { contentLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
+import { editorLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
 
 /**
  * Fetch a single media library entry by id.
@@ -24,7 +24,7 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
   }
 
   const media = await toClientMediaRow(row)
-  const locale = contentLocaleFromRequest(event)
+  const locale = editorLocaleFromRequest(event)
   const locales = getLocalesConfig()
   const translation = await findMediaTranslation(db, id, locale)
   const exact = getQuery(event).exact === '1'

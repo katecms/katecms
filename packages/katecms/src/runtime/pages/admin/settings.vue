@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { $fetch, useHead } from '#imports'
 import type { SelectChoice, SelectModelValue } from '@katecms/core'
 import { parseAuthError } from '../../utils/auth-error'
 import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useContentLocale } from '../../composables/useContentLocale'
 
 const { t } = useAdminI18n()
-useHead({ title: () => t('settings') })
+const { editorLocale } = useContentLocale()
+useHead({ title: () => t('Settings') })
 
 const rootClass = 'katecms-settings'
 
@@ -63,21 +65,24 @@ const choices = computed<SelectChoice[]>(() => groups.value.map(group => ({
 
 const homepageField = computed(() => ({
   type: 'select' as const,
-  label: t('homepage'),
+  label: t('Homepage'),
   choices: choices.value,
   placeholder: t('None'),
   allowNull: true,
   clearable: true,
   search: true,
   searchPlaceholder: t('Search entries'),
-  instructions: t('The site root shows this published entry. Links to it open the site root. Entries are grouped by collection. Only collections with public access are listed.'),
+  instructions: t('The site root for this language shows this published entry. Links to it open the site root. Entries are grouped by collection. Only collections with public access are listed. Switch the language in the header to choose the homepage for another language.'),
 }))
 
-onMounted(async () => {
+async function load() {
   loading.value = true
   error.value = ''
+  saved.value = false
   try {
-    const res = await $fetch<SettingsPayload>('/api/_katecms/settings')
+    const res = await $fetch<SettingsPayload>('/api/_katecms/settings', {
+      query: { locale: editorLocale.value },
+    })
     canRead.value = res.canRead
     canUpdate.value = res.canUpdate
     groups.value = res.groups
@@ -91,7 +96,10 @@ onMounted(async () => {
   finally {
     loading.value = false
   }
-})
+}
+
+onMounted(load)
+watch(editorLocale, load)
 
 async function save() {
   if (!canUpdate.value || saving.value) {
@@ -104,6 +112,7 @@ async function save() {
     const choice = parseChoice(homepage.value)
     await $fetch('/api/_katecms/settings', {
       method: 'PATCH',
+      query: { locale: editorLocale.value },
       body: choice
         ? { collection: choice.collection, id: choice.id }
         : { collection: null, id: null },
@@ -121,7 +130,7 @@ async function save() {
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader :title="t('settings')">
+    <KateCmsAdminHeader :title="t('Settings')">
       <KateCmsUiButton
         v-if="canUpdate"
         tag="button"
@@ -129,7 +138,7 @@ async function save() {
         :disabled="saving || loading"
         @click="save"
       >
-        {{ saving ? t('saving') : t('save') }}
+        {{ saving ? t('Saving…') : t('Save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -143,7 +152,7 @@ async function save() {
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice

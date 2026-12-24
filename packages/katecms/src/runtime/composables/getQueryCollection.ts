@@ -222,7 +222,7 @@ export async function getQueryCollection(options: GetQueryCollectionOptions) {
   const locales = useRuntimeConfig().public.katecms?.locales ?? {
     enabled: false,
     default: 'en',
-    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+    available: [{ name: 'English', code: 'en', locale: 'en_US', flag: '', direction: 'ltr', default: true }],
   }
   const locale = computed(() => splitPublicLocale(route.path || '/', locales).locale)
 

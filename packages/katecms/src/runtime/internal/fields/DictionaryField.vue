@@ -342,7 +342,7 @@ onMounted(async () => {
           variant="secondary"
           :disabled="adding || !newTitle.trim()"
         >
-          {{ adding ? t('Adding…') : t('add') }}
+          {{ adding ? t('Adding…') : t('Add') }}
         </KateCmsUiButton>
       </form>
     </div>

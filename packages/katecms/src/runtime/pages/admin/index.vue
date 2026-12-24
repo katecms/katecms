@@ -9,7 +9,7 @@ import { useConfigTranslations } from '../../composables/useConfigTranslations'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 
 const { t } = useAdminI18n()
-useHead({ title: () => t('dashboard') })
+useHead({ title: () => t('Dashboard') })
 
 const rootClass = 'katecms-dashboard'
 const paths = useCmsPaths()
@@ -40,7 +40,7 @@ const optionPages = computed(() => {
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader :title="t('dashboard')" />
+    <KateCmsAdminHeader :title="t('Dashboard')" />
 
     <div
       v-if="!collections.length"
@@ -68,7 +68,7 @@ const optionPages = computed(() => {
     </div>
 
     <template v-if="dictionaries.length">
-      <KateCmsAdminHeader :title="t('dictionaries')" />
+      <KateCmsAdminHeader :title="t('Dictionaries')" />
       <div :class="`${rootClass}__list`">
         <div
           v-for="item in dictionaries"
@@ -86,7 +86,7 @@ const optionPages = computed(() => {
     </template>
 
     <template v-if="optionPages.length">
-      <KateCmsAdminHeader :title="t('options')" />
+      <KateCmsAdminHeader :title="t('Options')" />
       <div :class="`${rootClass}__list`">
         <div
           v-for="item in optionPages"

@@ -16,10 +16,11 @@ import type {
   CollectionEntryResponse,
   EntryRevisionItem,
   ParentOption,
+  PublicCollectionNav,
 } from '../../../utils/collections'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useConfigTranslations } from '../../../composables/useConfigTranslations'
-import type { PublicCollectionNav } from '../../../utils/collections'
+
 import { useAdminI18n } from '../../../composables/useAdminI18n'
 import { useContentLocale } from '../../../composables/useContentLocale'
 
@@ -171,8 +172,13 @@ function applyEntry(res: CollectionEntryResponse) {
   }
   form.dictionaryIds = formDictionarySelection(dictionaryPickers.value, res.entry.dictionaryIds)
   frontPage.value = res.entry.frontPage === true
-  translations.value = res.translations ?? []
-  entryLocale.value = res.entry.locale || contentLocale.value
+  if (res.translations) {
+    translations.value = res.translations
+  }
+  entryLocale.value = res.entry.locale || (contentLocale.value === 'all' ? 'en' : contentLocale.value)
+  if (contentLocale.value === 'all' && entryLocale.value) {
+    setLocale(entryLocale.value)
+  }
   savedStatus.value = res.entry.status
   canUpdate.value = res.canUpdate
   canDelete.value = res.canDelete
@@ -464,6 +470,9 @@ onBeforeUnmount(() => {
 })
 watch([collectionSlug, entryId], load)
 watch(contentLocale, (code) => {
+  if (code === 'all') {
+    return
+  }
   const match = translations.value.find(item => item.locale === code)
   if (match && match.id !== entryId.value) {
     void navigateTo(paths.collectionEntry(collectionSlug.value, match.id))
@@ -485,7 +494,7 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     v-if="loading"
     placement="static"
     variant="info"
-    :message="t('loading')"
+    :message="t('Loading…')"
     :closable="false"
   />
   <KateCmsUiNotice
@@ -494,12 +503,6 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     variant="danger"
     :message="error || t('Entry not found.')"
     :closable="false"
-  />
-
-  <KateCmsContentLocaleSwitch
-    v-if="found"
-    :translations="translations"
-    @add="addTranslation"
   />
 
   <KateCmsCollectionEntryForm
@@ -520,6 +523,7 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     :revisions="revisions"
     :revisions-loading="revisionsLoading"
     :revisions-error="revisionsError"
+    :translations="translations"
     @update:model-value="(value: CollectionEntryFormModel) => Object.assign(form, value)"
     @ready="markFormClean"
     @submit="submit"
@@ -527,16 +531,17 @@ watch(() => route.query.notice, consumeRouteNotice, { immediate: true })
     @restore="restore"
     @restore-revision="restoreRevision"
     @delete="removePermanent"
+    @add-translation="addTranslation"
   />
 
   <KateCmsConfirmDialog
     :open="leaveOpen"
     :busy="saving"
-    :save-label="form.status === 'published' ? t('publish') : t('saveDraft')"
-    :title="t('unsavedTitle')"
-    :message="t('unsavedMessage')"
-    :discard-label="t('dontSave')"
-    :cancel-label="t('cancel')"
+    :save-label="form.status === 'published' ? t('Publish') : t('Save draft')"
+    :title="t('Unsaved changes')"
+    :message="t('Save your changes before leaving?')"
+    :discard-label="t(`Don't save`)"
+    :cancel-label="t('Cancel')"
     @save="saveAndLeave"
     @discard="discardLeave"
     @cancel="cancelLeave"

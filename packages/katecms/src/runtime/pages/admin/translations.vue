@@ -11,7 +11,7 @@ const { t } = useAdminI18n()
 const { locales } = useContentLocale()
 const { refresh: refreshCatalog } = useConfigTranslations()
 
-useHead({ title: () => t('translations') })
+useHead({ title: () => t('Translations') })
 
 const sources = ref<TranslatableText[]>([])
 const drafts = ref<Record<string, string>>({})
@@ -97,13 +97,13 @@ onMounted(load)
 
 <template>
   <div class="katecms-translations">
-    <KateCmsAdminHeader :title="t('translations')">
+    <KateCmsAdminHeader :title="t('Translations')">
       <KateCmsUiButton
         tag="button"
         :disabled="saving || loading"
         @click="save"
       >
-        {{ saving ? t('saving') : t('save') }}
+        {{ saving ? t('Saving…') : t('Save') }}
       </KateCmsUiButton>
     </KateCmsAdminHeader>
 
@@ -111,7 +111,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice

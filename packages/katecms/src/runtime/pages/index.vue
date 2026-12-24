@@ -23,12 +23,12 @@ const { t } = useAdminI18n()
 
 const themeLabel = computed(() => {
   if (themeMode.value === 'light') {
-    return t('lightTheme')
+    return t('Light theme. Switch to dark')
   }
   if (themeMode.value === 'dark') {
-    return t('darkTheme')
+    return t('Dark theme. Switch to system')
   }
-  return t('systemTheme')
+  return t('System theme. Switch to light')
 })
 
 useHead(() => ({
@@ -75,8 +75,8 @@ function toggleSidebar() {
         tag="button"
         :class="`${rootClass}-sidebar-toggle`"
         :variant="['tertiary', 'icon']"
-        :title="sidebarHidden ? t('showSidebar') : t('hideSidebar')"
-        :aria-label="sidebarHidden ? t('showSidebar') : t('hideSidebar')"
+        :title="sidebarHidden ? t('Show sidebar') : t('Hide sidebar')"
+        :aria-label="sidebarHidden ? t('Show sidebar') : t('Hide sidebar')"
         :aria-expanded="sidebarHidden ? 'false' : 'true'"
         aria-controls="katecms-sidebar"
         @click="toggleSidebar"

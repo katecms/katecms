@@ -23,10 +23,11 @@ import {
   toCollectionMeta,
   toParentOption,
   collectionRevisionsEnabled,
+  getCollections,
 } from '../../../utils/collections'
 import type { CollectionEntryResponse } from '../../../../utils/collections'
-import { frontPageFlag, loadHomepage } from '../../../utils/homepage'
-import { contentLocaleFromRequest } from '../../../utils/locale'
+import { assignHomepageFromPublishedTranslation, frontPageFlag, loadHomepage } from '../../../utils/homepage'
+import { editorLocaleFromRequest, getLocalesConfig } from '../../../utils/locale'
 import {
   applyDictionaryAssignments,
   loadCollectionDictionaryPickers,
@@ -63,7 +64,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
   const menuOrder = readMenuOrder(body?.menuOrder, 0)
   const publishedAt = readPublishedAt(body?.publishedAt)
   const db = getDb()
-  const locale = contentLocaleFromRequest(event)
+  const locale = editorLocaleFromRequest(event)
   const authorId = await resolveAuthorId(db, actor, roles, body?.authorId, actor.id)
 
   if (status === 'trash') {
@@ -96,7 +97,9 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
     if (collectionRevisionsEnabled(def)) {
       await recordEntryRevision(db, row.id, actor.id, null, entryRevisionSnapshot(row, dictionaryIds))
     }
-    const homepage = await loadHomepage(db, locale)
+    const defaultLocale = getLocalesConfig().default
+    await assignHomepageFromPublishedTranslation(db, getCollections(), row, defaultLocale)
+    const homepage = await loadHomepage(db, row.locale || locale, defaultLocale)
     const response: CollectionEntryResponse = {
       collection: meta,
       entry: toAdminEntry(row, slugPath, {

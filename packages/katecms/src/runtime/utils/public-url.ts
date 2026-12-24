@@ -13,7 +13,7 @@ export function localizedPublicPath(
   const resolved = locales ?? {
     enabled: false,
     default: 'en',
-    available: [{ name: 'English', code: 'en', flag: '', default: true }],
+    available: [{ name: 'English', code: 'en', locale: 'en_US', flag: '', direction: 'ltr', default: true }],
   }
   const queryAt = path.indexOf('?')
   const base = queryAt === -1 ? path : path.slice(0, queryAt)

@@ -129,7 +129,7 @@ function flushSearch() {
         :id="`${idPrefix}-month`"
         v-model="monthModel"
         :choices="monthChoices"
-        :aria-label="t('date')"
+        :aria-label="t('Date')"
       />
     </div>
     <div :class="[`${rootClass}__field`, `${rootClass}__field--sort`]">

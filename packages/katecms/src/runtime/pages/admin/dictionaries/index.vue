@@ -12,12 +12,13 @@ import type {
   DictionaryListResponse,
   DictionaryTermFormModel,
   ParentOption,
+  PublicDictionaryNav,
 } from '../../../utils/dictionaries'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useContentLocale } from '../../../composables/useContentLocale'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
 import { useConfigTranslations } from '../../../composables/useConfigTranslations'
-import type { PublicDictionaryNav } from '../../../utils/dictionaries'
+
 
 const route = useRoute()
 const paths = useCmsPaths()
@@ -183,7 +184,11 @@ async function removeTerm(term: AdminDictionaryTerm) {
   }
 }
 
-const { locale: contentLocale } = useContentLocale()
+const { locale: contentLocale, locales, allLanguages } = useContentLocale()
+
+function localeName(code?: string): string {
+  return locales.value.available.find(item => item.code === code)?.name || code || ''
+}
 onMounted(load)
 watch([dictionarySlug, contentLocale], async () => {
   createError.value = null
@@ -203,7 +208,7 @@ watch([dictionarySlug, contentLocale], async () => {
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -223,7 +228,7 @@ watch([dictionarySlug, contentLocale], async () => {
         :class="`${rootClass}__create`"
       >
         <div :class="`${rootClass}__create-title`">
-          {{ t('add') }} {{ singularTitle }}
+          {{ t('Add') }} {{ singularTitle }}
         </div>
         <KateCmsDictionaryTermForm
           :key="createKey"
@@ -235,7 +240,7 @@ watch([dictionarySlug, contentLocale], async () => {
           :saving="saving"
           :error="createError"
           :can-update="true"
-          :submit-label="saving ? t('saving') : `${t('add')} ${singularTitle}`"
+          :submit-label="saving ? t('Saving…') : `${t('Add')} ${singularTitle}`"
           @update:model-value="(value: DictionaryTermFormModel) => Object.assign(form, value)"
           @submit="createTerm"
         />
@@ -253,7 +258,7 @@ watch([dictionarySlug, contentLocale], async () => {
           v-else-if="!terms.length"
           placement="static"
           variant="info"
-          :message="t('noTerms')"
+          :message="t('No terms yet.')"
           :closable="false"
         />
 
@@ -262,12 +267,16 @@ watch([dictionarySlug, contentLocale], async () => {
           :class="`${rootClass}__table-wrap`"
         >
           <div
-            :class="[`${rootClass}__columns`, `${rootClass}__columns--head`]"
+            :class="[`${rootClass}__columns`, `${rootClass}__columns--head`, { 'is-all-languages': allLanguages }]"
             role="row"
           >
-            <span role="columnheader">{{ t('title') }}</span>
-            <span role="columnheader">{{ t('slug') }}</span>
-            <span role="columnheader">{{ t('date') }}</span>
+            <span role="columnheader">{{ t('Title') }}</span>
+            <span
+              v-if="allLanguages"
+              role="columnheader"
+            >{{ t('Language') }}</span>
+            <span role="columnheader">{{ t('Slug') }}</span>
+            <span role="columnheader">{{ t('Date') }}</span>
             <span
               role="columnheader"
               :aria-label="t('Actions')"
@@ -277,11 +286,17 @@ watch([dictionarySlug, contentLocale], async () => {
             <div
               v-for="term in terms"
               :key="term.id"
-              :class="`${rootClass}__columns`"
+              :class="[`${rootClass}__columns`, { 'is-all-languages': allLanguages }]"
               role="row"
             >
               <div role="cell">
                 {{ termListTitle(term) }}
+              </div>
+              <div
+                v-if="allLanguages"
+                role="cell"
+              >
+                {{ localeName(term.locale) }}
               </div>
               <div role="cell">
                 {{ term.slug }}
@@ -299,11 +314,11 @@ watch([dictionarySlug, contentLocale], async () => {
                   :variant="['secondary', 'small']"
                   :link="{
                     url: localizedPublicPath(dictionaryTermUrl(dictionary, term.slugPath), term.locale, useRuntimeConfig().public.katecms?.locales) || '/',
-                    title: t('view'),
+                    title: t('View'),
                     target: '_blank',
                   }"
                 >
-                  {{ t('view') }}
+                  {{ t('View') }}
                 </KateCmsUiButton>
                 <KateCmsUiButton
                   v-if="term.canUpdate"
@@ -311,10 +326,10 @@ watch([dictionarySlug, contentLocale], async () => {
                   :variant="['secondary', 'small']"
                   :link="{
                     url: paths.dictionaryTerm(dictionarySlug, term.id),
-                    title: t('edit'),
+                    title: t('Edit'),
                   }"
                 >
-                  {{ t('edit') }}
+                  {{ t('Edit') }}
                 </KateCmsUiButton>
                 <KateCmsUiButton
                   v-if="term.canDelete"
@@ -323,7 +338,7 @@ watch([dictionarySlug, contentLocale], async () => {
                   :disabled="pendingId === term.id"
                   @click="removeTerm(term)"
                 >
-                  {{ t('delete') }}
+                  {{ t('Delete') }}
                 </KateCmsUiButton>
               </div>
             </div>
@@ -407,6 +422,10 @@ $root: '.katecms-dictionary-list';
     &__columns {
       display: grid;
       grid-template-columns: minmax(math-rem(160), 2fr) minmax(math-rem(120), 1.4fr) math-rem(200) minmax(math-rem(140), auto);
+
+      &.is-all-languages {
+        grid-template-columns: minmax(math-rem(160), 2fr) math-rem(110) minmax(math-rem(120), 1.4fr) math-rem(200) minmax(math-rem(140), auto);
+      }
       align-items: center;
       min-width: math-rem(640);
 

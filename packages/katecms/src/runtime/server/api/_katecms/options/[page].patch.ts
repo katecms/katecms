@@ -16,7 +16,7 @@ import {
   toOptionMeta,
 } from '../../../utils/options'
 import type { OptionPageResponse } from '../../../../utils/options'
-import { contentLocaleFromRequest } from '../../../utils/locale'
+import { editorLocaleFromRequest } from '../../../utils/locale'
 interface PatchBody {
   fields?: unknown
   status?: unknown
@@ -42,7 +42,7 @@ export default defineEventHandler(async (event): Promise<OptionPageResponse> => 
     requireOptionFields(schema, fields)
   }
 
-  const locale = contentLocaleFromRequest(event)
+  const locale = editorLocaleFromRequest(event)
   const db = getDb()
   const row = await setOptionTranslation(db, {
     page: slug,

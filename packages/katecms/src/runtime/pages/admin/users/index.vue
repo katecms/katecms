@@ -9,7 +9,7 @@ import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
 
 const { t, dateLocale } = useAdminI18n()
-useHead({ title: () => t('users') })
+useHead({ title: () => t('Users') })
 
 const rootClass = 'katecms-users'
 const paths = useCmsPaths()
@@ -106,7 +106,7 @@ onMounted(load)
 
 <template>
   <div :class="rootClass">
-    <KateCmsAdminHeader :title="t('users')">
+    <KateCmsAdminHeader :title="t('Users')">
       <KateCmsUiButton
         tag="a"
         :disabled="!canCreate"
@@ -120,7 +120,7 @@ onMounted(load)
       v-if="loading"
       placement="static"
       variant="info"
-      :message="t('loading')"
+      :message="t('Loading…')"
       :closable="false"
     />
     <KateCmsUiNotice
@@ -150,10 +150,10 @@ onMounted(load)
           role="columnheader"
           :aria-label="t('Avatar')"
         />
-        <span role="columnheader">{{ t('email') }}</span>
-        <span role="columnheader">{{ t('name') }}</span>
+        <span role="columnheader">{{ t('Email') }}</span>
+        <span role="columnheader">{{ t('Name') }}</span>
         <span role="columnheader">{{ t('Role') }}</span>
-        <span role="columnheader">{{ t('status') }}</span>
+        <span role="columnheader">{{ t('Status') }}</span>
         <span role="columnheader">{{ t('Created') }}</span>
         <span
           role="columnheader"
@@ -211,9 +211,9 @@ onMounted(load)
               v-if="canEditRow(user)"
               tag="a"
               :variant="['secondary', 'small']"
-              :link="{ url: `${paths.users}/${user.id}`, title: t('edit') }"
+              :link="{ url: `${paths.users}/${user.id}`, title: t('Edit') }"
             >
-              {{ t('edit') }}
+              {{ t('Edit') }}
             </KateCmsUiButton>
             <KateCmsUiButton
               v-if="canDeleteRow(user)"
@@ -224,7 +224,7 @@ onMounted(load)
               :aria-label="t('Delete {name}', { name: user.name || user.email })"
               @click="remove(user)"
             >
-              {{ deletingId === user.id ? t('Deleting…') : t('delete') }}
+              {{ deletingId === user.id ? t('Deleting…') : t('Delete') }}
             </KateCmsUiButton>
           </div>
         </div>

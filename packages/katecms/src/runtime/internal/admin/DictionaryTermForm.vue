@@ -59,8 +59,8 @@ provideKateCmsFieldErrors(fieldErrors)
 
 const readOnly = computed(() => !props.canUpdate)
 
-const titleField = computed(() => ({ type: 'text' as const, label: t('title'), required: true }))
-const slugField = computed(() => ({ type: 'text' as const, label: t('slug'), required: true }))
+const titleField = computed(() => ({ type: 'text' as const, label: t('Title'), required: true }))
+const slugField = computed(() => ({ type: 'text' as const, label: t('Slug'), required: true }))
 
 const parentChoices = computed<SelectChoice[]>(() =>
   (props.parents ?? []).map((parent) => {
@@ -75,7 +75,7 @@ const parentChoices = computed<SelectChoice[]>(() =>
 
 const parentField = computed(() => ({
   type: 'select' as const,
-  label: t('parent'),
+  label: t('Parent'),
   allowNull: true,
   placeholder: t('— None —'),
   choices: parentChoices.value,

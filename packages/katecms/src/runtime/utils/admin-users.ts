@@ -1,5 +1,5 @@
 import { isImageMedia } from '@katecms/core'
-import type { MediaItem, UserFieldValue } from '@katecms/core'
+import type { MediaItem, TranslatableText, UserFieldValue } from '@katecms/core'
 
 /** A user row in the admin UI. Same shape as a stored `user` field value. */
 export type AdminUser = UserFieldValue
@@ -7,7 +7,16 @@ export type AdminUser = UserFieldValue
 /** A role option (slug + label) for pickers and table labels. */
 export interface RoleOption {
   slug: string
-  label: string
+  label: string | TranslatableText
+}
+
+/** Built-in role names go through admin i18n; `__()` labels use the config catalog. */
+export function displayRoleLabel(
+  label: string | TranslatableText,
+  t: (key: string) => string,
+  tx: (value: unknown) => string,
+): string {
+  return typeof label === 'string' ? t(label) : (tx(label) || label.text)
 }
 
 /** Response of `GET /api/_katecms/users`. */

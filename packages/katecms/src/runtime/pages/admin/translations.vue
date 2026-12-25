@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { $fetch, useHead } from '#imports'
+import { $fetch, navigateTo, useHead } from '#imports'
+import { isMultilingualLocales } from '@katecms/core'
 import type { TranslationCatalog, TranslatableText } from '@katecms/core'
 import { parseAuthError } from '../../utils/auth-error'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { useContentLocale } from '../../composables/useContentLocale'
 import { useConfigTranslations } from '../../composables/useConfigTranslations'
+import { useCmsPaths } from '../../composables/useCmsPaths'
 
 const { t } = useAdminI18n()
 const { locales } = useContentLocale()
 const { refresh: refreshCatalog } = useConfigTranslations()
+const paths = useCmsPaths()
 
 useHead({ title: () => t('Translations') })
 
@@ -92,7 +95,13 @@ async function save() {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  if (!isMultilingualLocales(locales.value)) {
+    void navigateTo(paths.admin)
+    return
+  }
+  void load()
+})
 </script>
 
 <template>

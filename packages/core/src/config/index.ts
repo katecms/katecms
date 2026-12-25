@@ -28,6 +28,7 @@ export {
   isAdminUiLocale,
   isAllContentLocales,
   isKnownLocale,
+  isMultilingualLocales,
   localeCodes,
   localeCountryCode,
   localeDirection,

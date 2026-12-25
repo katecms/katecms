@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { labelSource } from '@katecms/core'
 import type { Field, SelectChoice, SelectModelValue } from '@katecms/core'
 
 type FormFieldConfig = Extract<Field, { type: 'form' }>
@@ -140,7 +141,7 @@ onMounted(async () => {
       search-placeholder="Search forms"
       :selected-opt-clearable="!!field?.allowNull"
       no-results-text="No forms found"
-      :aria-label="field?.label || fieldKey"
+      :aria-label="labelSource(field?.label) || fieldKey"
     />
   </KateCmsFieldWrapper>
 </template>

@@ -1,9 +1,10 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { findOptionTranslation, listOptionTranslations } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { getCurrentUser } from '../../../utils/session'
 import {
+  findStoredOptionPage,
+  listOptionPageLocales,
   optionFlags,
   optionPageFields,
   readOptionPageSlug,
@@ -12,7 +13,7 @@ import {
   toOptionMeta,
 } from '../../../utils/options'
 import type { OptionPageResponse } from '../../../../utils/options'
-import { editorLocaleFromRequest } from '../../../utils/locale'
+import { optionStorageLocaleFromRequest } from '../../../utils/locale'
 
 /**
  * Load one options page for the requested content language.
@@ -23,18 +24,17 @@ export default defineEventHandler(async (event): Promise<OptionPageResponse> => 
   const roles = useRuntimeConfig().katecms?.roles ?? {}
   const actor = await getCurrentUser(event)
   const flags = optionFlags(actor, roles, slug)
-  const locale = editorLocaleFromRequest(event)
+  const locale = optionStorageLocaleFromRequest(event)
   const db = getDb()
-  const row = await findOptionTranslation(db, slug, locale)
-  const translations = await listOptionTranslations(db, slug)
+  const row = await findStoredOptionPage(db, slug, locale)
+  const translations = await listOptionPageLocales(db, slug)
   const fields = optionPageFields(def.fields)
 
   return {
     page: toOptionMeta(slug, def),
-    values: resolveOptionValues(fields, row?.fields),
-    status: row?.status ?? 'draft',
+    values: resolveOptionValues(fields, row?.value),
     locale,
-    translations: translations.map(item => ({ locale: item.locale, status: item.status })),
+    translations,
     canRead: flags.canRead,
     canUpdate: flags.canUpdate,
   }

@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
     collections: config?.collections,
     dictionaries: config?.dictionaries,
     options: config?.options,
+    roles: config?.roles,
   })
   const db = getDb()
   const catalogs: Record<string, TranslationCatalog> = {}

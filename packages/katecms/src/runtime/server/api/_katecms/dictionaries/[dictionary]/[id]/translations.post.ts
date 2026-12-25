@@ -6,6 +6,7 @@ import {
   findDictionaryById,
   findDictionaryTranslation,
   isKnownLocale,
+  isMultilingualLocales,
   listDictionaries,
   listDictionaryTranslations,
 } from '@katecms/core'
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
   requirePermission(actor, 'dictionaries', 'update', roles, dictionarySlug)
 
   const locales = getLocalesConfig()
-  if (!locales.enabled) {
+  if (!isMultilingualLocales(locales)) {
     fail(400, 'Content languages are not enabled.')
   }
   const body = await readBody<{ locale?: unknown }>(event)

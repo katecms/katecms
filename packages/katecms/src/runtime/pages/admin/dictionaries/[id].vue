@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { $fetch, navigateTo, useHead, useRoute, useRuntimeConfig } from '#imports'
+import { isMultilingualLocales } from '@katecms/core'
 import { localizedPublicPath } from '../../../utils/public-url'
 import { parseAuthError } from '../../../utils/auth-error'
 import { dictionaryApi, dictionaryTermUrl } from '../../../utils/dictionaries'
@@ -35,7 +36,7 @@ const canDelete = ref(false)
 const translations = ref<Array<{ locale: string, id: number }>>([])
 const { locale: contentLocale, locales, setLocale } = useContentLocale()
 const showTranslationActions = computed(() => {
-  if (!locales.value.enabled) {
+  if (!isMultilingualLocales(locales.value)) {
     return false
   }
   const existing = new Set(translations.value.map(item => item.locale))

@@ -10,9 +10,11 @@ import {
 import type { MediaItem, SelectChoice } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
+import { displayRoleLabel } from '../../../utils/admin-users'
 import { useAuth } from '../../../composables/useAuth'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
 import { bundledFlagUrl } from '../../../utils/locale-flags'
 
 const rootClass = 'katecms-user-form'
@@ -20,6 +22,7 @@ const formId = 'cms-user-edit-form'
 const route = useRoute()
 const paths = useCmsPaths()
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 const { refresh: refreshAuth } = useAuth()
 const userId = Number(route.params.id)
 
@@ -77,11 +80,11 @@ const roleChoices = computed<SelectChoice[]>(() => {
   const choices: SelectChoice[] = []
   for (const role of assignableRoles.value) {
     seen.add(role.slug)
-    choices.push({ val: role.slug, lbl: t(role.label) })
+    choices.push({ val: role.slug, lbl: displayRoleLabel(role.label, t, tx) })
   }
   if (form.role && form.role !== OWNER_ROLE && !seen.has(form.role)) {
     const label = roles.value.find(role => role.slug === form.role)?.label ?? form.role
-    choices.unshift({ val: form.role, lbl: t(label) })
+    choices.unshift({ val: form.role, lbl: displayRoleLabel(label, t, tx) })
   }
   return choices
 })

@@ -73,8 +73,8 @@
   body#katecms-body {
     @include katecms-theme-light;
     color-scheme: light dark;
-    --katecms-border-radius: #{math-rem(6)};
-    --katecms-border-radius-inter: #{math-rem(5)};
+    --katecms-border-radius: #{math-rem(5)};
+    --katecms-border-radius-inter: #{math-rem(4)};
     --katecms-sidebar-w: #{math-rem(250)};
     --katecms-topbar-h: #{math-rem(54)};
     -webkit-font-smoothing: antialiased;

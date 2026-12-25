@@ -10,9 +10,8 @@ export interface AdminOptionMeta {
 export interface OptionPageResponse {
   page: AdminOptionMeta
   values: Record<string, unknown>
-  status?: 'published' | 'draft' | 'trash'
   locale?: string
-  translations?: Array<{ locale: string, status: string }>
+  translations?: Array<{ locale: string }>
   canRead: boolean
   canUpdate: boolean
 }

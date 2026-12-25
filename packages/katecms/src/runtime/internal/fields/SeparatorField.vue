@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type SeparatorFieldConfig = Extract<Field, { type: 'separator' }>
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   fieldKey: string
   field?: SeparatorFieldConfig
 }>(), {
@@ -11,20 +13,22 @@ withDefaults(defineProps<{
 })
 
 const rootClass = 'katecms-separator-field'
+const { tx } = useConfigTranslations()
+const label = computed(() => tx(props.field?.label))
 </script>
 
 <template>
   <div
     :class="rootClass"
     role="separator"
-    :aria-label="field?.label || undefined"
+    :aria-label="label || undefined"
   >
-    <template v-if="field?.label">
+    <template v-if="label">
       <span
         :class="`${rootClass}__line`"
         aria-hidden="true"
       />
-      <span :class="`${rootClass}__label`">{{ field.label }}</span>
+      <span :class="`${rootClass}__label`">{{ label }}</span>
       <span
         :class="`${rootClass}__line`"
         aria-hidden="true"

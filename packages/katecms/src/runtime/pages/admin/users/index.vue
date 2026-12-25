@@ -5,10 +5,13 @@ import { OWNER_ROLE } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import { avatarSrc, userInitials } from '../../../utils/admin-users'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
+import { displayRoleLabel } from '../../../utils/admin-users'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
 
 const { t, dateLocale } = useAdminI18n()
+const { tx } = useConfigTranslations()
 useHead({ title: () => t('Users') })
 
 const rootClass = 'katecms-users'
@@ -26,7 +29,8 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 
 function roleLabel(slug: string): string {
-  return t(roles.value.find(role => role.slug === slug)?.label ?? slug)
+  const label = roles.value.find(role => role.slug === slug)?.label ?? slug
+  return displayRoleLabel(label, t, tx)
 }
 
 function statusLabel(status: AdminUser['status']): string {

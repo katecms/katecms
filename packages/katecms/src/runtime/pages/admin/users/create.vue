@@ -9,10 +9,13 @@ import {
 import type { MediaItem, SelectChoice } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import type { AdminUser, RoleOption, UsersResponse } from '../../../utils/admin-users'
+import { displayRoleLabel } from '../../../utils/admin-users'
 import { useCmsPaths } from '../../../composables/useCmsPaths'
 import { useAdminI18n } from '../../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../../composables/useConfigTranslations'
 
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 useHead({ title: () => t('New user') })
 
 const rootClass = 'katecms-user-form'
@@ -47,7 +50,7 @@ const passwordField = computed(() => ({
 const assignableRoles = computed(() => roles.value.filter(role => role.slug !== OWNER_ROLE))
 
 const roleChoices = computed<SelectChoice[]>(() =>
-  assignableRoles.value.map(role => ({ val: role.slug, lbl: t(role.label) })),
+  assignableRoles.value.map(role => ({ val: role.slug, lbl: displayRoleLabel(role.label, t, tx) })),
 )
 
 const roleField = computed(() => ({

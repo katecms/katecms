@@ -8,6 +8,7 @@ import {
 } from '@katecms/core'
 import type { Field, SelectChoiceValue } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type SelectFieldConfig = Extract<Field, { type: 'select' }>
 
@@ -20,6 +21,7 @@ const props = withDefaults(defineProps<{
   disabled: false,
 })
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 
 const model = defineModel<unknown>()
 const lookup = computed(() => selectChoiceLookup(props.field?.choices ?? []))
@@ -117,7 +119,7 @@ onMounted(() => {
       :selected-opt-image="showOptionImages"
       :option-icon="showOptionImages"
       :disabled="disabled"
-      :aria-label="field?.label || fieldKey"
+      :aria-label="tx(field?.label) || fieldKey"
     />
   </KateCmsFieldWrapper>
 </template>

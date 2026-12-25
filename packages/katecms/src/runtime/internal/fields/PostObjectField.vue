@@ -8,6 +8,7 @@ import {
 import type { Field, RelationEntryValue, SelectChoice, SelectModelValue } from '@katecms/core'
 import { relationEntriesApi } from '../../utils/relation'
 import type { RelationEntriesResponse, RelationPickerEntry } from '../../utils/relation'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type PostObjectFieldConfig = Extract<Field, { type: 'post_object' }>
 
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-post-object-field'
+const { tx } = useConfigTranslations()
 
 function entriesFromModel(value: unknown): RelationEntryValue[] {
   const items = Array.isArray(value) ? value : value != null && value !== '' ? [value] : []
@@ -167,7 +169,7 @@ onMounted(async () => {
       search-placeholder="Search entries"
       :selected-opt-clearable="!!field?.allowNull"
       no-results-text="No entries found"
-      :aria-label="field?.label || fieldKey"
+      :aria-label="tx(field?.label) || fieldKey"
     />
   </KateCmsFieldWrapper>
 </template>

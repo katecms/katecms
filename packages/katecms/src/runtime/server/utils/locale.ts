@@ -4,6 +4,7 @@ import { useRuntimeConfig } from '#imports'
 import {
   isAllContentLocales,
   isKnownLocale,
+  isMultilingualLocales,
   splitPublicLocale,
 } from '@katecms/core'
 import type { ResolvedLocales } from '@katecms/core'
@@ -20,7 +21,7 @@ export function getLocalesConfig(): ResolvedLocales {
 
 function requestedLocale(event: H3Event): string {
   const locales = getLocalesConfig()
-  if (!locales.enabled) {
+  if (!isMultilingualLocales(locales)) {
     return locales.default
   }
   const query = getQuery(event)
@@ -54,4 +55,26 @@ export function listLocaleFromRequest(event: H3Event): string | undefined {
 
 export function publicLocaleFromPath(path: string): ReturnType<typeof splitPublicLocale> {
   return splitPublicLocale(path, getLocalesConfig())
+}
+
+/**
+ * Locale stored on an `options` row.
+ * Empty when `katecms.locales` was never configured.
+ * A single configured language stores that language code.
+ * Public reads pass `path`; the admin editor uses the content-locale cookie.
+ */
+export function optionStorageLocaleFromRequest(event: H3Event): string {
+  const locales = getLocalesConfig()
+  if (!locales.enabled) {
+    return ''
+  }
+  if (!isMultilingualLocales(locales)) {
+    return locales.default
+  }
+  const query = getQuery(event)
+  const path = typeof query.path === 'string' ? query.path.trim() : ''
+  if (path) {
+    return publicLocaleFromPath(path).locale
+  }
+  return editorLocaleFromRequest(event)
 }

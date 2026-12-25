@@ -49,6 +49,11 @@ export interface ResolvedLocales {
   available: ResolvedLocale[]
 }
 
+/** True when `locales` lists two or more content languages. */
+export function isMultilingualLocales(locales: ResolvedLocales | null | undefined): boolean {
+  return Boolean(locales?.enabled && locales.available.length >= 2)
+}
+
 const IMPLICIT_LOCALES: ResolvedLocales = {
   enabled: false,
   default: DEFAULT_LOCALE,
@@ -213,7 +218,7 @@ export interface PublicLocalePath {
 /** Split `/ru/blog/post` into locale `ru` and path `/blog/post`. */
 export function splitPublicLocale(path: string, locales: ResolvedLocales): PublicLocalePath {
   const normalized = normalizePublicPath(path)
-  if (!locales.enabled) {
+  if (!isMultilingualLocales(locales)) {
     return { locale: locales.default, path: normalized }
   }
   const segments = normalized.split('/').filter(Boolean)
@@ -232,7 +237,7 @@ export function splitPublicLocale(path: string, locales: ResolvedLocales): Publi
 /** Add the locale prefix except for the default language and single-locale sites. */
 export function prefixPublicPath(path: string, locale: string, locales: ResolvedLocales): string {
   const normalized = normalizePublicPath(path)
-  if (!locales.enabled || locale === locales.default || !isKnownLocale(locales, locale)) {
+  if (!isMultilingualLocales(locales) || locale === locales.default || !isKnownLocale(locales, locale)) {
     return normalized
   }
   if (normalized === '/') {

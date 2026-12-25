@@ -1,4 +1,5 @@
 import { abortNavigation, createError, defineNuxtRouteMiddleware, navigateTo, useRequestFetch, useRuntimeConfig } from '#imports'
+import { isMultilingualLocales } from '@katecms/core'
 import type { AuthState } from '@katecms/core'
 import { parseAuthError } from '../utils/auth-error'
 import { cmsAdminChildPath, cmsRoutePath, isCmsAdminPath } from '../utils/cms-paths'
@@ -46,6 +47,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (user) {
     if (isLogin || isRegister) {
+      return navigateTo(admin)
+    }
+    const translations = cmsAdminChildPath(adminPath, 'translations')
+    if (path === translations && !isMultilingualLocales(paths?.locales)) {
       return navigateTo(admin)
     }
     return

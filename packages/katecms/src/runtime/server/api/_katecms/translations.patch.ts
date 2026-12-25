@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { setStringTranslation } from '@katecms/core'
+import { isMultilingualLocales, setStringTranslation } from '@katecms/core'
 import { getDb } from '../../utils/db'
 import { requireUser } from '../../utils/session'
 import { requirePermission } from '../../utils/permissions'
@@ -23,6 +23,9 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event) as { locale?: unknown, items?: unknown }
   const fallbackLocale = typeof body?.locale === 'string' ? body.locale.trim().toLowerCase() : ''
   const locales = getLocalesConfig()
+  if (!isMultilingualLocales(locales)) {
+    fail(400, 'Content languages are not enabled.')
+  }
   if (!Array.isArray(body?.items)) {
     fail(400, 'Translations are required.')
   }

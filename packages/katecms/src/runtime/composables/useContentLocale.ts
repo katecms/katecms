@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useCookie, useRuntimeConfig } from '#imports'
-import { ALL_CONTENT_LOCALES, isAllContentLocales } from '@katecms/core'
+import { ALL_CONTENT_LOCALES, isAllContentLocales, isMultilingualLocales } from '@katecms/core'
 
 export function useContentLocale() {
   const config = useRuntimeConfig()
@@ -16,6 +16,9 @@ export function useContentLocale() {
     watch: true,
   })
   const locale = computed(() => {
+    if (!isMultilingualLocales(locales.value)) {
+      return locales.value.default
+    }
     const code = cookie.value?.trim().toLowerCase() || locales.value.default
     if (isAllContentLocales(code)) {
       return ALL_CONTENT_LOCALES

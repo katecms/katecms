@@ -118,15 +118,9 @@ export interface CollectionDictionariesTable {
 
 export interface OptionsTable {
   key: string
+  /** Empty when `katecms.locales` was never configured. Otherwise a content locale code. */
+  locale: ColumnType<string, string | undefined, string>
   value: Json | null
-}
-
-export interface OptionTranslationsTable {
-  page: string
-  locale: string
-  status: Generated<CollectionStatus>
-  fields: Json<Record<string, unknown>>
-  published_at: TimestampNullable
 }
 
 export interface MediaTranslationsTable {
@@ -157,7 +151,6 @@ export interface Database {
   dictionaries: DictionariesTable
   collection_dictionaries: CollectionDictionariesTable
   options: OptionsTable
-  option_translations: OptionTranslationsTable
   media_translations: MediaTranslationsTable
   string_translations: StringTranslationsTable
   _katecms_migrations: MigrationsTable

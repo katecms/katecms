@@ -1,3 +1,4 @@
+import { labelSource } from '../config'
 import type { Field, Fields } from '../config'
 import { isMediaItem } from '../media'
 import { isColorArrayValue, isLinkValue } from './values'
@@ -19,7 +20,7 @@ function childKey(prefix: string, name: string): string {
 
 function fieldLabel(field: Field, name: string): string {
   const label = 'label' in field ? field.label : undefined
-  return label?.trim() || name
+  return labelSource(label).trim() || name
 }
 
 function requiredMessage(label: string): string {

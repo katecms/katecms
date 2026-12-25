@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type FieldPresentation = Partial<Pick<
   Extract<Field, { type: 'text' }>,
@@ -16,6 +17,7 @@ withDefaults(defineProps<{
 })
 
 const rootClass = 'katecms-field-label'
+const { tx } = useConfigTranslations()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const rootClass = 'katecms-field-label'
     :class="rootClass"
     :for="tag === 'label' ? htmlFor : undefined"
   >
-    {{ field.label }}
+    {{ tx(field.label) }}
     <span
       v-if="field?.required"
       :class="[`${rootClass}__required`]"

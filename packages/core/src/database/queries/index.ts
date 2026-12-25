@@ -128,19 +128,10 @@ export {
   deleteOption,
   findOption,
   listOptions,
+  listOptionsByKey,
   setOption,
 } from './options'
 export type { Option } from './options'
-export {
-  findOptionTranslation,
-  listOptionTranslations,
-  setOptionTranslation,
-} from './option-translations'
-export type {
-  NewOptionTranslation,
-  OptionTranslation,
-  OptionTranslationUpdate,
-} from './option-translations'
 export {
   findMediaTranslation,
   listMediaTranslations,

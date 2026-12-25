@@ -5,6 +5,7 @@ import {
   findCollectionById,
   findCollectionTranslation,
   isKnownLocale,
+  isMultilingualLocales,
   listCollectionParentOptions,
   listCollectionTranslations,
   loadCollectionSlugPath,
@@ -38,7 +39,7 @@ export default defineEventHandler(async (event): Promise<CollectionEntryResponse
   requirePermission(actor, 'collections', 'update', roles, collectionSlug)
 
   const locales = getLocalesConfig()
-  if (!locales.enabled) {
+  if (!isMultilingualLocales(locales)) {
     fail(400, 'Content languages are not enabled.')
   }
   const body = await readBody<{ locale?: unknown }>(event)

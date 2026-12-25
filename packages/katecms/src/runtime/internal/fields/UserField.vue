@@ -9,6 +9,7 @@ import {
 } from '@katecms/core'
 import type { Field, SelectChoice, SelectModelValue, UserFieldValue } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type UserFieldConfig = Extract<Field, { type: 'user' }>
 
@@ -23,6 +24,7 @@ const model = defineModel<unknown>()
 
 const rootClass = 'katecms-user-field'
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 
 function usersFromModel(value: unknown): UserFieldValue[] {
   const items = Array.isArray(value) ? value : value != null && value !== '' ? [value] : []
@@ -180,7 +182,7 @@ onMounted(async () => {
       :selected-opt-image="showOptionImages"
       :option-icon="showOptionImages"
       :no-results-text="t('No users found')"
-      :aria-label="field?.label || fieldKey"
+      :aria-label="tx(field?.label) || fieldKey"
     />
   </KateCmsFieldWrapper>
 </template>

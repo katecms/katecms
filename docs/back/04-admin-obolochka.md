@@ -23,6 +23,7 @@
 | `admin/dictionaries/index.vue` | `dictionaries/:dictionary` | Термины |
 | `admin/dictionaries/[id].vue` | `.../:id` | Термин |
 | `admin/options/[page].vue` | `options/:page` | Синглтон |
+| `admin/translations.vue` | `translations` | Переводы строк конфига. Пункт меню и маршрут есть, когда в `katecms.locales` два и больше языка |
 | `admin/demo-fields.vue` | `demo-fields` | Стенд виджетов |
 
 Пути собирает `useCmsPaths()` из публичного runtime config. Дополнения добавляют `forms`, `forms/:id`, `entries`, `mail`, `seo` уже после этого списка.

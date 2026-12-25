@@ -1,11 +1,11 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { listOptionTranslations, setOptionTranslation } from '@katecms/core'
-import type { CollectionStatus } from '@katecms/core'
+import { setOption } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { requireUser } from '../../../utils/session'
 import { requirePermission } from '../../../utils/permissions'
 import {
+  listOptionPageLocales,
   optionFlags,
   optionPageFields,
   readFields,
@@ -16,15 +16,13 @@ import {
   toOptionMeta,
 } from '../../../utils/options'
 import type { OptionPageResponse } from '../../../../utils/options'
-import { editorLocaleFromRequest } from '../../../utils/locale'
+import { optionStorageLocaleFromRequest } from '../../../utils/locale'
+
 interface PatchBody {
   fields?: unknown
-  status?: unknown
 }
 
-const STATUSES: readonly CollectionStatus[] = ['published', 'draft', 'trash']
-
-/** Save one options page translation. */
+/** Save one options page for the requested content language. */
 export default defineEventHandler(async (event): Promise<OptionPageResponse> => {
   const actor = await requireUser(event)
   const slug = readOptionPageSlug(getRouterParam(event, 'page'))
@@ -35,30 +33,19 @@ export default defineEventHandler(async (event): Promise<OptionPageResponse> => 
   const body = await readBody<PatchBody>(event)
   const schema = optionPageFields(def.fields)
   const fields = readFields(body?.fields)
-  const status = typeof body?.status === 'string' && STATUSES.includes(body.status as CollectionStatus)
-    ? body.status as CollectionStatus
-    : 'published'
-  if (status === 'published') {
-    requireOptionFields(schema, fields)
-  }
+  requireOptionFields(schema, fields)
 
-  const locale = editorLocaleFromRequest(event)
+  const locale = optionStorageLocaleFromRequest(event)
   const db = getDb()
-  const row = await setOptionTranslation(db, {
-    page: slug,
-    locale,
-    status,
-    fields,
-  })
-  const translations = await listOptionTranslations(db, slug)
+  const row = await setOption(db, slug, fields, locale)
+  const translations = await listOptionPageLocales(db, slug)
   const flags = optionFlags(actor, roles, slug)
 
   return {
     page: toOptionMeta(slug, def),
-    values: resolveOptionValues(schema, row.fields),
-    status: row.status,
+    values: resolveOptionValues(schema, row.value),
     locale,
-    translations: translations.map(item => ({ locale: item.locale, status: item.status })),
+    translations,
     canRead: flags.canRead,
     canUpdate: flags.canUpdate,
   }

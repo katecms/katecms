@@ -13,6 +13,7 @@ import { relationTermsApi } from '../../utils/relation'
 import type { RelationTermsResponse } from '../../utils/relation'
 import { slugify } from '../../utils/slugify'
 import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type DictionaryFieldConfig = Extract<Field, { type: 'dictionary' }>
 type DictionaryFieldType = NonNullable<DictionaryFieldConfig['fieldType']>
@@ -28,6 +29,7 @@ const model = defineModel<unknown>()
 
 const rootClass = 'katecms-dictionary-field'
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 
 function termsFromModel(value: unknown): RelationTermValue[] {
   const items = Array.isArray(value) ? value : value != null && value !== '' ? [value] : []
@@ -275,7 +277,7 @@ onMounted(async () => {
         :search-placeholder="t('Search terms')"
         :selected-opt-clearable="!!field?.allowNull"
         :no-results-text="t('No terms found')"
-        :aria-label="field?.label || fieldKey"
+        :aria-label="tx(field?.label) || fieldKey"
       />
 
       <div

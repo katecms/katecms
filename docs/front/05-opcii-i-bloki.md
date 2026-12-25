@@ -2,7 +2,7 @@
 
 ## Опции
 
-`katecms.options` — синглтоны. Ключ (`site`) равен `options.key` в таблице. Схема полей живёт в конфиге. Значение — один JSON в `options.value`.
+`katecms.options` — синглтоны. Ключ (`site`) равен `options.key` в таблице. Схема полей живёт в конфиге. Значение — JSON в `options.value`. Строка ключуется парой `(key, locale)`. Если `katecms.locales` не задавали, `locale` пустая строка. Если задан один язык, `locale` — его код. Если языков два и больше, `locale` — код языка контента.
 
 Тип страницы: `OptionPageDefinition`.
 

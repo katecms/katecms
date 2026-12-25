@@ -1,6 +1,6 @@
 import { createError, defineEventHandler, getQuery, getRouterParam } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import { findMediaById, findMediaTranslation, mediaTextForLocale } from '@katecms/core'
+import { findMediaById, findMediaTranslation, isMultilingualLocales, mediaTextForLocale } from '@katecms/core'
 import type { MediaItem } from '@katecms/core'
 import { getDb } from '../../../utils/db'
 import { parseMediaId, toClientMediaRow } from '../../../utils/media'
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
   const exact = getQuery(event).exact === '1'
   if (exact) {
     const own = translation
-      ?? ((!locales.enabled || locale === locales.default) ? row : undefined)
+      ?? ((!isMultilingualLocales(locales) || locale === locales.default) ? row : undefined)
     return {
       media: {
         ...media,

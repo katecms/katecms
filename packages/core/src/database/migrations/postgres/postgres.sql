@@ -201,19 +201,10 @@ CREATE INDEX IF NOT EXISTS collection_dictionaries_dictionary_idx
   ON collection_dictionaries (dictionary_id);
 
 CREATE TABLE IF NOT EXISTS options (
-  key      text PRIMARY KEY,
-  value    jsonb
-);
-
-CREATE TABLE IF NOT EXISTS option_translations (
-  page          text NOT NULL,
-  locale        text NOT NULL DEFAULT 'en',
-  status        text NOT NULL DEFAULT 'published' CHECK (status IN ('published', 'draft', 'trash')),
-  fields        jsonb NOT NULL DEFAULT '{}'::jsonb,
-  published_at  timestamptz,
-  PRIMARY KEY (page, locale),
-  CONSTRAINT option_translations_published_at_present
-    CHECK (status <> 'published' OR published_at IS NOT NULL)
+  key      text NOT NULL,
+  locale   text NOT NULL DEFAULT '',
+  value    jsonb,
+  PRIMARY KEY (key, locale)
 );
 
 CREATE TABLE IF NOT EXISTS media_translations (

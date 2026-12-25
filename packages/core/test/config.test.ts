@@ -8,8 +8,11 @@ import {
   isOwner,
   isValidRole,
   mergeKateCmsConfig,
+  isMultilingualLocales,
   resolveKateCmsConfig,
+  resolveLocalesConfig,
   resolveMediaConfig,
+  splitPublicLocale,
   resolveRoles,
   isMimeAllowed,
   collectionPerPage,
@@ -74,6 +77,13 @@ describe('resolveRoles', () => {
     expect(roles.admin?.rights.users).toBe(false)
     expect(roles.reviewer?.label).toBe('Reviewer')
     expect(roles.reviewer?.superuser).toBe(false)
+  })
+
+  it('keeps a translatable custom role label', () => {
+    const { roles } = resolveRoles({
+      seo: { label: { text: 'SEO User', domain: 'demosite' }, rights: { media: ['read'] } },
+    })
+    expect(roles.seo?.label).toEqual({ text: 'SEO User', domain: 'demosite' })
   })
 })
 
@@ -262,6 +272,7 @@ describe('resolveKateCmsConfig', () => {
     expect(resolved.adminLocale).toBe('en')
     expect(resolved.locales.enabled).toBe(false)
     expect(resolved.locales.default).toBe('en')
+    expect(isMultilingualLocales(resolved.locales)).toBe(false)
   })
 
   it('picks the first marked content language', () => {
@@ -276,6 +287,18 @@ describe('resolveKateCmsConfig', () => {
     expect(resolved.adminLocale).toBe('ru')
     expect(resolved.locales.enabled).toBe(true)
     expect(resolved.locales.default).toBe('ru')
+    expect(isMultilingualLocales(resolved.locales)).toBe(true)
+  })
+
+  it('keeps a single configured language without multilingual mode', () => {
+    const { locales } = resolveLocalesConfig([
+      { name: 'English', locale: 'en_US', code: 'en', direction: 'ltr', default: true },
+    ])
+    expect(locales.enabled).toBe(true)
+    expect(locales.default).toBe('en')
+    expect(locales.available).toHaveLength(1)
+    expect(isMultilingualLocales(locales)).toBe(false)
+    expect(splitPublicLocale('/en/blog', locales)).toEqual({ locale: 'en', path: '/en/blog' })
   })
 
   it('resolves form defaults and custom breakpoints', () => {

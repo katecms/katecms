@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { isMultilingualLocales } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { useContentLocale } from '../../composables/useContentLocale'
 
@@ -22,7 +23,7 @@ const missing = computed(() =>
 
 <template>
   <div
-    v-if="locales.enabled && missing.length"
+    v-if="isMultilingualLocales(locales) && missing.length"
     class="katecms-content-locale"
   >
     <KateCmsUiButton

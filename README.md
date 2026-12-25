@@ -211,7 +211,7 @@ export default defineNuxtConfig({
 | `registerPath` | `string` | `'register'` | Registration segment, URL `/${adminPath}/register` |
 | `registration` | `boolean` | `false` | Self-registration. `true` opens it after the first user. `false` keeps it closed; the first account is still created as `owner`. Creating users in the admin does not depend on this flag |
 | `adminLocale` | `string` | `'en'` | Default admin interface language. Two-letter code |
-| `locales` | `LocalesConfig` | omitted | Content languages. Omit for a single-language site with no URL prefix |
+| `locales` | `LocalesConfig` | omitted | Content languages. Omit for a single-language site with no URL prefix. Multilingual mode needs two or more languages |
 | `collections` | `Collections` | `{}` | Entry types. Object key = slug |
 | `dictionaries` | `Dictionaries` | `{}` | Dictionaries. Object key = slug |
 | `blocks` | `Blocks` | `{}` | Block registry. Object key = slug |
@@ -241,7 +241,7 @@ Admin chrome and site content use separate language settings.
 
 `adminLocale` is the default language of the admin interface: menus, buttons, login, and registration. Catalogs exist for `en` and `ru`. Omit the key to keep English. Each signed-in user can pick their own interface language on their profile. The first account (owner) can also pick it on the registration form. Later self-registered users start with `adminLocale` and can change it after login.
 
-`locales` lists the content languages. Each item:
+`locales` lists the content languages. Omit the key for a single-language site. One configured language still stores that language code, and multilingual mode stays off. Two or more languages turn on URL prefixes, the header language switch, entry translations, and **Translations** in the admin. Each item:
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -358,6 +358,8 @@ roles: {
   author: false,
 }
 ```
+
+`label` is a string or a `__()` value. A `__()` label can be translated on the Translations page.
 
 <a id="config-collections"></a>
 ### Collections
@@ -729,7 +731,7 @@ The `fields` map: **key = field name**, `type` is snake_case (`post_object`). Pa
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
-| `label` | `string` | — | Label |
+| `label` | `string` or `__()` | — | Label |
 | `instructions` | `string` | — | Help text |
 | `required` | `boolean` | `false` | On a collection entry the server checks this only when `status: 'published'` |
 | `conditionalLogic` | `Condition[][]` | none | OR groups, AND inside a group |

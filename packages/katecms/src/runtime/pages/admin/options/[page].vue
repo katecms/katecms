@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { $fetch, useHead, useRoute, useRuntimeConfig } from '#imports'
+import { isMultilingualLocales } from '@katecms/core'
 import { parseAuthError } from '../../../utils/auth-error'
 import { optionApi } from '../../../utils/options'
 import type { AdminOptionMeta, OptionPageResponse, PublicOptionNav } from '../../../utils/options'
@@ -23,10 +24,10 @@ const error = ref<string | null>(null)
 const savedNoticeId = ref(0)
 const canRead = ref(false)
 const canUpdate = ref(false)
-const translations = ref<Array<{ locale: string, status: string }>>([])
+const translations = ref<Array<{ locale: string }>>([])
 const { locale: contentLocale, locales, setLocale } = useContentLocale()
 const showTranslationSidebar = computed(() => {
-  if (!locales.value.enabled) {
+  if (!isMultilingualLocales(locales.value)) {
     return false
   }
   const existing = new Set(translations.value.map(item => item.locale))
@@ -115,7 +116,7 @@ async function addOptionTranslation(locale: string) {
   await $fetch(optionApi(pageSlug.value), {
     method: 'PATCH',
     query: { locale },
-    body: { fields: { ...form }, status: 'draft' },
+    body: { fields: { ...form } },
   })
   await load()
 }

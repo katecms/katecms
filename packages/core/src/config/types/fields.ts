@@ -1,5 +1,9 @@
 import type { MediaItem } from '../../media'
+import type { TranslatableText } from '../translate'
 import type { ConditionalLogic } from './conditional-logic'
+
+/** Field caption: a plain string or a `__()` value. */
+export type FieldLabel = string | TranslatableText
 
 /** Choice map: { value: label } */
 export type ChoiceMap = Record<string, string>
@@ -51,7 +55,7 @@ export type SelectModelValue = SelectChoiceValue | SelectChoiceValue[] | '' | nu
 
 /** Base properties shared by all fields. `label` is required. */
 interface BaseField {
-  label?: string
+  label?: FieldLabel
   instructions?: string
   required?: boolean
   conditionalLogic?: ConditionalLogic
@@ -565,7 +569,7 @@ interface MessageField extends BaseField {
 
 interface SeparatorField extends Omit<BaseField, 'label'> {
   type: 'separator'
-  label?: string
+  label?: FieldLabel
 }
 
 /* ============================================================

@@ -148,6 +148,6 @@ fieldsQuery: {
 
 ## `getOptions({ option })`
 
-`option` — slug страницы из `katecms.options`. Ответ: `slug`, `values` (объект полей или `{}`), `pending`, `error`, `refresh`, `option`.
+`option` — slug страницы из `katecms.options`. Язык берётся из текущего публичного пути. Если `katecms.locales` не задавали, читается строка с пустым `locale`. Если задан один язык, читается строка с кодом этого языка. Ответ: `slug`, `values` (объект полей или `{}`), `pending`, `error`, `refresh`, `option`.
 
 Права на чтение опций для этой функции не требуются: страница сайта получает сохранённый JSON. Запись по-прежнему закрыта правом `options` в админке.

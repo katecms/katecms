@@ -5,8 +5,10 @@ import {
   buildSlugPathMap,
   isCollectionPublic,
   isDictionaryPublic,
+  labelSource,
   loadCollectionSlugPath,
 } from '@katecms/core'
+import type { Fields } from '@katecms/core'
 import type { SeoEditorPayload, SeoEntry, SeoImageChoice, SeoSite } from '../../types'
 import { getSeoDb } from './db'
 import { readEntrySeo, readSite, readTermSeo } from './documents'
@@ -43,7 +45,7 @@ function urlsFromValue(value: unknown): string[] {
 }
 
 function imageChoices(
-  fields: Record<string, { type?: string, label?: string }> | undefined,
+  fields: Fields | undefined,
   values: Record<string, unknown>,
 ): SeoImageChoice[] {
   const choices: SeoImageChoice[] = []
@@ -57,7 +59,7 @@ function imageChoices(
         continue
       }
       seen.add(url)
-      choices.push({ label: field.label || key, url })
+      choices.push({ label: labelSource(field.label) || key, url })
     }
   }
   return choices

@@ -12,7 +12,7 @@
 | `registration` | `boolean` | `false` | Саморегистрация после первого пользователя. Первый аккаунт всё равно `owner` |
 | `collections` | `Collections` | `{}` | Типы записей. Ключ объекта = slug = колонка `type` |
 | `dictionaries` | `Dictionaries` | `{}` | Словари. Ключ = slug = колонка `dictionaries.type` |
-| `options` | `OptionPages` | `{}` | Страницы-синглтоны. Ключ = `options.key` |
+| `options` | `OptionPages` | `{}` | Страницы-синглтоны. Ключ = `options.key`; язык в `options.locale` |
 | `blocks` | `Blocks` | `{}` | Реестр определений блоков |
 | `database` | `DatabaseConfig` | SQLite `data/katecms.db` | Подключение |
 | `media` | `MediaConfig` | см. [базу и медиа](07-baza-i-media.md) | Лимиты и пресеты картинок |

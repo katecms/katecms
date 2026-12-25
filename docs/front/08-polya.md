@@ -12,7 +12,7 @@
 
 | Ключ | Тип | Дефолт | Смысл |
 | --- | --- | --- | --- |
-| `label` | `string` | — | Подпись |
+| `label` | `string` или `__()` | — | Подпись |
 | `instructions` | `string` | — | Подсказка под полем |
 | `required` | `boolean` | `false` | У записи коллекции сервер проверяет только при `status: 'published'` |
 | `conditionalLogic` | `Condition[][]` | нет | Внешний массив — OR, внутренний — AND |

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from '#imports'
-import { ALL_CONTENT_LOCALES } from '@katecms/core'
+import { ALL_CONTENT_LOCALES, isMultilingualLocales } from '@katecms/core'
 import type { SelectChoice, SelectModelValue } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { useCmsPaths } from '../../composables/useCmsPaths'
@@ -59,7 +59,7 @@ const selected = computed({
 
 <template>
   <div
-    v-if="locales.enabled"
+    v-if="isMultilingualLocales(locales)"
     class="katecms-locale-switch"
   >
     <KateCmsUiSelect

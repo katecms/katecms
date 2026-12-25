@@ -347,6 +347,15 @@ describe('validateRequiredFields', () => {
     )
   })
 
+  it('uses the source text of a translatable required label', () => {
+    const issues = validateRequiredFields({
+      title: { type: 'text', label: { text: 'Site title', domain: 'demosite' }, required: true },
+    }, { title: '' })
+    expect(issues).toEqual([
+      { key: 'title', label: 'Site title', message: 'Site title is required.' },
+    ])
+  })
+
   it('walks groups, tabs, and repeater rows with admin field-keys', () => {
     const fields: Fields = {
       meta: {

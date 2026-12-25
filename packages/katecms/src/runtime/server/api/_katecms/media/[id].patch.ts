@@ -3,6 +3,7 @@ import { useRuntimeConfig } from '#imports'
 import {
   findMediaById,
   findMediaTranslation,
+  isMultilingualLocales,
   setMediaTranslation,
   updateMedia,
 } from '@katecms/core'
@@ -64,7 +65,7 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
       alt: patch.alt !== undefined ? patch.alt : (existing?.alt ?? current.alt),
       caption: patch.caption !== undefined ? patch.caption : (existing?.caption ?? current.caption),
     })
-    if (!locales.enabled || locale === locales.default) {
+    if (!isMultilingualLocales(locales) || locale === locales.default) {
       await updateMedia(db, id, patch)
     }
     const updated = await findMediaById(db, id)
@@ -74,7 +75,7 @@ export default defineEventHandler(async (event): Promise<{ media: MediaItem }> =
     const media = await toClientMediaRow(updated)
     const translation = await findMediaTranslation(db, id, locale)
     const own = translation
-      ?? ((!locales.enabled || locale === locales.default) ? updated : undefined)
+      ?? ((!isMultilingualLocales(locales) || locale === locales.default) ? updated : undefined)
     return {
       media: {
         ...media,

@@ -144,7 +144,7 @@ const resolved = resolveKateCmsConfig(config)
 <a id="options-config"></a>
 ### Опции
 
-Ключ карты — slug страницы (`site`), он же `options.key`. Это синглтон: схема полей в конфиге, значения — JSON в `options.value`.
+Ключ карты — slug страницы (`site`), он же `options.key`. Это синглтон: схема полей в конфиге, значения — JSON в `options.value`. PK таблицы — `(key, locale)`. Пока `locales` не задавали, `locale` пустая. Один заданный язык пишется своим кодом.
 
 | Поле | Смысл |
 |---|---|
@@ -790,15 +790,17 @@ await setCollectionDictionaries(db, page.id, []) // снять все
 <a id="queries-options"></a>
 ### Запросы: options
 
-Ключ-значение сайта. `value` — любой JSON, включая примитивы. Схема полей админки в БД не хранится: ключ страницы — slug из конфига.
+Ключ-значение сайта. PK `(key, locale)`. `value` — любой JSON, включая примитивы. Схема полей админки в БД не хранится: ключ страницы — slug из конфига. Третий аргумент `locale` по умолчанию `''`.
 
 `setOption` — upsert.
 
 ```ts
 await setOption(db, 'site', { title: 'Mirai', description: 'CMS' })
+await setOption(db, 'site', { title: 'Kate' }, 'ru')
 await setOption(db, 'maintenance', false)
 
 const site = await findOption(db, 'site')
+const siteRu = await findOption(db, 'site', 'ru')
 const all = await listOptions(db)
 await deleteOption(db, 'maintenance')
 ```

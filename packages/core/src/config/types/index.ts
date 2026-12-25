@@ -30,6 +30,7 @@ export type {
   ColorArrayValue,
   ColorPickerValue,
   Field,
+  FieldLabel,
   Fields,
   FlexibleLayout,
   ImageChoice,

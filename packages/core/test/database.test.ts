@@ -264,17 +264,34 @@ describe('database layer', () => {
     }
   })
 
+  it('creates options with a composite key and locale', async () => {
+    const sqlite = new BetterSqlite(':memory:')
+    try {
+      await migrateSqlite({ database: sqlite })
+      const columns = sqlite.prepare('PRAGMA table_info(options)').all() as Array<{ name: string }>
+      expect(columns.map(column => column.name)).toEqual(['key', 'locale', 'value'])
+      const leftover = sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'option_translations'`).all()
+      expect(leftover).toEqual([])
+    }
+    finally {
+      sqlite.close()
+    }
+  })
+
   it('round-trips JSON primitives on SQLite', async () => {
     const { db, close } = await memoryDb()
     try {
-      expect(await setOption(db, 'flag', false)).toMatchObject({ value: false })
+      expect(await setOption(db, 'flag', false)).toMatchObject({ key: 'flag', locale: '', value: false })
       expect(await setOption(db, 'count', 42)).toMatchObject({ value: 42 })
       expect(await setOption(db, 'title', 'Mirai')).toMatchObject({ value: 'Mirai' })
       expect(await setOption(db, 'site', { name: 'Mirai' })).toMatchObject({ value: { name: 'Mirai' } })
-      expect(await findOption(db, 'site')).toMatchObject({ key: 'site', value: { name: 'Mirai' } })
+      expect(await findOption(db, 'site')).toMatchObject({ key: 'site', locale: '', value: { name: 'Mirai' } })
       expect(await setOption(db, 'site', { name: 'CMS' })).toMatchObject({ value: { name: 'CMS' } })
+      expect(await setOption(db, 'site', { name: 'Kate' }, 'ru')).toMatchObject({ locale: 'ru', value: { name: 'Kate' } })
+      expect(await findOption(db, 'site', 'ru')).toMatchObject({ locale: 'ru', value: { name: 'Kate' } })
+      expect(await findOption(db, 'site')).toMatchObject({ locale: '', value: { name: 'CMS' } })
       const listed = await listOptions(db)
-      expect(listed.map(row => row.key)).toEqual(['count', 'flag', 'site', 'title'])
+      expect(listed.map(row => `${row.key}:${row.locale}`)).toEqual(['count:', 'flag:', 'site:', 'site:ru', 'title:'])
       expect(await deleteOption(db, 'title')).toBe(true)
       expect(await findOption(db, 'title')).toBeUndefined()
     }

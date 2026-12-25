@@ -1,3 +1,5 @@
+import type { TranslatableText } from '../translate'
+
 /**
  * Role & permission configuration.
  *
@@ -52,8 +54,8 @@ export interface RoleRights {
 
 /** A single role definition. */
 export interface Role {
-  /** Human-readable label shown in the admin UI. */
-  label: string
+  /** Human-readable label shown in the admin UI, or a `__()` value. */
+  label: string | TranslatableText
   /** Capabilities granted to the role. Omitted resources grant no access. */
   rights?: RoleRights
 }
@@ -89,7 +91,7 @@ export interface ResolvedRoleRights {
  */
 export interface ResolvedRole {
   slug: string
-  label: string
+  label: string | TranslatableText
   /** When true the role bypasses all checks (the `owner` superuser). */
   superuser: boolean
   rights: ResolvedRoleRights

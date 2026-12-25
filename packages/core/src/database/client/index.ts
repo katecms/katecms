@@ -9,7 +9,6 @@ export type {
   MediaTable,
   MigrationsTable,
   MediaTranslationsTable,
-  OptionTranslationsTable,
   StringTranslationsTable,
   OptionsTable,
   UsersTable,

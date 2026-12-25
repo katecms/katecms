@@ -4,6 +4,7 @@ import { pageLinkUrl } from '@katecms/core'
 import type { Field, SelectChoice, SelectModelValue } from '@katecms/core'
 import { relationEntriesApi } from '../../utils/relation'
 import type { RelationArchiveOption, RelationEntriesResponse, RelationPickerEntry } from '../../utils/relation'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type PageLinkFieldConfig = Extract<Field, { type: 'page_link' }>
 
@@ -23,6 +24,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<unknown>()
 
 const rootClass = 'katecms-page-link-field'
+const { tx } = useConfigTranslations()
 const options = ref<LinkOption[]>([])
 const loading = ref(false)
 const loadError = ref<string | null>(null)
@@ -166,7 +168,7 @@ onMounted(async () => {
       search-placeholder="Search links"
       :selected-opt-clearable="!!field?.allowNull"
       no-results-text="No links found"
-      :aria-label="field?.label || fieldKey"
+      :aria-label="tx(field?.label) || fieldKey"
     />
   </KateCmsFieldWrapper>
 </template>

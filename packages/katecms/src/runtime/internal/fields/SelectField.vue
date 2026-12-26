@@ -74,7 +74,7 @@ const selected = computed<SelectChoiceValue | SelectChoiceValue[] | ''>({
 const selectChoices = computed(() => props.field?.choices ?? [])
 
 const placeholder = computed(() => {
-  if (props.field?.placeholder) return props.field.placeholder
+  if (props.field?.placeholder) return tx(props.field.placeholder)
   if (props.field?.allowNull && !props.field?.multiple) return '— Select —'
   return ''
 })

@@ -1,4 +1,4 @@
-import type { Field, Fields } from '../config'
+import { isTranslatableText, type Field, type Fields } from '../config'
 import { isLayoutOnlyFieldType } from './layout'
 
 type PanelContainerField = Extract<Field, { type: 'tab' | 'accordion' }>
@@ -6,6 +6,11 @@ type GroupFieldConfig = Extract<Field, { type: 'group' }>
 
 function isPanelContainerField(field: Field): field is PanelContainerField {
   return field.type === 'tab' || field.type === 'accordion'
+}
+
+/** Stored form value for a field default. `__()` becomes its source text. */
+export function resolveFieldDefaultValue(value: unknown): unknown {
+  return isTranslatableText(value) ? value.text : value
 }
 
 /** Default value for a nested field (mirrors group/repeater seeding). */
@@ -23,7 +28,7 @@ export function createFieldDefault(field: Field): unknown {
     return field.multiple ? [] : field.allowNull ? null : undefined
   }
   if ('defaultValue' in field) {
-    return field.defaultValue
+    return resolveFieldDefaultValue(field.defaultValue)
   }
   return undefined
 }
@@ -155,7 +160,7 @@ export function buildFormValues(fields: Fields): Record<string, unknown> {
       continue
     }
     if ('defaultValue' in field) {
-      result[key] = field.defaultValue
+      result[key] = resolveFieldDefaultValue(field.defaultValue)
     }
     else if (field.type === 'group') {
       result[key] = createGroupDefaults(field)

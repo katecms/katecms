@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type TextareaFieldConfig = Extract<Field, { type: 'textarea' }>
 
@@ -11,6 +12,7 @@ withDefaults(defineProps<{
 })
 
 const model = defineModel<string>()
+const { tx } = useConfigTranslations()
 
 const rootClass = 'katecms-textarea-field'
 </script>
@@ -26,7 +28,7 @@ const rootClass = 'katecms-textarea-field'
       :class="rootClass"
       :name="fieldKey"
       :rows="field?.rows ?? 8"
-      :placeholder="field?.placeholder || undefined"
+      :placeholder="tx(field?.placeholder) || undefined"
       :required="!!field?.required"
       :maxlength="field?.maxLength || undefined"
     />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type AddonField = Partial<Pick<
   Extract<Field, { type: 'text' }>,
@@ -15,6 +16,7 @@ withDefaults(defineProps<{
 })
 
 const rootClass = 'katecms-field-addon'
+const { tx } = useConfigTranslations()
 </script>
 
 <template>
@@ -25,7 +27,7 @@ const rootClass = 'katecms-field-addon'
       `${rootClass}--${position}`,
     ]"
   >
-    {{ field[position] }}
+    {{ tx(field[position]) }}
   </div>
 </template>
 

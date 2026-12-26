@@ -8,6 +8,7 @@ import {
   formatDate,
   isLayoutOnlyFieldType,
   isVisible,
+  resolveFieldDefaultValue,
   parseDate,
   validateRequiredFields,
 } from '@katecms/core'
@@ -395,7 +396,7 @@ function restoreFieldValue(key: string, field: Field) {
     values[key] = key in hiddenCache
       ? hiddenCache[key]
       : 'defaultValue' in field
-        ? field.defaultValue
+        ? resolveFieldDefaultValue(field.defaultValue)
         : field.type === 'group'
           ? undefined
           : field.type === 'repeater' || field.type === 'flexible_content' || field.type === 'gallery'

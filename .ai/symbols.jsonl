@@ -904,6 +904,7 @@
 {"n":"ResolveEntryResponse","k":"iface","p":"packages/katecms/src/runtime/utils/collections.ts"}
 {"n":"resolveExtension","k":"fn","p":"packages/core/src/media/filename.ts"}
 {"n":"resolveField","k":"fn","p":"packages/katecms/src/runtime/utils/helpers.ts"}
+{"n":"resolveFieldDefaultValue","k":"fn","p":"packages/core/src/fields/defaults.ts"}
 {"n":"resolveFormConfig","k":"fn","p":"packages/core/src/config/resolve-form.ts"}
 {"n":"ResolveFormResult","k":"iface","p":"packages/core/src/config/resolve-form.ts"}
 {"n":"resolveKateCmsConfig","k":"fn","p":"packages/core/src/config/resolve.ts"}

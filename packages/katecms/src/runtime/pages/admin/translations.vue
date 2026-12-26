@@ -13,6 +13,7 @@ const { t } = useAdminI18n()
 const { locales } = useContentLocale()
 const { refresh: refreshCatalog } = useConfigTranslations()
 const paths = useCmsPaths()
+const rootClass = 'katecms-translations'
 
 useHead({ title: () => t('Translations') })
 
@@ -105,7 +106,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="katecms-translations">
+  <div :class="rootClass">
     <KateCmsAdminHeader :title="t('Translations')">
       <KateCmsUiButton
         tag="button"
@@ -132,7 +133,7 @@ onMounted(() => {
     />
     <KateCmsUiNotice
       v-else-if="saved"
-      placement="static"
+      placement="fixed"
       variant="success"
       :message="t('Translations saved.')"
       @close="saved = false"
@@ -145,98 +146,125 @@ onMounted(() => {
       :closable="false"
     />
 
-    <section
-      v-for="group in groups"
-      :key="group.domain"
-      class="katecms-translations__group"
-    >
-      <h2>{{ group.domain }}</h2>
+    <div :class="`${rootClass}__wrap`">
       <div
-        class="katecms-translations__table"
-        role="table"
-        :aria-label="group.domain"
+        v-for="group in groups"
+        :key="group.domain"
+        :class="`${rootClass}__group`"
       >
-        <div
-          class="katecms-translations__row katecms-translations__row--head"
-          role="row"
-        >
-          <span role="columnheader">{{ t('Source') }}</span>
-          <span
-            v-for="language in languages"
-            :key="language.code"
-            role="columnheader"
-          >
-            {{ language.name }}
-          </span>
+        <div :class="`${rootClass}__title`">
+          {{ group.domain }}
         </div>
         <div
-          v-for="item in group.items"
-          :key="draftKey('source', item)"
-          class="katecms-translations__row"
-          role="row"
+          :class="`${rootClass}__table`"
+          role="table"
+          :aria-label="group.domain"
         >
-          <span role="cell">{{ item.text }}</span>
           <div
-            v-for="language in languages"
-            :key="`${language.code}-${draftKey(language.code, item)}`"
-            role="cell"
+            :class="[`${rootClass}__row`, `${rootClass}__row--head`]"
+            role="row"
           >
-            <KateCmsInputControl
-              v-model="drafts[draftKey(language.code, item)]"
-              :field-key="`translation-${language.code}-${group.domain}-${item.text}`"
-              :field="{ placeholder: item.text }"
-            />
+            <span role="columnheader">{{ t('Source') }}</span>
+            <span
+              v-for="language in languages"
+              :key="language.code"
+              role="columnheader"
+            >
+              {{ language.name }}
+            </span>
+          </div>
+          <div
+            v-for="item in group.items"
+            :key="draftKey('source', item)"
+            :class="`${rootClass}__row`"
+            role="row"
+          >
+            <span role="cell">{{ item.text }}</span>
+            <div
+              v-for="language in languages"
+              :key="`${language.code}-${draftKey(language.code, item)}`"
+              role="cell"
+            >
+              <KateCmsInputControl
+                v-model="drafts[draftKey(language.code, item)]"
+                :field-key="`translation-${language.code}-${group.domain}-${item.text}`"
+                :field="{ placeholder: item.text }"
+              />
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 @use "../../assets/styles" as *;
 
-.katecms-translations {
-  display: flex;
-  flex-direction: column;
-  gap: math-rem(16);
-  padding: math-rem(8);
+$root: '.katecms-translations';
 
-  &__group {
+@include katecms-wrapper {
+  #{$root} {
     display: flex;
     flex-direction: column;
-    gap: math-rem(8);
-  }
+    gap: math-rem(16);
+    padding: 0 math-rem(8);
+    min-height: 0;
+    overflow: hidden;
 
-  &__table {
-    display: flex;
-    flex-direction: column;
-    overflow-x: auto;
-    background: $color-surface;
-    border: 1px solid $color-border;
-    border-radius: $border-radius;
-  }
-
-  &__row {
-    display: grid;
-    grid-template-columns: minmax(8rem, 14rem) repeat(v-bind('languages.length'), minmax(12rem, 1fr));
-    gap: math-rem(12);
-    align-items: center;
-    min-width: min-content;
-    padding: math-rem(10) math-rem(14);
-    border-bottom: 1px solid $color-border;
-
-    &:last-child {
-      border-bottom: none;
+    &__title {
+      font-size: math-rem(18);
+      margin-block-end: math-rem(5);
+      font-weight: 600;
     }
 
-    &--head {
-      background: $color-bg;
-      font-size: math-rem(12);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: $color-muted;
+    &__wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-block-end: math-rem(8);
+      display: flex;
+      flex-direction: column;
+      gap: math-rem(16);
+    }
+
+    &__group {
+      display: flex;
+      flex-direction: column;
+      gap: math-rem(8);
+    }
+
+    &__table {
+      display: flex;
+      flex-direction: column;
+      overflow-x: auto;
+      background: $color-surface;
+      border: 1px solid $color-border;
+      border-radius: $border-radius;
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: minmax(8rem, 14rem) repeat(v-bind('languages.length'), minmax(12rem, 1fr));
+      gap: math-rem(12);
+      align-items: center;
+      min-width: min-content;
+      padding: math-rem(10) math-rem(14);
+      border-bottom: 1px solid $color-border;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &--head {
+        background: $color-bg;
+        font-size: math-rem(12);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: $color-muted;
+      }
     }
   }
 }

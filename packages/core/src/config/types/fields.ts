@@ -2,7 +2,7 @@ import type { MediaItem } from '../../media'
 import type { TranslatableText } from '../translate'
 import type { ConditionalLogic } from './conditional-logic'
 
-/** Field caption: a plain string or a `__()` value. */
+/** Field copy: a plain string or a `__()` value. */
 export type FieldLabel = string | TranslatableText
 
 /** Choice map: { value: label } */
@@ -69,20 +69,20 @@ interface BaseField {
 
 interface TextField extends BaseField {
   type: 'text'
-  defaultValue?: string
+  defaultValue?: FieldLabel
   maxLength?: number
-  placeholder?: string
-  prepend?: string
-  append?: string
+  placeholder?: FieldLabel
+  prepend?: FieldLabel
+  append?: FieldLabel
   indexed?: boolean
 }
 
 interface TextareaField extends BaseField {
   type: 'textarea'
-  defaultValue?: string
+  defaultValue?: FieldLabel
   maxLength?: number
   rows?: number
-  placeholder?: string
+  placeholder?: FieldLabel
   /** Newline handling */
   newLines?: 'autop' | 'br' | '' // default: ''
   indexed?: boolean
@@ -94,9 +94,9 @@ interface NumberField extends BaseField {
   min?: number
   max?: number
   step?: number
-  placeholder?: string
-  prepend?: string
-  append?: string
+  placeholder?: FieldLabel
+  prepend?: FieldLabel
+  append?: FieldLabel
   indexed?: boolean
 }
 
@@ -106,32 +106,32 @@ interface RangeField extends BaseField {
   min?: number
   max?: number
   step?: number
-  prepend?: string
-  append?: string
+  prepend?: FieldLabel
+  append?: FieldLabel
   indexed?: boolean
 }
 
 interface EmailField extends BaseField {
   type: 'email'
-  defaultValue?: string
-  placeholder?: string
-  prepend?: string
-  append?: string
+  defaultValue?: FieldLabel
+  placeholder?: FieldLabel
+  prepend?: FieldLabel
+  append?: FieldLabel
   indexed?: boolean
 }
 
 interface UrlField extends BaseField {
   type: 'url'
-  defaultValue?: string
-  placeholder?: string
+  defaultValue?: FieldLabel
+  placeholder?: FieldLabel
   indexed?: boolean
 }
 
 interface PasswordField extends BaseField {
   type: 'password'
-  placeholder?: string
-  prepend?: string
-  append?: string
+  placeholder?: FieldLabel
+  prepend?: FieldLabel
+  append?: FieldLabel
 }
 
 /* ============================================================
@@ -140,7 +140,7 @@ interface PasswordField extends BaseField {
 
 interface WysiwygField extends BaseField {
   type: 'wysiwyg'
-  defaultValue?: string
+  defaultValue?: FieldLabel
   tabs?: 'all' | 'visual' | 'text'
   /** `full` (default) — all tools; `basic` — reduced set */
   toolbar?: 'full' | 'basic'
@@ -153,7 +153,7 @@ interface WysiwygField extends BaseField {
 
 interface OembedField extends BaseField {
   type: 'oembed'
-  defaultValue?: string
+  defaultValue?: FieldLabel
   width?: number
   height?: number
 }
@@ -207,7 +207,7 @@ export interface SelectField extends BaseField {
   defaultValue?: string | number | Array<string | number>
   allowNull?: boolean
   multiple?: boolean
-  placeholder?: string
+  placeholder?: FieldLabel
   returnFormat?: ChoiceReturnFormat
   allowCustomChoices?: boolean
   customChoiceButtonText?: string

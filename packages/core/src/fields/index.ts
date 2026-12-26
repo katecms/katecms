@@ -55,6 +55,7 @@ export {
   createGroupDefaults,
   ensureGroupDefaults,
   buildFormValues,
+  resolveFieldDefaultValue,
 } from './defaults'
 export {
   formatRequiredFieldsError,

@@ -132,6 +132,14 @@ describe('buildFormValues', () => {
     expect(values.excerpt).toBe('ex')
   })
 
+  it('unwraps a translatable defaultValue to its source text', () => {
+    const values = buildFormValues({
+      title: text({ defaultValue: { text: 'Hello', domain: 'demo' } }),
+    })
+    expect(values.title).toBe('Hello')
+    expect(createFieldDefault(text({ defaultValue: { text: 'Hello', domain: 'demo' } }))).toBe('Hello')
+  })
+
   it('does not store layout-only field keys', () => {
     expect(isLayoutOnlyFieldType('tab')).toBe(true)
     expect(createFieldDefault({ type: 'separator', label: 'Line' })).toBeUndefined()

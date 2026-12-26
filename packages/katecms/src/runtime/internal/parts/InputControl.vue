@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type ControlField = Partial<Pick<
   Extract<Field, { type: 'text' }>,
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string | number | null>()
 
 const rootClass = 'katecms-input-control'
+const { tx } = useConfigTranslations()
 
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
@@ -40,7 +42,7 @@ function onInput(event: Event) {
       :value="model"
       :type="type"
       :name="fieldKey"
-      :placeholder="field?.placeholder || undefined"
+      :placeholder="tx(field?.placeholder) || undefined"
       :required="!!field?.required"
       :class="[
         `${rootClass}__input`,

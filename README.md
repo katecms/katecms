@@ -1068,9 +1068,9 @@ starts_at: {
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | Initial value |
-| `placeholder` | `string` | Placeholder |
-| `prepend` / `append` | `string` | Text on the left / right |
+| `defaultValue` | `string` or `__()` | Initial value |
+| `placeholder` | `string` or `__()` | Placeholder |
+| `prepend` / `append` | `string` or `__()` | Text on the left / right |
 | `indexed` | `boolean` | Postgres index |
 
 ```ts
@@ -1264,8 +1264,8 @@ btn: { type: 'link', label: 'Button', returnFormat: 'array' }
 |---|---|---|
 | `defaultValue` | `number` | Initial value |
 | `min` / `max` / `step` | `number` | Bounds and step |
-| `placeholder` | `string` | Placeholder |
-| `prepend` / `append` | `string` | Left / right |
+| `placeholder` | `string` or `__()` | Placeholder |
+| `prepend` / `append` | `string` or `__()` | Left / right |
 | `indexed` | `boolean` | Postgres index (`numeric`) |
 
 ```ts
@@ -1289,7 +1289,7 @@ Embed URL (YouTube and similar). Stored as a URL string.
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | URL |
+| `defaultValue` | `string` or `__()` | URL |
 | `width` / `height` | `number` | `maxwidth` / `maxheight` of the request |
 
 ```ts
@@ -1332,8 +1332,8 @@ An entry field, not the CMS user password. The type has no `indexed` or `default
 
 | Option | Type | Meaning |
 |---|---|---|
-| `placeholder` | `string` | Placeholder |
-| `prepend` / `append` | `string` | Left / right |
+| `placeholder` | `string` or `__()` | Placeholder |
+| `prepend` / `append` | `string` or `__()` | Left / right |
 
 ```ts
 secret: { type: 'password', label: 'Secret', placeholder: 'Password' }
@@ -1374,7 +1374,7 @@ align: {
 |---|---|---|
 | `defaultValue` | `number` | Initial value |
 | `min` / `max` / `step` | `number` | Bounds and step |
-| `prepend` / `append` | `string` | Labels |
+| `prepend` / `append` | `string` or `__()` | Labels |
 | `indexed` | `boolean` | Postgres index (`numeric`) |
 
 ```ts
@@ -1426,7 +1426,7 @@ items: {
 | `defaultValue` | `string \| number \| Array<string \| number>` | Initial choice |
 | `allowNull` | `boolean` | Clear |
 | `multiple` | `boolean` | Several |
-| `placeholder` | `string` | Placeholder |
+| `placeholder` | `string` or `__()` | Placeholder |
 | `returnFormat` | `'value' \| 'label' \| 'array'` | Format |
 | `allowCustomChoices` | `boolean` | Custom choices |
 | `customChoiceButtonText` | `string` | Button text (default `'Add'`) |
@@ -1497,10 +1497,10 @@ meta: {
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | Initial value |
+| `defaultValue` | `string` or `__()` | Initial value |
 | `maxLength` | `number` | Maximum characters |
-| `placeholder` | `string` | Placeholder |
-| `prepend` / `append` | `string` | Left / right |
+| `placeholder` | `string` or `__()` | Placeholder |
+| `prepend` / `append` | `string` or `__()` | Left / right |
 | `indexed` | `boolean` | Postgres index |
 
 ```ts
@@ -1519,10 +1519,10 @@ headline: {
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | Initial value |
+| `defaultValue` | `string` or `__()` | Initial value |
 | `maxLength` | `number` | Maximum characters |
 | `rows` | `number` | Height |
-| `placeholder` | `string` | Placeholder |
+| `placeholder` | `string` or `__()` | Placeholder |
 | `newLines` | `'autop' \| 'br' \| ''` | Line breaks on output. Default `''`. The form stores raw text |
 | `indexed` | `boolean` | Postgres index |
 
@@ -1581,8 +1581,8 @@ A URL string. For title and target, see [LinkField](#LinkField).
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | Initial value |
-| `placeholder` | `string` | Placeholder |
+| `defaultValue` | `string` or `__()` | Initial value |
+| `placeholder` | `string` or `__()` | Placeholder |
 | `indexed` | `boolean` | Postgres index |
 
 ```ts
@@ -1619,7 +1619,7 @@ TipTap. Stored as HTML.
 
 | Option | Type | Meaning |
 |---|---|---|
-| `defaultValue` | `string` | HTML |
+| `defaultValue` | `string` or `__()` | HTML |
 | `tabs` | `'all' \| 'visual' \| 'text'` | In the UI, no value means `'all'` |
 | `toolbar` | `'full' \| 'basic'` | In the UI, anything other than `'basic'` means the full set |
 | `mediaUpload` | `boolean` | Present on the type. The component does not read it |

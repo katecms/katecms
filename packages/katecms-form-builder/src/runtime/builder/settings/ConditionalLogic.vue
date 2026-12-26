@@ -546,7 +546,7 @@ $root: '.katecms-form-conditions';
     width: 100%;
     color: $color-muted;
     font-size: math-rem(16);
-    margin-bottom: math-rem(12);
+    margin-block-end: math-rem(12);
   }
 
   &__card {
@@ -556,7 +556,7 @@ $root: '.katecms-form-conditions';
     padding: math-rem(12);
     border: 1px solid $color-border;
     border-radius: $border-radius;
-    margin-bottom: math-rem(12);
+    margin-block-end: math-rem(12);
   }
 
   &__head {
@@ -583,7 +583,7 @@ $root: '.katecms-form-conditions';
   }
 
   &__word {
-    padding-bottom: math-rem(8);
+    padding-block-end: math-rem(8);
   }
 
   &__rule {

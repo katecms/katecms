@@ -1299,7 +1299,9 @@ $root: '.katecms-admin-demo';
         font-size: math-rem(13);
         color: $color-muted;
 
-        margin: math-rem(4) 0 0;
+        margin-block-start: math-rem(4);
+        margin-inline: 0;
+        margin-block-end: 0;
       }
 
       display: flex;
@@ -1332,13 +1334,13 @@ $root: '.katecms-admin-demo';
       display: flex;
       flex-wrap: wrap;
       row-gap: math-rem(16);
-      margin-left: math-rem(-8);
-      margin-right: math-rem(-8);
+      margin-inline-start: math-rem(-8);
+      margin-inline-end: math-rem(-8);
     }
 
     &__field {
-      padding-left: math-rem(8);
-      padding-right: math-rem(8);
+      padding-inline-start: math-rem(8);
+      padding-inline-end: math-rem(8);
       width: 100%;
     }
 

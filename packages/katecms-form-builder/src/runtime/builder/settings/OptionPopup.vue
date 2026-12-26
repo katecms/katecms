@@ -118,7 +118,8 @@ $root: '.katecms-option-popup';
     align-items: center;
     justify-content: space-between;
     gap: math-rem(12);
-    padding: math-rem(14) math-rem(16);
+    padding-block: math-rem(14);
+    padding-inline: math-rem(16);
     border-bottom: 1px solid $color-border;
   }
 

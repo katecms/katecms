@@ -389,7 +389,8 @@ $root: '.katecms-media-modal';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: math-rem(14) math-rem(16);
+      padding-block: math-rem(14);
+      padding-inline: math-rem(16);
       border-bottom: 1px solid $color-border;
     }
 
@@ -407,7 +408,8 @@ $root: '.katecms-media-modal';
       display: flex;
       justify-content: flex-end;
       gap: math-rem(8);
-      padding: math-rem(14) math-rem(16);
+      padding-block: math-rem(14);
+      padding-inline: math-rem(16);
       border-top: 1px solid $color-border;
     }
   }
@@ -415,7 +417,8 @@ $root: '.katecms-media-modal';
   &__filters {
     position: relative;
     z-index: 2;
-    padding: math-rem(12) math-rem(16);
+    padding-block: math-rem(12);
+    padding-inline: math-rem(16);
     border-bottom: 1px solid $color-border;
   }
 
@@ -515,7 +518,8 @@ $root: '.katecms-media-modal';
 
   &__error {
     margin: 0;
-    padding: math-rem(12) math-rem(16);
+    padding-block: math-rem(12);
+    padding-inline: math-rem(16);
     color: $color-danger;
   }
 }

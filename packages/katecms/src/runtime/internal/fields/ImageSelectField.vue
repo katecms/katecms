@@ -198,7 +198,8 @@ $root: '.katecms-image-select-field';
 
   &__label {
     flex: 0 0 auto;
-    padding: math-rem(5) math-rem(8);
+    padding-block: math-rem(5);
+    padding-inline: math-rem(8);
     text-align: center;
     font-size: math-rem(12);
     line-height: 1.2;

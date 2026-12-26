@@ -248,7 +248,8 @@ $root: '.katecms-menu';
     }
 
     &__heading {
-      padding: math-rem(4) math-rem(10);
+      padding-block: math-rem(4);
+      padding-inline: math-rem(10);
       font-size: math-rem(11);
       font-weight: 600;
       letter-spacing: 0.04em;
@@ -260,7 +261,8 @@ $root: '.katecms-menu';
       display: flex;
       align-items: center;
       gap: math-rem(8);
-      padding: math-rem(8) math-rem(10);
+      padding-block: math-rem(8);
+      padding-inline: math-rem(10);
       border-radius: $border-radius-inter;
       color: $color-ink;
       text-decoration: none;

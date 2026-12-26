@@ -77,11 +77,11 @@ $root: '.katecms-input-control';
     }
 
     :deep(.katecms-field-addon--prepend) {
-      margin-right: math-rem(10);
+      margin-inline-end: math-rem(10);
     }
 
     :deep(.katecms-field-addon--append) {
-      margin-left: math-rem(10);
+      margin-inline-start: math-rem(10);
     }
   }
 
@@ -89,7 +89,8 @@ $root: '.katecms-input-control';
     height: math-rem(38);
     border: 1px solid $color-border;
     border-radius: $border-radius;
-    padding: 0 math-rem(10);
+    padding-block: 0;
+    padding-inline: math-rem(10);
     color: $color-ink;
     background-color: $color-surface;
     font-size: math-rem(14);
@@ -141,7 +142,9 @@ $root: '.katecms-input-control';
       border: 0;
       border-radius: 0;
       align-self: flex-end;
-      margin: math-rem(24) 0 0;
+      margin-block-start: math-rem(24);
+      margin-inline: 0;
+      margin-block-end: 0;
 
       &:focus {
         outline: none;
@@ -154,7 +157,7 @@ $root: '.katecms-input-control';
       &::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
-        margin-top: calc((#{$track-h} - #{$thumb-size}) / 2);
+        margin-block-start: calc((#{$track-h} - #{$thumb-size}) / 2);
 
         @include range-thumb;
       }

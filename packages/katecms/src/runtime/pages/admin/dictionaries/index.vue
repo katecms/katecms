@@ -359,7 +359,8 @@ $root: '.katecms-dictionary-list';
     display: flex;
     flex-direction: column;
     gap: math-rem(16);
-    padding: 0 math-rem(8);
+    padding-block: 0;
+    padding-inline: math-rem(8);
     height: 100%;
 
     &__layout {
@@ -382,7 +383,10 @@ $root: '.katecms-dictionary-list';
       min-height: 0;
       height: 100%;
       overflow: auto;
-      padding: 0 math-rem(8) math-rem(8) 0;
+      padding-block-start: 0;
+      padding-inline-end: math-rem(8);
+      padding-block-end: math-rem(8);
+      padding-inline-start: 0;
 
       &-title {
         flex-shrink: 0;
@@ -403,7 +407,7 @@ $root: '.katecms-dictionary-list';
       min-width: 0;
       min-height: 0;
       overflow: hidden;
-      padding-bottom: math-rem(8);
+      padding-block-end: math-rem(8);
     }
 
     &__table {
@@ -432,7 +436,8 @@ $root: '.katecms-dictionary-list';
       > [role='columnheader'],
       > [role='cell'] {
         min-width: 0;
-        padding: math-rem(10) math-rem(14);
+        padding-block: math-rem(10);
+        padding-inline: math-rem(14);
         overflow-wrap: anywhere;
       }
 

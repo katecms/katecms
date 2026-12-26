@@ -276,7 +276,7 @@ $root: '.katecms-suggestion-list';
     justify-content: center;
     width: math-rem(28);
     height: math-rem(32);
-    margin-bottom: math-rem(2);
+    margin-block-end: math-rem(2);
     padding: 0;
     border: 1px solid $color-border;
     border-radius: $border-radius;

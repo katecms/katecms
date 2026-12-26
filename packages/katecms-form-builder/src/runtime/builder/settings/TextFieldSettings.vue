@@ -2303,7 +2303,8 @@ $root: '.katecms-text-settings';
   &__group {
 
     &--popup {
-      padding: math-rem(12) math-rem(8);
+      padding-block: math-rem(12);
+      padding-inline: math-rem(8);
       background-color: $color-bg;
       border-radius: $border-radius;
     }
@@ -2401,7 +2402,8 @@ $root: '.katecms-text-settings';
 
     width: 100%;
     min-height: math-rem(36);
-    padding: math-rem(6) math-rem(8);
+    padding-block: math-rem(6);
+    padding-inline: math-rem(8);
     border: 1px solid $color-border;
     border-radius: $border-radius;
     background: $color-surface;

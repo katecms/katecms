@@ -197,7 +197,9 @@ $root: '.katecms-settings';
     display: flex;
     flex-direction: column;
     gap: math-rem(16);
-    padding: 0 math-rem(8) math-rem(8);
+    padding-block-start: 0;
+    padding-inline: math-rem(8);
+    padding-block-end: math-rem(8);
 
     &__form {
       display: flex;

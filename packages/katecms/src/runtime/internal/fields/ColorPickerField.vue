@@ -710,7 +710,8 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     gap: 10px;
     width: 240px;
     height: 38px;
-    padding: 0 8px;
+    padding-block: 0;
+    padding-inline: 8px;
     border: 1px solid $color-border;
     border-radius: $border-radius;
     background-color: $color-surface;
@@ -798,7 +799,7 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-block-end: 10px;
   }
 
   &__palette {
@@ -877,7 +878,7 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-bottom: 10px;
+    margin-block-end: 10px;
   }
 
   &__interaction {
@@ -912,7 +913,8 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
   &__input {
     width: 100%;
     height: 32px;
-    padding: 0 8px;
+    padding-block: 0;
+    padding-inline: 8px;
     border: 1px solid $color-border;
     border-radius: $border-radius-inter;
     background: $color-surface;

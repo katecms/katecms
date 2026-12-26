@@ -208,7 +208,8 @@ $root: '.katecms-translations';
     display: flex;
     flex-direction: column;
     gap: math-rem(16);
-    padding: 0 math-rem(8);
+    padding-block: 0;
+    padding-inline: math-rem(8);
     min-height: 0;
     overflow: hidden;
 
@@ -250,7 +251,8 @@ $root: '.katecms-translations';
       gap: math-rem(12);
       align-items: center;
       min-width: min-content;
-      padding: math-rem(10) math-rem(14);
+      padding-block: math-rem(10);
+      padding-inline: math-rem(14);
       border-bottom: 1px solid $color-border;
 
       &:last-child {

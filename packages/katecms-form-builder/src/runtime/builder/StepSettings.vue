@@ -160,8 +160,8 @@ $root: '.katecms-form-step-settings';
     display: flex;
     flex-direction: column;
     gap: math-rem(8);
-    margin-left: math-rem(12);
-    padding-left: math-rem(12);
+    margin-inline-start: math-rem(12);
+    padding-inline-start: math-rem(12);
     border-left: 1px solid $color-border;
   }
 
@@ -183,7 +183,8 @@ $root: '.katecms-form-step-settings';
     justify-content: space-between;
     gap: math-rem(8);
     width: 100%;
-    padding: math-rem(8) math-rem(10);
+    padding-block: math-rem(8);
+    padding-inline: math-rem(10);
     border: 0;
     background: transparent;
     color: $color-ink;
@@ -201,7 +202,9 @@ $root: '.katecms-form-step-settings';
     display: flex;
     flex-direction: column;
     gap: math-rem(10);
-    padding: 0 math-rem(10) math-rem(10);
+    padding-block-start: 0;
+    padding-inline: math-rem(10);
+    padding-block-end: math-rem(10);
   }
 
   &__line {

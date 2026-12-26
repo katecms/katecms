@@ -618,7 +618,7 @@ $root: '.katecms-choice-options';
     display: flex;
     flex-wrap: wrap;
     gap: math-rem(8);
-    margin-top: math-rem(8);
+    margin-block-start: math-rem(8);
   }
 
   &__placeholder {

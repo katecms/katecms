@@ -154,13 +154,13 @@ $root: '.katecms-confirm-dialog';
     align-items: center;
     justify-content: space-between;
     gap: math-rem(8);
-    margin-top: math-rem(4);
+    margin-block-start: math-rem(4);
 
     &-end {
       display: flex;
       flex-wrap: wrap;
       gap: math-rem(8);
-      margin-left: auto;
+      margin-inline-start: auto;
     }
   }
 }

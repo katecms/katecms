@@ -93,7 +93,10 @@ $root: '.katecms-option-accordion';
     align-items: center;
     gap: math-rem(8);
     min-height: math-rem(40);
-    padding: 0 math-rem(10) 0 math-rem(12);
+    padding-block-start: 0;
+    padding-inline-end: math-rem(10);
+    padding-block-end: 0;
+    padding-inline-start: math-rem(12);
   }
 
   &__check {
@@ -108,7 +111,8 @@ $root: '.katecms-option-accordion';
     gap: math-rem(8);
     flex: 1;
     min-width: 0;
-    padding: math-rem(8) 0;
+    padding-block: math-rem(8);
+    padding-inline: 0;
     border: 0;
     background: transparent;
     color: $color-ink;
@@ -143,7 +147,9 @@ $root: '.katecms-option-accordion';
     display: flex;
     flex-direction: column;
     gap: math-rem(10);
-    padding: 0 math-rem(12) math-rem(12);
+    padding-block-start: 0;
+    padding-inline: math-rem(12);
+    padding-block-end: math-rem(12);
     border-top: 1px solid $color-border;
   }
 }

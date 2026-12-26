@@ -265,7 +265,8 @@ $root: '.katecms-link-field';
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: math-rem(60) math-rem(16);
+    padding-block: math-rem(60);
+    padding-inline: math-rem(16);
     background-color: $color-overlay;
   }
 
@@ -284,7 +285,8 @@ $root: '.katecms-link-field';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: math-rem(14) math-rem(18);
+      padding-block: math-rem(14);
+      padding-inline: math-rem(18);
       border-bottom: 1px solid $color-border;
     }
 
@@ -306,7 +308,8 @@ $root: '.katecms-link-field';
       display: flex;
       justify-content: flex-end;
       gap: math-rem(8);
-      padding: math-rem(14) math-rem(18);
+      padding-block: math-rem(14);
+      padding-inline: math-rem(18);
       border-top: 1px solid $color-border;
     }
   }
@@ -315,7 +318,10 @@ $root: '.katecms-link-field';
     display: inline-flex;
     align-items: center;
     gap: math-rem(10);
-    padding: math-rem(4) math-rem(4) math-rem(4) math-rem(10);
+    padding-block-start: math-rem(4);
+    padding-inline-end: math-rem(4);
+    padding-block-end: math-rem(4);
+    padding-inline-start: math-rem(10);
     border: 1px solid $color-border;
     border-radius: $border-radius;
     background-color: $color-surface;

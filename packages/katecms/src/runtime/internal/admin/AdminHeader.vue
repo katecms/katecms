@@ -69,7 +69,8 @@ $root: '.katecms-admin-header';
     align-items: center;
     gap: math-rem(16);
     min-width: 0;
-    padding: math-rem(8) 0;
+    padding-block: math-rem(8);
+    padding-inline: 0;
     background: $color-surface;
 
     &__main {
@@ -102,7 +103,7 @@ $root: '.katecms-admin-header';
       display: flex;
       align-items: center;
       gap: math-rem(8);
-      margin-left: auto;
+      margin-inline-start: auto;
     }
   }
 }

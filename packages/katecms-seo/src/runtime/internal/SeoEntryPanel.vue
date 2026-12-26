@@ -36,10 +36,13 @@ $root: '.katecms-seo-panel';
   flex-direction: column;
   gap: math-rem(16);
   margin: 0;
-  padding: 0 math-rem(8);
+  padding-block: 0;
+  padding-inline: math-rem(8);
 
   &__hint {
-    margin: 0 math-rem(16) math-rem(12);
+    margin-block-start: 0;
+    margin-inline: math-rem(16);
+    margin-block-end: math-rem(12);
     color: $color-muted;
     font-size: math-rem(13);
   }

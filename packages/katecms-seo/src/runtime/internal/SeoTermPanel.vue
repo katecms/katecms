@@ -36,12 +36,18 @@ const termId = computed(() => {
 $root: '.katecms-seo-panel';
 
 #{$root} {
-  margin: math-rem(20) 0 0;
-  padding: math-rem(20) 0 0;
+  margin-block-start: math-rem(20);
+  margin-inline: 0;
+  margin-block-end: 0;
+  padding-block-start: math-rem(20);
+  padding-inline: 0;
+  padding-block-end: 0;
   border-top: 1px solid $color-border;
 
   &__title {
-    padding: 0 0 math-rem(12);
+    padding-block-start: 0;
+    padding-inline: 0;
+    padding-block-end: math-rem(12);
     font-size: math-rem(12);
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -50,7 +56,9 @@ $root: '.katecms-seo-panel';
   }
 
   &__hint {
-    margin: 0 0 math-rem(12);
+    margin-block-start: 0;
+    margin-inline: 0;
+    margin-block-end: math-rem(12);
     color: $color-muted;
     font-size: math-rem(13);
   }

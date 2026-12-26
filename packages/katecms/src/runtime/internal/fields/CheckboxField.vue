@@ -211,7 +211,7 @@ $root: '.katecms-checkbox-field';
 
     &--toggle {
       font-weight: 600;
-      padding-bottom: math-rem(6);
+      padding-block-end: math-rem(6);
       border-bottom: 1px solid $color-border;
     }
   }

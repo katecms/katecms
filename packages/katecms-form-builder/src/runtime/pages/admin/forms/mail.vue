@@ -252,7 +252,9 @@ $root: '.katecms-form-mail';
     flex-direction: column;
     gap: math-rem(16);
     min-height: 0;
-    padding: 0 math-rem(8) math-rem(8);
+    padding-block-start: 0;
+    padding-inline: math-rem(8);
+    padding-block-end: math-rem(8);
     overflow: auto;
 
     &__hint {

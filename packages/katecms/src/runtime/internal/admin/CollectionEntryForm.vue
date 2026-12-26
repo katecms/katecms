@@ -915,7 +915,8 @@ $root: '.katecms-collection-form';
       overscroll-behavior: contain;
 
       &-wrap {
-        padding: math-rem(16) math-rem(8);
+        padding-block: math-rem(16);
+        padding-inline: math-rem(8);
         display: flex;
         flex-direction: column;
         gap: math-rem(16);
@@ -929,7 +930,8 @@ $root: '.katecms-collection-form';
     &__sidebar {
       background: $color-bg;
       border-left: 1px solid $color-border;
-      padding: math-rem(16) 0;
+      padding-block: math-rem(16);
+      padding-inline: 0;
       display: flex;
       flex-direction: column;
       gap: math-rem(16);
@@ -943,7 +945,7 @@ $root: '.katecms-collection-form';
       }
 
       &--tabs {
-        padding-top: 0;
+        padding-block-start: 0;
         gap: 0;
       }
     }
@@ -962,7 +964,8 @@ $root: '.katecms-collection-form';
         flex: 1 0 auto;
         min-width: math-rem(72);
         margin: 0;
-        padding: math-rem(12) math-rem(14);
+        padding-block: math-rem(12);
+        padding-inline: math-rem(14);
         border: 0;
         border-right: 1px solid $color-border;
         background: transparent;
@@ -1009,21 +1012,21 @@ $root: '.katecms-collection-form';
       flex-direction: column;
       gap: math-rem(16);
       min-width: 0;
-      padding-top: math-rem(16);
+      padding-block-start: math-rem(16);
     }
 
     &__fields {
       display: flex;
       flex-wrap: wrap;
       row-gap: math-rem(16);
-      margin-left: math-rem(-8);
-      margin-right: math-rem(-8);
+      margin-inline-start: math-rem(-8);
+      margin-inline-end: math-rem(-8);
       min-width: 0;
     }
 
     &__field {
-      padding-left: math-rem(8);
-      padding-right: math-rem(8);
+      padding-inline-start: math-rem(8);
+      padding-inline-end: math-rem(8);
       width: 100%;
       min-width: 0;
       box-sizing: border-box;
@@ -1033,11 +1036,11 @@ $root: '.katecms-collection-form';
       display: flex;
       flex-direction: column;
       gap: math-rem(16);
-      padding-left: math-rem(8);
-      padding-right: math-rem(8);
+      padding-inline-start: math-rem(8);
+      padding-inline-end: math-rem(8);
 
       &:not(:last-child) {
-        padding-bottom: math-rem(16);
+        padding-block-end: math-rem(16);
         border-bottom: 1px solid $color-border;
       }
 

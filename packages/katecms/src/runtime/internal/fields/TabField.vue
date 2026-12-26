@@ -170,7 +170,8 @@ $root: '.katecms-tab-field';
   }
 
   &__tab {
-    padding: math-rem(10) math-rem(14);
+    padding-block: math-rem(10);
+    padding-inline: math-rem(14);
     border: 0;
     border-right: 1px solid $color-border;
     background: transparent;
@@ -229,20 +230,21 @@ $root: '.katecms-tab-field';
   &__panel {
     flex: 1 1 auto;
     min-width: 0;
-    padding: math-rem(12) math-rem(8);
+    padding-block: math-rem(12);
+    padding-inline: math-rem(8);
   }
 
   &__fields {
     display: flex;
     flex-wrap: wrap;
     gap: math-rem(16) 0;
-    margin-left: math-rem(-8);
-    margin-right: math-rem(-8);
+    margin-inline-start: math-rem(-8);
+    margin-inline-end: math-rem(-8);
   }
 
   &__field {
-    padding-left: math-rem(8);
-    padding-right: math-rem(8);
+    padding-inline-start: math-rem(8);
+    padding-inline-end: math-rem(8);
     width: 100%;
   }
 }

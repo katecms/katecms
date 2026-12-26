@@ -134,7 +134,9 @@ $root: '.katecms-form-entries';
     flex-direction: column;
     gap: math-rem(16);
     min-height: 0;
-    padding: 0 math-rem(8) math-rem(8);
+    padding-block-start: 0;
+    padding-inline: math-rem(8);
+    padding-block-end: math-rem(8);
     overflow: auto;
 
     &__hint {
@@ -163,7 +165,8 @@ $root: '.katecms-form-entries';
       > [role='columnheader'],
       > [role='cell'] {
         min-width: 0;
-        padding: math-rem(10) math-rem(14);
+        padding-block: math-rem(10);
+        padding-inline: math-rem(14);
         overflow-wrap: anywhere;
       }
 

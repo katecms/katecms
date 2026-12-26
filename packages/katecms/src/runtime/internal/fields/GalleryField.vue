@@ -606,7 +606,7 @@ $root: '.katecms-gallery-field';
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: math-rem(8);
-    margin-bottom: math-rem(12);
+    margin-block-end: math-rem(12);
     padding: math-rem(8);
     border: 1px solid $color-border;
     border-radius: $border-radius;
@@ -671,7 +671,7 @@ $root: '.katecms-gallery-field';
   }
 
   &__error {
-    margin-top: math-rem(8);
+    margin-block-start: math-rem(8);
     color: $color-danger;
     font-size: math-rem(13);
   }

@@ -1,0 +1,49 @@
+---
+description: Use CSS logical margin and padding instead of physical sides
+globs: packages/katecms/**/*.{vue,scss,css},packages/katecms-form-builder/**/*.{vue,scss,css},packages/katecms-seo/**/*.{vue,scss,css},playground/**/*.{vue,scss,css}
+alwaysApply: false
+---
+
+# Logical margin and padding
+
+In authored CMS styles, write `margin` and `padding` with logical properties for `writing-mode: horizontal-tb`. Do not leave physical `margin-top/right/bottom/left` or `padding-top/right/bottom/left` in the result.
+
+Map one-to-one:
+
+- `margin-top` → `margin-block-start`
+- `margin-bottom` → `margin-block-end`
+- `margin-left` → `margin-inline-start`
+- `margin-right` → `margin-inline-end`
+- `padding-top` → `padding-block-start`
+- `padding-bottom` → `padding-block-end`
+- `padding-left` → `padding-inline-start`
+- `padding-right` → `padding-inline-end`
+
+Shorthand:
+
+- `margin: <block> <inline>` → `margin-block: <block>; margin-inline: <inline>;`
+- `padding: <block> <inline>` → `padding-block: <block>; padding-inline: <inline>;`
+- `margin: <value>` may stay, or become `margin-block` plus `margin-inline` when the file already uses logical spacing
+- Four different values expand to the four logical sides, in this order: block-start, inline-end, block-end, inline-start
+
+```scss
+// physical
+margin: 8px 12px 4px 16px;
+padding: 0 10px;
+
+// logical
+margin-block-start: 8px;
+margin-inline-end: 12px;
+margin-block-end: 4px;
+margin-inline-start: 16px;
+padding-block: 0;
+padding-inline: 10px;
+```
+
+Keep centering with `auto`: `margin: 0 auto` → `margin-inline: auto`. If the block margin was not `0`, also set `margin-block`.
+
+Keep declaration order when `margin-trim`, `!important`, or specificity overrides are present.
+
+If the file sets `writing-mode` or `direction: rtl`, check that the replacement does not change the layout, and add a short comment.
+
+Do not rewrite third-party, vendor, or generated CSS unless asked. Leaflet and other library selectors stay as authored.

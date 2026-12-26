@@ -112,7 +112,8 @@ $root: '.katecms-group-field';
   border: 1px solid $color-border;
   border-radius: $border-radius;
   background-color: $color-surface;
-  padding: math-rem(12) math-rem(8);
+  padding-block: math-rem(12);
+  padding-inline: math-rem(8);
 
   &__hint {
     margin: 0;
@@ -123,13 +124,13 @@ $root: '.katecms-group-field';
     display: flex;
     flex-wrap: wrap;
     gap: math-rem(16) 0;
-    margin-left: math-rem(-8);
-    margin-right: math-rem(-8);
+    margin-inline-start: math-rem(-8);
+    margin-inline-end: math-rem(-8);
   }
 
   &__field {
-    padding-left: math-rem(8);
-    padding-right: math-rem(8);
+    padding-inline-start: math-rem(8);
+    padding-inline-end: math-rem(8);
     width: 100%;
   }
 }

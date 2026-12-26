@@ -135,7 +135,8 @@ $root: '.katecms-btn';
   font-weight: 500;
   line-height: 1;
   height: math-rem(38);
-  padding: 0 math-rem(16);
+  padding-block: 0;
+  padding-inline: math-rem(16);
   font-size: math-rem(14);
   text-decoration: none;
   cursor: pointer;
@@ -176,7 +177,8 @@ $root: '.katecms-btn';
 
   &--small {
     height: math-rem(32);
-    padding: 0 math-rem(12);
+    padding-block: 0;
+    padding-inline: math-rem(12);
     font-size: math-rem(13);
 
     svg,
@@ -230,7 +232,8 @@ $root: '.katecms-btn';
   &--tertiary {
     background: transparent;
     color: $color-muted;
-    padding: 0 math-rem(10);
+    padding-block: 0;
+    padding-inline: math-rem(10);
 
     &:hover:not(:disabled):not(#{$root}--disabled) {
       background: $color-accent-wash;

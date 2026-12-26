@@ -249,7 +249,9 @@ $root: '.katecms-users';
     flex-direction: column;
     gap: math-rem(16);
     min-height: 0;
-    padding: 0 math-rem(8) math-rem(8);
+    padding-block-start: 0;
+    padding-inline: math-rem(8);
+    padding-block-end: math-rem(8);
     overflow: hidden;
 
     &__table {
@@ -274,7 +276,8 @@ $root: '.katecms-users';
       > [role='columnheader'],
       > [role='cell'] {
         min-width: 0;
-        padding: math-rem(10) math-rem(14);
+        padding-block: math-rem(10);
+        padding-inline: math-rem(14);
         overflow-wrap: anywhere;
       }
 
@@ -345,8 +348,9 @@ $root: '.katecms-users';
     }
 
     &__badge {
-      margin-left: math-rem(6);
-      padding: math-rem(1) math-rem(6);
+      margin-inline-start: math-rem(6);
+      padding-block: math-rem(1);
+      padding-inline: math-rem(6);
       border-radius: $border-radius-inter;
       background: $color-accent-wash;
       color: $color-accent;
@@ -356,7 +360,8 @@ $root: '.katecms-users';
 
     &__status {
       display: inline-block;
-      padding: math-rem(2) math-rem(8);
+      padding-block: math-rem(2);
+      padding-inline: math-rem(8);
       border-radius: $border-radius-inter;
       font-size: math-rem(12);
       font-weight: 600;

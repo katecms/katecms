@@ -254,7 +254,9 @@ $root: '.katecms-seo-panel';
   &__hint,
   &__saved,
   &__error {
-    margin: 0 math-rem(16) math-rem(12);
+    margin-block-start: 0;
+    margin-inline: math-rem(16);
+    margin-block-end: math-rem(12);
     font-size: math-rem(13);
   }
 

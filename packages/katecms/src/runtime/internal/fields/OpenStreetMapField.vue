@@ -907,7 +907,8 @@ $marker: '.katecms-osm-marker';
   &__input {
     width: 100%;
     height: math-rem(40);
-    padding: 0 math-rem(10);
+    padding-block: 0;
+    padding-inline: math-rem(10);
     border: 1px solid $color-border;
     border-radius: $border-radius-inter;
     background: $color-surface;

@@ -776,7 +776,8 @@ $root: '.katecms-wysiwyg-field';
   }
 
   &__tab {
-    padding: 8px 14px;
+    padding-block: 8px;
+    padding-inline: 14px;
     background-color: $color-bg;
     border: 0;
     border-right: 1px solid $color-border;
@@ -814,14 +815,16 @@ $root: '.katecms-wysiwyg-field';
   &__sep {
     width: 1px;
     height: 22px;
-    margin: 0 4px;
+    margin-block: 0;
+    margin-inline: 4px;
     background: $color-border;
   }
 
   &__select {
     height: 30px;
     max-width: 160px;
-    padding: 0 6px;
+    padding-block: 0;
+    padding-inline: 6px;
     background-color: $color-surface;
     border: 1px solid $color-border;
     border-radius: $border-radius-inter;
@@ -843,7 +846,8 @@ $root: '.katecms-wysiwyg-field';
   &__btn {
     min-width: 32px;
     height: 30px;
-    padding: 0 5px;
+    padding-block: 0;
+    padding-inline: 5px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -901,7 +905,8 @@ $root: '.katecms-wysiwyg-field';
       flex: 1;
       min-width: 180px;
       height: 30px;
-      padding: 0 8px;
+      padding-block: 0;
+      padding-inline: 8px;
       border: 1px solid $color-border;
       border-radius: $border-radius-inter;
       background: $color-surface;
@@ -923,7 +928,7 @@ $root: '.katecms-wysiwyg-field';
       color: $color-ink;
 
       > * + * {
-        margin-top: 0.75em;
+        margin-block-start: 0.75em;
       }
 
       h1 {
@@ -958,18 +963,19 @@ $root: '.katecms-wysiwyg-field';
 
       ul,
       ol {
-        padding-left: 1.25em;
+        padding-inline-start: 1.25em;
       }
 
       blockquote {
         margin: 0;
-        padding-left: 0.9em;
+        padding-inline-start: 0.9em;
         border-left: 3px solid $color-border;
         color: $color-muted;
       }
 
       code {
-        padding: 0.1em 0.35em;
+        padding-block: 0.1em;
+        padding-inline: 0.35em;
         border-radius: 3px;
         background: $color-bg;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -978,7 +984,8 @@ $root: '.katecms-wysiwyg-field';
 
       pre {
         margin: 0;
-        padding: 0.75em 1em;
+        padding-block: 0.75em;
+        padding-inline: 1em;
         border-radius: $border-radius-inter;
         background: $color-bg;
         overflow: auto;
@@ -1004,7 +1011,8 @@ $root: '.katecms-wysiwyg-field';
       td,
       th {
         min-width: 80px;
-        padding: 6px 8px;
+        padding-block: 6px;
+        padding-inline: 8px;
         border: 1px solid $color-border;
         vertical-align: top;
         box-sizing: border-box;

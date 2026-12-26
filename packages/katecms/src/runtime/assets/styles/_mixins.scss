@@ -233,7 +233,9 @@
     }
 
     &__title {
-      margin: 0 0 math-rem(8);
+      margin-block-start: 0;
+      margin-inline: 0;
+      margin-block-end: math-rem(8);
       font-size: math-rem(22);
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -241,7 +243,9 @@
     }
 
     &__subtitle {
-      margin: 0 0 math-rem(24);
+      margin-block-start: 0;
+      margin-inline: 0;
+      margin-block-end: math-rem(24);
       font-size: math-rem(14);
       line-height: 1.5;
       color: $color-muted;
@@ -254,7 +258,7 @@
     }
 
     &__actions {
-      margin-top: math-rem(6);
+      margin-block-start: math-rem(6);
 
       :deep(.katecms-btn) {
         width: 100%;
@@ -262,8 +266,9 @@
     }
 
     &__error {
-      margin-top: math-rem(16);
-      padding: math-rem(12) math-rem(14);
+      margin-block-start: math-rem(16);
+      padding-block: math-rem(12);
+      padding-inline: math-rem(14);
       border-radius: $border-radius;
       background: $color-danger-bg;
       color: $color-danger;
@@ -272,7 +277,9 @@
     }
 
     &__footer {
-      margin: math-rem(20) 0 0;
+      margin-block-start: math-rem(20);
+      margin-inline: 0;
+      margin-block-end: 0;
       font-size: math-rem(13);
       color: $color-muted;
       text-align: center;

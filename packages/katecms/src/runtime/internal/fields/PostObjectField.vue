@@ -181,7 +181,9 @@ $root: '.katecms-post-object-field';
 
 #{$root} {
   &__error {
-    margin: 0 0 math-rem(8);
+    margin-block-start: 0;
+    margin-inline: 0;
+    margin-block-end: math-rem(8);
     color: $color-danger;
     font-size: math-rem(13);
   }

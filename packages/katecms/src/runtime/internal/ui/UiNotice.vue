@@ -187,7 +187,10 @@ $root: '.katecms-notice';
     display: flex;
     align-items: flex-start;
     gap: math-rem(12);
-    padding: math-rem(12) math-rem(12) math-rem(12) math-rem(14);
+    padding-block-start: math-rem(12);
+    padding-inline-end: math-rem(12);
+    padding-block-end: math-rem(12);
+    padding-inline-start: math-rem(14);
     border: 1px solid;
     border-radius: $border-radius;
     font-size: math-rem(14);
@@ -239,7 +242,7 @@ $root: '.katecms-notice';
       justify-content: center;
       width: math-rem(28);
       height: math-rem(28);
-      margin-top: math-rem(1);
+      margin-block-start: math-rem(1);
 
       svg {
         display: block;

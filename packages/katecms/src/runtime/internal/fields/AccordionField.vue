@@ -197,7 +197,8 @@ $root: '.katecms-accordion-field';
     justify-content: space-between;
     gap: math-rem(12);
     width: 100%;
-    padding: math-rem(12) math-rem(14);
+    padding-block: math-rem(12);
+    padding-inline: math-rem(14);
     border: 0;
     background-color: $color-bg;
     color: $color-ink;
@@ -237,7 +238,8 @@ $root: '.katecms-accordion-field';
   }
 
   &__body {
-    padding: math-rem(12) math-rem(8);
+    padding-block: math-rem(12);
+    padding-inline: math-rem(8);
     border-top: 1px solid $color-border;
   }
 
@@ -245,13 +247,13 @@ $root: '.katecms-accordion-field';
     display: flex;
     flex-wrap: wrap;
     gap: math-rem(16) 0;
-    margin-left: math-rem(-8);
-    margin-right: math-rem(-8);
+    margin-inline-start: math-rem(-8);
+    margin-inline-end: math-rem(-8);
   }
 
   &__field {
-    padding-left: math-rem(8);
-    padding-right: math-rem(8);
+    padding-inline-start: math-rem(8);
+    padding-inline-end: math-rem(8);
     width: 100%;
   }
 }

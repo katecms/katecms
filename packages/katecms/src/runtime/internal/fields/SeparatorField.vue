@@ -51,7 +51,8 @@ $root: '.katecms-separator-field';
   align-items: center;
   gap: math-rem(12);
   width: 100%;
-  margin: math-rem(10) 0;
+  margin-block: math-rem(10);
+  margin-inline: 0;
 
   &__label {
     flex-shrink: 0;

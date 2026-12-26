@@ -1099,7 +1099,8 @@ $root: ".katecms-select";
     border-radius: $border-radius;
     cursor: pointer;
     position: relative;
-    padding: 0 10px;
+    padding-block: 0;
+    padding-inline: 10px;
     gap: math-rem(8);
 
     &:focus-visible {
@@ -1145,8 +1146,8 @@ $root: ".katecms-select";
     }
 
     &--multiple {
-      padding-top: 3px;
-      padding-bottom: 3px;
+      padding-block-start: 3px;
+      padding-block-end: 3px;
     }
 
     > span {
@@ -1162,7 +1163,8 @@ $root: ".katecms-select";
     gap: 10px;
     background-color: $color-bg;
     border-radius: 3px;
-    padding: 5px 10px;
+    padding-block: 5px;
+    padding-inline: 10px;
     font-size: math-rem(13);
 
     img {
@@ -1278,7 +1280,10 @@ $root: ".katecms-select";
       box-sizing: border-box;
       border: 1px solid $color-border;
       border-radius: $border-radius-inter;
-      padding: 0 28px 0 10px;
+      padding-block-start: 0;
+      padding-inline-end: 28px;
+      padding-block-end: 0;
+      padding-inline-start: 10px;
       font: inherit;
       font-size: math-rem(15);
       height: math-rem(36);
@@ -1322,7 +1327,8 @@ $root: ".katecms-select";
   &__no {
     &-results {
       text-align: center;
-      padding: math-rem(10) math-rem(8);
+      padding-block: math-rem(10);
+      padding-inline: math-rem(8);
       font-size: math-rem(14);
       color: $color-muted;
     }
@@ -1334,7 +1340,8 @@ $root: ".katecms-select";
     }
 
     &-title {
-      padding: 0 10px;
+      padding-block: 0;
+      padding-inline: 10px;
       line-height: 32px;
       font-weight: 700;
       cursor: default;
@@ -1346,7 +1353,7 @@ $root: ".katecms-select";
     }
 
     #{$root}__option {
-      padding-left: 25px;
+      padding-inline-start: 25px;
     }
   }
 
@@ -1356,7 +1363,8 @@ $root: ".katecms-select";
     border: none;
     background-color: transparent;
     text-align: left;
-    padding: 0 10px;
+    padding-block: 0;
+    padding-inline: 10px;
     display: flex;
     align-items: center;
     gap: 10px;

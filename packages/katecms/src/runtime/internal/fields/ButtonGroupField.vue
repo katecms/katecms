@@ -98,8 +98,8 @@ $root: '.katecms-button-group-field';
     #{$root} {
       &__btn {
         &:not(:first-child) {
-          margin-left: 0;
-          margin-top: -1px;
+          margin-inline-start: 0;
+          margin-block-start: -1px;
         }
         &:first-child {
           border-radius: $border-radius-inter $border-radius-inter 0 0;
@@ -112,7 +112,8 @@ $root: '.katecms-button-group-field';
   }
 
   &__btn {
-    padding: math-rem(10) math-rem(16);
+    padding-block: math-rem(10);
+    padding-inline: math-rem(16);
     background-color: $color-surface;
     border: 1px solid $color-border;
     color: $color-ink;
@@ -120,7 +121,7 @@ $root: '.katecms-button-group-field';
     font-size: math-rem(13);
 
     &:not(:first-child) {
-      margin-left: -1px;
+      margin-inline-start: -1px;
     }
 
     &.is-active {

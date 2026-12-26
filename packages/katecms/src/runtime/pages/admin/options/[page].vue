@@ -218,7 +218,9 @@ $root: '.katecms-options-page';
     }
 
     &__fields {
-      padding: 0 math-rem(8) math-rem(8);
+      padding-block-start: 0;
+      padding-inline: math-rem(8);
+      padding-block-end: math-rem(8);
       min-width: 0;
       min-height: 0;
       overflow: auto;

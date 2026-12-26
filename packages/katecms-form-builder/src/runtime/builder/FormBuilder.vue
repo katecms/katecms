@@ -1884,7 +1884,8 @@ $root: '.katecms-form-builder';
   &__modes {
     display: flex;
     gap: math-rem(6);
-    padding: math-rem(8) 0;
+    padding-block: math-rem(8);
+    padding-inline: 0;
     border-bottom: 1px solid $color-border;
   }
 
@@ -1915,7 +1916,8 @@ $root: '.katecms-form-builder';
     align-items: center;
     justify-content: center;
     gap: math-rem(8);
-    padding: math-rem(8) math-rem(4);
+    padding-block: math-rem(8);
+    padding-inline: math-rem(4);
     border: 0;
     border-bottom: 3px solid transparent;
     background: transparent;
@@ -1943,7 +1945,7 @@ $root: '.katecms-form-builder';
     #{$root} {
       &__group {
         &:not(:last-child) {
-          margin-bottom: math-rem(16);
+          margin-block-end: math-rem(16);
         }
       }
     }
@@ -1963,7 +1965,8 @@ $root: '.katecms-form-builder';
   }
 
   &__empty {
-    padding: math-rem(16) math-rem(4);
+    padding-block: math-rem(16);
+    padding-inline: math-rem(4);
     color: $color-muted;
     font-size: math-rem(13);
   }
@@ -1988,7 +1991,8 @@ $root: '.katecms-form-builder';
 
     &-item {
     width: 100%;
-    padding: math-rem(8) math-rem(10);
+    padding-block: math-rem(8);
+    padding-inline: math-rem(10);
       border: 0;
     border-radius: $border-radius;
       background: transparent;
@@ -2014,7 +2018,9 @@ $root: '.katecms-form-builder';
   }
 
   &__heading {
-    margin: 0 0 math-rem(10);
+    margin-block-start: 0;
+    margin-inline: 0;
+    margin-block-end: math-rem(10);
     font-size: math-rem(12);
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -2127,7 +2133,10 @@ $root: '.katecms-form-builder';
   }
 
     &-label {
-      padding: 0 math-rem(38) 0 math-rem(36);
+      padding-block-start: 0;
+      padding-inline-end: math-rem(38);
+      padding-block-end: 0;
+      padding-inline-start: math-rem(36);
       line-height: math-rem(30);
     }
 
@@ -2178,7 +2187,8 @@ $root: '.katecms-form-builder';
         align-items: center;
         gap: math-rem(8);
         width: 100%;
-        padding: math-rem(6) math-rem(8);
+        padding-block: math-rem(6);
+        padding-inline: math-rem(8);
         border: 0;
         border-radius: math-rem(4);
         background: transparent;
@@ -2233,7 +2243,8 @@ $root: '.katecms-form-builder';
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: math-rem(16) math-rem(8);
+    padding-block: math-rem(16);
+    padding-inline: math-rem(8);
   }
 
   &__frame {
@@ -2253,7 +2264,8 @@ $root: '.katecms-form-builder';
     border: 1px solid $color-border;
     box-shadow: $shadow-sm;
     border-radius: $border-radius;
-    padding: math-rem(16) math-rem(16);
+    padding-block: math-rem(16);
+    padding-inline: math-rem(16);
 
     &--nested {
       min-height: math-rem(72);
@@ -2287,7 +2299,10 @@ $root: '.katecms-form-builder';
     height: auto;
     align-self: start;
     margin: math-rem(6);
-    padding: math-rem(8) math-rem(12) math-rem(8) math-rem(8);
+    padding-block-start: math-rem(8);
+    padding-inline-end: math-rem(12);
+    padding-block-end: math-rem(8);
+    padding-inline-start: math-rem(8);
     border: 1px solid $color-border;
     border-radius: $border-radius;
     background: $color-surface;
@@ -2334,7 +2349,7 @@ $root: '.katecms-form-builder';
   }
 
     &-meta {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: $color-muted;
     font-size: math-rem(11);
   }
@@ -2425,7 +2440,7 @@ $root: '.katecms-form-builder';
   &__repeater-end {
     display: flex;
       width: 100%;
-    margin-top: math-rem(8);
+    margin-block-start: math-rem(8);
 
     &[data-align='center'] {
       justify-content: center;
@@ -2442,7 +2457,8 @@ $root: '.katecms-form-builder';
       display: inline-flex;
       align-items: center;
       gap: math-rem(6);
-      padding: math-rem(6) math-rem(10);
+      padding-block: math-rem(6);
+      padding-inline: math-rem(10);
       border: 1px solid $color-border;
       border-radius: $border-radius;
       background: $color-surface;

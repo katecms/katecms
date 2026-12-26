@@ -777,7 +777,8 @@ $root: '.katecms-field-face';
     flex: 1;
     min-width: 0;
     width: 100%;
-    padding: math-rem(8) math-rem(10);
+    padding-block: math-rem(8);
+    padding-inline: math-rem(10);
     border: 1px solid $color-border;
     border-radius: $border-radius;
     background: $color-surface;
@@ -810,7 +811,7 @@ $root: '.katecms-field-face';
     font-size: math-rem(13);
 
     input {
-      margin-top: math-rem(3);
+      margin-block-start: math-rem(3);
     }
   }
 

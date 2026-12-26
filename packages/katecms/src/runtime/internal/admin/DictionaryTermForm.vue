@@ -388,13 +388,13 @@ $root: '.katecms-dictionary-form';
       display: flex;
       flex-wrap: wrap;
       row-gap: math-rem(16);
-      margin-left: math-rem(-8);
-      margin-right: math-rem(-8);
+      margin-inline-start: math-rem(-8);
+      margin-inline-end: math-rem(-8);
     }
 
     &__field {
-      padding-left: math-rem(8);
-      padding-right: math-rem(8);
+      padding-inline-start: math-rem(8);
+      padding-inline-end: math-rem(8);
       width: 100%;
       box-sizing: border-box;
     }

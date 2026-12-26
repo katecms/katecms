@@ -474,7 +474,8 @@ $root: '.katecms-relationship-field';
     flex: 1 1 math-rem(160);
     min-width: 0;
     height: math-rem(40);
-    padding: 0 math-rem(10);
+    padding-block: 0;
+    padding-inline: math-rem(10);
     border: 1px solid $color-border;
     border-radius: $border-radius-inter;
     background: $color-surface;
@@ -506,7 +507,8 @@ $root: '.katecms-relationship-field';
     overflow: hidden;
 
     &-title {
-      padding: math-rem(8) math-rem(10);
+      padding-block: math-rem(8);
+      padding-inline: math-rem(10);
       font-size: math-rem(12);
       font-weight: 600;
       color: $color-muted;

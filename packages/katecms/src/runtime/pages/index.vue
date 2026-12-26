@@ -228,13 +228,14 @@ $root: '.katecms';
       align-items: center;
       justify-content: flex-end;
       gap: math-rem(12);
-      padding: 0 math-rem(12);
+      padding-block: 0;
+      padding-inline: math-rem(12);
       border-bottom: 1px solid $color-border;
       box-shadow: $shadow-sm;
       min-height: $topbar-h;
 
       :deep(.katecms-btn.katecms-sidebar-toggle) {
-        margin-right: auto;
+        margin-inline-end: auto;
         color: $color-ink;
       }
 

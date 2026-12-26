@@ -914,7 +914,8 @@ $root: '.katecms-media';
     //gap: math-rem(16);
     min-height: 0;
     overflow: hidden;
-    padding: 0 math-rem(8);
+    padding-block: 0;
+    padding-inline: math-rem(8);
 
     &__file {
       display: none;
@@ -923,13 +924,15 @@ $root: '.katecms-media';
     &__filters {
       position: relative;
       z-index: 2;
-      margin-bottom: math-rem(8);
+      margin-block-end: math-rem(8);
     }
 
     &__scroller {
       flex: 1;
       min-height: 0;
-      padding: 0 0 math-rem(8);
+      padding-block-start: 0;
+      padding-inline: 0;
+      padding-block-end: math-rem(8);
       overflow: auto;
     }
 
@@ -942,7 +945,8 @@ $root: '.katecms-media';
 
     &__more {
       min-height: math-rem(32);
-      padding: math-rem(8) 0;
+      padding-block: math-rem(8);
+      padding-inline: 0;
       color: $color-muted;
       font-size: math-rem(13);
       text-align: center;
@@ -966,7 +970,9 @@ $root: '.katecms-media';
 
       :deep(.katecms-btn) {
         width: calc(100% - #{math-rem(16)});
-        margin: 0 math-rem(8) math-rem(8);
+        margin-block-start: 0;
+        margin-inline: math-rem(8);
+        margin-block-end: math-rem(8);
       }
     }
 
@@ -1050,7 +1056,8 @@ $root: '.katecms-media';
     }
 
     &__ext {
-      padding: 0 math-rem(8);
+      padding-block: 0;
+      padding-inline: math-rem(8);
       color: $color-muted;
       font-size: math-rem(12);
       text-align: center;
@@ -1062,7 +1069,8 @@ $root: '.katecms-media';
       flex-direction: column;
       gap: math-rem(2);
       min-width: 0;
-      padding: math-rem(8) math-rem(10);
+      padding-block: math-rem(8);
+      padding-inline: math-rem(10);
     }
 
     &__name {
@@ -1105,7 +1113,8 @@ $root: '.katecms-media';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: math-rem(14) math-rem(16);
+        padding-block: math-rem(14);
+        padding-inline: math-rem(16);
         border-bottom: 1px solid $color-border;
       }
 
@@ -1201,7 +1210,7 @@ $root: '.katecms-media';
       display: flex;
       flex-direction: column;
       gap: math-rem(12);
-      padding-top: math-rem(16);
+      padding-block-start: math-rem(16);
       border-top: 1px solid $color-border;
     }
   }

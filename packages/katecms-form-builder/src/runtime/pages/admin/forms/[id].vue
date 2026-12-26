@@ -177,20 +177,24 @@ $root: '.katecms-form-editor';
     flex-direction: column;
     min-height: 0;
     min-width: 0;
-    padding: 0 math-rem(8) math-rem(8);
+    padding-block-start: 0;
+    padding-inline: math-rem(8);
+    padding-block-end: math-rem(8);
 
     &__hint {
-      margin: math-rem(12) 0 0;
+      margin-block-start: math-rem(12);
+      margin-inline: 0;
+      margin-block-end: 0;
       color: $color-muted;
     }
 
     &__name {
       max-width: math-rem(360);
-      margin-bottom: math-rem(8);
+      margin-block-end: math-rem(8);
     }
 
     :deep(.katecms-notice) {
-      margin-bottom: math-rem(8);
+      margin-block-end: math-rem(8);
     }
   }
 }

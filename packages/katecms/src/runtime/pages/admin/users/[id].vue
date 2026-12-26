@@ -57,7 +57,7 @@ useHead({ title: () => form.name.trim() || form.email || t('Edit user') })
 const localeChoices = computed(() => ADMIN_UI_LOCALES.map(item => ({
   val: item.code,
   lbl: item.name,
-  img: bundledFlagUrl(item.locale, item.code),
+  img: bundledFlagUrl(item.locale, item.code, item.flag),
 })))
 
 const emailField = computed(() => ({ type: 'email' as const, label: t('Email'), required: true }))
@@ -340,6 +340,7 @@ onMounted(load)
           :choices="localeChoices"
           selected-opt-image
           option-icon
+          search
           :aria-label="t('Language')"
         />
       </KateCmsFieldWrapper>

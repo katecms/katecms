@@ -16,6 +16,10 @@
 {"n":"adminI18nLocale","k":"fn","p":"packages/katecms/src/runtime/composables/useAdminI18n.ts"}
 {"n":"AdminLocaleSwitch","k":"cmp","p":"packages/katecms/src/runtime/internal/admin/AdminLocaleSwitch.vue"}
 {"n":"AdminOptionMeta","k":"iface","p":"packages/katecms/src/runtime/utils/options.ts"}
+{"n":"adminUiDateLocale","k":"fn","p":"packages/core/src/config/locales.ts"}
+{"n":"adminUiDirection","k":"fn","p":"packages/core/src/config/locales.ts"}
+{"n":"adminUiLocale","k":"fn","p":"packages/core/src/config/locales.ts"}
+{"n":"AdminUiLocale","k":"iface","p":"packages/core/src/config/locales.ts"}
 {"n":"AdminUser","k":"type","p":"packages/katecms/src/runtime/utils/admin-users.ts"}
 {"n":"ALL_CONTENT_LOCALES","k":"const","p":"packages/core/src/config/locales.ts"}
 {"n":"applyDictionaryAssignments","k":"fn","p":"packages/katecms/src/runtime/server/utils/dictionaries.ts"}

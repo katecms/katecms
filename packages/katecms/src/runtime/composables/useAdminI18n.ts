@@ -1,10 +1,17 @@
 import { computed, watch } from 'vue'
 import { useRuntimeConfig } from '#imports'
-import { ADMIN_UI_LOCALES, isAdminUiLocale } from '@katecms/core'
-import ru from '../i18n/ru.json'
+import { ADMIN_UI_LOCALES, adminUiDateLocale, isAdminUiLocale } from '@katecms/core'
 import { useAuth } from './useAuth'
 
-const catalogs: Record<string, Record<string, string>> = { ru }
+const catalogModules = import.meta.glob('../i18n/*.json', { eager: true, import: 'default' })
+
+const catalogs: Record<string, Record<string, string>> = {}
+for (const [path, catalog] of Object.entries(catalogModules)) {
+  const code = /\/([a-z]{2})\.json$/.exec(path)?.[1]
+  if (code && code !== 'en' && catalog && typeof catalog === 'object') {
+    catalogs[code] = catalog as Record<string, string>
+  }
+}
 
 let activeLocale = 'en'
 
@@ -13,7 +20,7 @@ export function adminI18nLocale(): string {
 }
 
 export function adminDateLocale(locale = activeLocale): string {
-  return locale === 'ru' ? 'ru-RU' : 'en-US'
+  return adminUiDateLocale(locale)
 }
 
 function interpolate(text: string, vars?: Record<string, string | number>): string {

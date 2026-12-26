@@ -239,7 +239,7 @@ katecms: {
 
 Admin chrome and site content use separate language settings.
 
-`adminLocale` is the default language of the admin interface: menus, buttons, login, and registration. Catalogs exist for `en` and `ru`. Omit the key to keep English. Each signed-in user can pick their own interface language on their profile. The first account (owner) can also pick it on the registration form. Later self-registered users start with `adminLocale` and can change it after login.
+`adminLocale` is the default language of the admin interface: menus, buttons, login, and registration. English is the source language. Other interface languages load a JSON catalog from `packages/katecms/src/runtime/i18n/{code}.json`. Omit the key to keep English. Each signed-in user can pick their own interface language on their profile. The first account (owner) can also pick it on the registration form. Later self-registered users start with `adminLocale` and can change it after login. The profile list includes the admin languages that have a catalog, with search and flags.
 
 `locales` lists the content languages. Omit the key for a single-language site. One configured language still stores that language code, and multilingual mode stays off. Two or more languages turn on URL prefixes, the header language switch, entry translations, and **Translations** in the admin. Each item:
 

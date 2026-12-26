@@ -24,6 +24,9 @@ export {
   ALL_CONTENT_LOCALES,
   DEFAULT_LOCALE,
   LOCALE_CODE_RE,
+  adminUiDateLocale,
+  adminUiDirection,
+  adminUiLocale,
   flattenNamedLabels,
   isAdminUiLocale,
   isAllContentLocales,
@@ -40,6 +43,7 @@ export {
   splitPublicLocale,
 } from './locales'
 export type {
+  AdminUiLocale,
   LocaleDefinition,
   LocaleDirection,
   LocalesConfig,

@@ -32,7 +32,7 @@ const chosenLocale = ref(locale.value)
 const localeChoices = computed(() => ADMIN_UI_LOCALES.map(item => ({
   val: item.code,
   lbl: item.name,
-  img: bundledFlagUrl(item.locale, item.code),
+  img: bundledFlagUrl(item.locale, item.code, item.flag),
 })))
 const email = ref('')
 const password = ref('')
@@ -120,6 +120,7 @@ async function submit() {
             :choices="localeChoices"
             selected-opt-image
             option-icon
+            search
             :aria-label="t('Language')"
           />
         </KateCmsFieldWrapper>

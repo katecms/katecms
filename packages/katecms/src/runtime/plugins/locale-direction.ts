@@ -1,5 +1,5 @@
 import { defineNuxtPlugin, useHead, useRoute, useRuntimeConfig } from '#imports'
-import { localeDirection, splitPublicLocale } from '@katecms/core'
+import { adminUiDirection, localeDirection, splitPublicLocale } from '@katecms/core'
 import { useAdminI18n } from '../composables/useAdminI18n'
 import { cmsRoutePath, isCmsAdminPath } from '../utils/cms-paths'
 
@@ -22,7 +22,7 @@ export default defineNuxtPlugin(() => {
       }).locale
     return {
       htmlAttrs: {
-        dir: localeDirection(locales, code),
+        dir: admin ? adminUiDirection(code) : localeDirection(locales, code),
         lang: code,
       },
     }

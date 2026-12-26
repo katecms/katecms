@@ -13,7 +13,7 @@
 | Ключ | Тип | Дефолт | Смысл |
 | --- | --- | --- | --- |
 | `label` | `string` или `__()` | — | Подпись |
-| `instructions` | `string` | — | Подсказка под полем |
+| `instructions` | `string` или `__()` | — | Подсказка под полем |
 | `required` | `boolean` | `false` | У записи коллекции сервер проверяет только при `status: 'published'` |
 | `conditionalLogic` | `Condition[][]` | нет | Внешний массив — OR, внутренний — AND |
 | `position` | `'main' \| 'sidebar'` | `'main'` | Колонка формы записи. У опций ключа нет |
@@ -170,7 +170,7 @@ Select записей. `postType?: string[]` (нет — все), `dictionary?: 
 
 ### `dictionary`
 
-Термины одного словаря в JSON поля. `dictionary` (slug, обязательно), `fieldType: 'checkbox' | 'multi_select' | 'radio' | 'select'` (в UI без значения — checkbox), `multiple` для select (`checkbox` и `multi_select` всегда несколько, `radio` всегда один), `allowNull`, `returnFormat: 'object' | 'id'`, `addTerm` (создать термин при праве `create`). Объект термина — `RelationTermValue`.
+Термины одного словаря в JSON поля. `dictionary` (slug, обязательно), `fieldType: 'checkbox' | 'multi_select' | 'radio' | 'select'` (в UI без значения — checkbox), `multiple` для select (`checkbox` и `multi_select` всегда несколько, `radio` всегда один), `allowNull`, `returnFormat: 'object' | 'id'`, `addTerm` (создать термин по названию при праве `create`; обязательные поля словаря заполняются на странице термина). Объект термина — `RelationTermValue`.
 
 ### `user`
 

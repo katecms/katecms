@@ -33,6 +33,7 @@ const saving = ref(false)
 const error = ref<string | null>(null)
 const canUpdate = ref(false)
 const canDelete = ref(false)
+const savedNoticeId = ref(0)
 const translations = ref<Array<{ locale: string, id: number }>>([])
 const { locale: contentLocale, locales, setLocale } = useContentLocale()
 const showTranslationActions = computed(() => {
@@ -141,6 +142,7 @@ async function submit() {
     )
     applyTerm(res)
     await nextTick()
+    savedNoticeId.value += 1
   }
   catch (err) {
     error.value = parseAuthError(err, t('Could not save the term.')).message
@@ -185,6 +187,14 @@ watch(contentLocale, (code) => {
 </script>
 
 <template>
+  <KateCmsUiNotice
+    v-if="savedNoticeId"
+    :key="savedNoticeId"
+    placement="fixed"
+    :message="t('Changes saved.')"
+    @close="savedNoticeId = 0"
+  />
+
   <div :class="rootClass">
     <KateCmsAdminHeader
       :title="pageTitle"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Field } from '@katecms/core'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
 type FieldPresentation = Partial<Pick<
   Extract<Field, { type: 'text' }>,
@@ -13,6 +14,7 @@ withDefaults(defineProps<{
 })
 
 const rootClass = 'katecms-field-instructions'
+const { tx } = useConfigTranslations()
 </script>
 
 <template>
@@ -20,7 +22,7 @@ const rootClass = 'katecms-field-instructions'
     v-if="field?.instructions"
     :class="rootClass"
   >
-    {{ field.instructions }}
+    {{ tx(field.instructions) }}
   </div>
 </template>
 

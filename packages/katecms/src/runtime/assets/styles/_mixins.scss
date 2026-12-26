@@ -21,49 +21,98 @@
   }
 }
 
+// @mixin katecms-theme-light {
+//   --katecms-color-accent: #E8552F;
+//   --katecms-color-accent-hover: #C44522;
+//   --katecms-color-accent-wash: #FBE6DF;
+//   --katecms-color-ink: #1F1B3A;
+//   --katecms-color-muted: #726F88;
+//   --katecms-color-bg: #FAF8F5;
+//   --katecms-color-surface: #FFFFFF;
+//   --katecms-color-border: #E6E1DA;
+//   --katecms-color-on-accent: #FFFFFF;
+//   --katecms-color-overlay: rgba(31, 27, 58, 0.45);
+//   --katecms-color-success: #2A9A66;
+//   --katecms-color-success-bg: #E7F6EE;
+//   --katecms-color-info: #2A7BBD;
+//   --katecms-color-info-bg: #E7F2FA;
+//   --katecms-color-warning: #C4851A;
+//   --katecms-color-warning-bg: #FBF3E3;
+//   --katecms-color-danger: #D64545;
+//   --katecms-color-danger-bg: #FDECEC;
+//   --katecms-shadow-sm: 0 1px 2px rgba(31, 27, 58, 0.05);
+//   --katecms-shadow-md: 0 8px 24px rgba(31, 27, 58, 0.08);
+//   color-scheme: light;
+// }
+//
+// @mixin katecms-theme-dark {
+//   --katecms-color-accent: #2F6FED;
+//   --katecms-color-accent-hover: #1E58D4;
+//   --katecms-color-accent-wash: #243456;
+//   --katecms-color-ink: #E8EBF3;
+//   --katecms-color-muted: #98A2B6;
+//   --katecms-color-bg: #10141C;
+//   --katecms-color-surface: #1A2030;
+//   --katecms-color-border: #313A4E;
+//   --katecms-color-on-accent: #FFFFFF;
+//   --katecms-color-overlay: rgba(0, 0, 0, 0.64);
+//   --katecms-color-success: #4ECA8E;
+//   --katecms-color-success-bg: #143226;
+//   --katecms-color-info: #79B7E4;
+//   --katecms-color-info-bg: #152A3E;
+//   --katecms-color-warning: #E6B15A;
+//   --katecms-color-warning-bg: #3A2C14;
+//   --katecms-color-danger: #F08B8B;
+//   --katecms-color-danger-bg: #3C1E1E;
+//   --katecms-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+//   --katecms-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+//   color-scheme: dark;
+// }
+
+// Nuxt UI: primary green, neutral slate.
 @mixin katecms-theme-light {
-  --katecms-color-accent: #E8552F;
-  --katecms-color-accent-hover: #C44522;
-  --katecms-color-accent-wash: #FBE6DF;
-  --katecms-color-ink: #1F1B3A;
-  --katecms-color-muted: #726F88;
-  --katecms-color-bg: #FAF8F5;
+  --katecms-color-accent: #00C16A;
+  --katecms-color-accent-hover: #00A155;
+  --katecms-color-accent-wash: #EFFDF5;
+  --katecms-color-ink: #0F172A;
+  --katecms-color-muted: #64748B;
+  --katecms-color-bg: #F8FAFC;
   --katecms-color-surface: #FFFFFF;
-  --katecms-color-border: #E6E1DA;
+  --katecms-color-border: #E2E8F0;
   --katecms-color-on-accent: #FFFFFF;
-  --katecms-color-overlay: rgba(31, 27, 58, 0.45);
-  --katecms-color-success: #2A9A66;
-  --katecms-color-success-bg: #E7F6EE;
-  --katecms-color-info: #2A7BBD;
-  --katecms-color-info-bg: #E7F2FA;
-  --katecms-color-warning: #C4851A;
-  --katecms-color-warning-bg: #FBF3E3;
-  --katecms-color-danger: #D64545;
-  --katecms-color-danger-bg: #FDECEC;
-  --katecms-shadow-sm: 0 1px 2px rgba(31, 27, 58, 0.05);
-  --katecms-shadow-md: 0 8px 24px rgba(31, 27, 58, 0.08);
+  --katecms-color-overlay: rgba(15, 23, 42, 0.45);
+  --katecms-color-success: #00C16A;
+  --katecms-color-success-bg: #EFFDF5;
+  --katecms-color-info: #3B82F6;
+  --katecms-color-info-bg: #EFF6FF;
+  --katecms-color-warning: #EAB308;
+  --katecms-color-warning-bg: #FEFCE8;
+  --katecms-color-danger: #EF4444;
+  --katecms-color-danger-bg: #FEF2F2;
+  --katecms-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --katecms-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
   color-scheme: light;
 }
 
 @mixin katecms-theme-dark {
-  --katecms-color-accent: #2F6FED;
-  --katecms-color-accent-hover: #1E58D4;
-  --katecms-color-accent-wash: #243456;
-  --katecms-color-ink: #E8EBF3;
-  --katecms-color-muted: #98A2B6;
-  --katecms-color-bg: #10141C;
-  --katecms-color-surface: #1A2030;
-  --katecms-color-border: #313A4E;
-  --katecms-color-on-accent: #FFFFFF;
-  --katecms-color-overlay: rgba(0, 0, 0, 0.64);
-  --katecms-color-success: #4ECA8E;
-  --katecms-color-success-bg: #143226;
-  --katecms-color-info: #79B7E4;
-  --katecms-color-info-bg: #152A3E;
-  --katecms-color-warning: #E6B15A;
-  --katecms-color-warning-bg: #3A2C14;
-  --katecms-color-danger: #F08B8B;
-  --katecms-color-danger-bg: #3C1E1E;
+  --katecms-color-accent: #00DC82;
+  --katecms-color-accent-hover: #00C16A;
+  --katecms-color-accent-wash: #052E16;
+  --katecms-color-ink: #F8FAFC;
+  --katecms-color-muted: #94A3B8;
+  --katecms-color-bg: #0F172A;
+  --katecms-color-surface: #1E293B;
+  --katecms-color-border: #334155;
+  --katecms-color-on-accent: #052E16;
+  --katecms-color-overlay: rgba(2, 6, 23, 0.64);
+  --katecms-color-success: #00DC82;
+  --katecms-color-success-bg: #052E16;
+  --katecms-color-info: #60A5FA;
+  --katecms-color-info-bg: #172554;
+  --katecms-color-warning: #FACC15;
+  --katecms-color-warning-bg: #422006;
+  --katecms-color-danger: #F87171;
+  --katecms-color-danger-bg: #450A0A;
   --katecms-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
   --katecms-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
   color-scheme: dark;

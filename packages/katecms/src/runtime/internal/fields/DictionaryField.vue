@@ -12,6 +12,7 @@ import type { DictionaryTermResponse } from '../../utils/dictionaries'
 import { relationTermsApi } from '../../utils/relation'
 import type { RelationTermsResponse } from '../../utils/relation'
 import { slugify } from '../../utils/slugify'
+import { parseAuthError } from '../../utils/auth-error'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { useConfigTranslations } from '../../composables/useConfigTranslations'
 
@@ -212,6 +213,7 @@ async function addTerm() {
         title,
         slug: slugify(title) || 'term',
         fields: {},
+        partial: true,
       },
     })
     mergeTerms([toRelationTermValue({
@@ -234,8 +236,8 @@ async function addTerm() {
       selected.value = String(res.term.id)
     }
   }
-  catch {
-    loadError.value = t('Could not add the term.')
+  catch (err) {
+    loadError.value = parseAuthError(err, t('Could not add the term.')).message
   }
   finally {
     adding.value = false

@@ -732,7 +732,7 @@ The `fields` map: **key = field name**, `type` is snake_case (`post_object`). Pa
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `label` | `string` or `__()` | — | Label |
-| `instructions` | `string` | — | Help text |
+| `instructions` | `string` or `__()` | — | Help text |
 | `required` | `boolean` | `false` | On a collection entry the server checks this only when `status: 'published'` |
 | `conditionalLogic` | `Condition[][]` | none | OR groups, AND inside a group |
 | `position` | `'main' \| 'sidebar'` | `'main'` | Form column |
@@ -877,7 +877,7 @@ Terms of one dictionary. The value is stored in `fields`, not in the sidebar joi
 | `multiple` | `boolean` | For `select`. `checkbox` / `multi_select` are always multiple, `radio` is always one |
 | `allowNull` | `boolean` | Empty |
 | `returnFormat` | `'object' \| 'id'` | Term or id. In the UI, no value means an object |
-| `addTerm` | `boolean` | Create a term when the user has the `create` right |
+| `addTerm` | `boolean` | Create a term from its title when the user has the `create` right. Required dictionary fields are filled on the term page |
 
 ```ts
 category: {

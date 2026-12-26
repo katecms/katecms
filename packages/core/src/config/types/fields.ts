@@ -56,7 +56,7 @@ export type SelectModelValue = SelectChoiceValue | SelectChoiceValue[] | '' | nu
 /** Base properties shared by all fields. `label` is required. */
 interface BaseField {
   label?: FieldLabel
-  instructions?: string
+  instructions?: FieldLabel
   required?: boolean
   conditionalLogic?: ConditionalLogic
   position?: 'main' | 'sidebar' // default: 'main'

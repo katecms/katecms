@@ -27,6 +27,8 @@ interface CreateBody {
   slug?: unknown
   fields?: unknown
   parentId?: unknown
+  /** Title-only create from a dictionary field. Required term fields are filled later. */
+  partial?: unknown
 }
 
 /** Create a term in the given dictionary. */
@@ -42,7 +44,9 @@ export default defineEventHandler(async (event): Promise<DictionaryTermResponse>
   const slug = readSlug(body?.slug)
   const fields = readFields(body?.fields)
   const parentId = def.hierarchical === true ? readParentId(body?.parentId) : null
-  requireTermFields(def, fields)
+  if (body?.partial !== true) {
+    requireTermFields(def, fields)
+  }
 
   const db = getDb()
   const locale = editorLocaleFromRequest(event)

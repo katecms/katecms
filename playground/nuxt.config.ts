@@ -154,7 +154,7 @@ export default defineNuxtConfig({
           wysiwyg_test: {
             type: 'wysiwyg',
             label: __('Wysiwyg', 'collections_tr'),
-            instructions: 'Wysiwyg instructions',
+            instructions: __('Wysiwyg instructions', 'collections_tr'),
             required: true,
             tabs: 'all',
             toolbar: 'full',

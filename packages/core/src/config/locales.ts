@@ -21,7 +21,7 @@ export const ALL_CONTENT_LOCALES = 'all'
 export type LocaleDirection = 'ltr' | 'rtl'
 
 export interface LocaleDefinition {
-  name: string
+  name: string | TranslatableText
   code: string
   /** BCP 47-style tag used to pick a country flag, for example `en_US`. */
   locale?: string
@@ -34,7 +34,7 @@ export interface LocaleDefinition {
 export type LocalesConfig = LocaleDefinition[]
 
 export interface ResolvedLocale {
-  name: string
+  name: string | TranslatableText
   code: string
   locale: string
   flag: string
@@ -85,11 +85,11 @@ export function resolveLocalesConfig(
   const seen = new Set<string>()
   for (const item of config) {
     const code = item?.code?.trim().toLowerCase() ?? ''
-    const name = item?.name?.trim() ?? ''
+    const name = resolvedLocaleName(item?.name)
     const flag = item?.flag?.trim() ?? ''
     const locale = normalizeLocaleTag(item?.locale, code)
     const direction = normalizeDirection(item?.direction, code, warnings)
-    if (!name) {
+    if (!labelSource(name).trim()) {
       warnings.push(`[KateCMS] Ignoring locale "${item?.code ?? ''}". name is required.`)
       continue
     }
@@ -244,6 +244,13 @@ export function prefixPublicPath(path: string, locale: string, locales: Resolved
     return `/${locale}`
   }
   return `/${locale}${normalized}`
+}
+
+function resolvedLocaleName(value: unknown): string | TranslatableText {
+  if (isTranslatableText(value)) {
+    return { text: value.text.trim(), domain: value.domain }
+  }
+  return typeof value === 'string' ? value.trim() : ''
 }
 
 function isLabelName(value: unknown): boolean {

@@ -5,12 +5,14 @@ import { ALL_CONTENT_LOCALES, isMultilingualLocales } from '@katecms/core'
 import type { SelectChoice, SelectModelValue } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
 import { useCmsPaths } from '../../composables/useCmsPaths'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 import { useContentLocale } from '../../composables/useContentLocale'
 import { bundledFlagUrl } from '../../utils/locale-flags'
 
 const ALL_LANGUAGES_ICON = '/_katecms/globe.svg'
 
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 const route = useRoute()
 const paths = useCmsPaths()
 const { locales, locale, editorLocale, setLocale } = useContentLocale()
@@ -35,7 +37,7 @@ const editorScreen = computed(() => {
 const choices = computed<SelectChoice[]>(() => {
   const items = locales.value.available.map(item => ({
     val: item.code,
-    lbl: item.name,
+    lbl: tx(item.name),
     img: bundledFlagUrl(item.locale, item.code, item.flag) || undefined,
   }))
   if (editorScreen.value) {

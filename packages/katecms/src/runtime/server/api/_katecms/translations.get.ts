@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
     : locales.default
   const config = useRuntimeConfig().katecms
   const sources = collectTranslatableStrings({
+    locales: config?.locales,
     collections: config?.collections,
     dictionaries: config?.dictionaries,
     options: config?.options,

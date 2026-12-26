@@ -11,7 +11,7 @@ import { useCmsPaths } from '../../composables/useCmsPaths'
 
 const { t } = useAdminI18n()
 const { locales } = useContentLocale()
-const { refresh: refreshCatalog } = useConfigTranslations()
+const { refresh: refreshCatalog, tx } = useConfigTranslations()
 const paths = useCmsPaths()
 const rootClass = 'katecms-translations'
 
@@ -170,7 +170,7 @@ onMounted(() => {
               :key="language.code"
               role="columnheader"
             >
-              {{ language.name }}
+              {{ tx(language.name) }}
             </span>
           </div>
           <div

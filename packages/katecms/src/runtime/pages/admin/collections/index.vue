@@ -86,7 +86,7 @@ const SORT_CHOICES = computed(() => [
   { val: 'title-desc' as const, lbl: t('Title, Z–A') },
 ])
 
-const { namedLabel, namedSingular } = useConfigTranslations()
+const { namedLabel, namedSingular, tx } = useConfigTranslations()
 const collectionNav = computed(() => {
   const map = (runtimeConfig.public.katecms?.collections ?? {}) as Record<string, PublicCollectionNav>
   return map[collectionSlug.value]
@@ -485,7 +485,7 @@ onMounted(load)
 const { locale: contentLocale, locales, allLanguages } = useContentLocale()
 
 function localeName(code?: string): string {
-  return locales.value.available.find(item => item.code === code)?.name || code || ''
+  return tx(locales.value.available.find(item => item.code === code)?.name) || code || ''
 }
 watch([collectionSlug, statusFilter, searchQuery, monthFilter, sortFilter, page, contentLocale], load)
 </script>

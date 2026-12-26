@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { isMultilingualLocales } from '@katecms/core'
 import { useAdminI18n } from '../../composables/useAdminI18n'
+import { useConfigTranslations } from '../../composables/useConfigTranslations'
 import { useContentLocale } from '../../composables/useContentLocale'
 
 const props = defineProps<{
@@ -13,6 +14,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useAdminI18n()
+const { tx } = useConfigTranslations()
 const { locales } = useContentLocale()
 
 const existing = computed(() => new Set((props.translations ?? []).map(item => item.locale)))
@@ -34,7 +36,7 @@ const missing = computed(() =>
       :variant="['secondary', 'full']"
       @click="emit('add', item.code)"
     >
-      {{ t('Add translation') }}: {{ item.name }}
+      {{ t('Add translation') }}: {{ tx(item.name) }}
     </KateCmsUiButton>
   </div>
 </template>

@@ -13,26 +13,26 @@ export default defineNuxtConfig({
     adminLocale: 'en',
     locales: [
       {
-        name: 'English',
+        name: __('English', 'local'),
         locale: 'en_US',
         code: 'en',
         direction: 'ltr',
         default: true,
       },
       {
-        name: 'Русский',
+        name: __('Русский', 'local'),
         locale: 'ru_RU',
         code: 'ru',
         direction: 'ltr',
       },
       {
-        name: 'Deutsch',
+        name: __('Deutsch', 'local'),
         locale: 'de_DE',
         code: 'de',
         direction: 'ltr',
       },
       {
-        name: 'العربية',
+        name: __('العربية', 'local'),
         locale: 'ar_SA',
         code: 'ar',
         direction: 'rtl',
@@ -657,7 +657,7 @@ export default defineNuxtConfig({
     dictionaries: {
       services: {
         labels: {
-          name: 'Services', // required
+          name: __('Services'), // required
           singularName: 'Service', // default: labels.singularName = labels.name
         },
         fields: {

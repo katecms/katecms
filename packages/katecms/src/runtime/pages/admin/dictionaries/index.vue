@@ -49,7 +49,7 @@ const form = reactive<DictionaryTermFormModel>({
   fields: {},
 })
 
-const { namedLabel, namedSingular } = useConfigTranslations()
+const { namedLabel, namedSingular, tx } = useConfigTranslations()
 const dictionaryNav = computed(() => {
   const map = (runtimeConfig.public.katecms?.dictionaries ?? {}) as Record<string, PublicDictionaryNav>
   return map[dictionarySlug.value]
@@ -187,7 +187,7 @@ async function removeTerm(term: AdminDictionaryTerm) {
 const { locale: contentLocale, locales, allLanguages } = useContentLocale()
 
 function localeName(code?: string): string {
-  return locales.value.available.find(item => item.code === code)?.name || code || ''
+  return tx(locales.value.available.find(item => item.code === code)?.name) || code || ''
 }
 onMounted(load)
 watch([dictionarySlug, contentLocale], async () => {

@@ -11,6 +11,7 @@ import {
   isMultilingualLocales,
   resolveKateCmsConfig,
   resolveLocalesConfig,
+  __,
   resolveMediaConfig,
   splitPublicLocale,
   resolveRoles,
@@ -299,6 +300,17 @@ describe('resolveKateCmsConfig', () => {
     expect(locales.available).toHaveLength(1)
     expect(isMultilingualLocales(locales)).toBe(false)
     expect(splitPublicLocale('/en/blog', locales)).toEqual({ locale: 'en', path: '/en/blog' })
+  })
+
+  it('reads a translatable locale name', () => {
+    const { locales } = resolveLocalesConfig([
+      { name: __('English'), locale: 'en_US', code: 'en', default: true },
+      { name: 'Русский', locale: 'ru_RU', code: 'ru' },
+    ])
+    expect(locales.available.map(item => item.name)).toEqual([
+      { text: 'English', domain: 'katecms' },
+      'Русский',
+    ])
   })
 
   it('resolves form defaults and custom breakpoints', () => {

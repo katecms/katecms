@@ -19,6 +19,7 @@ export const defaults = {
   roles: {} as Roles,
   database: {
     sqliteFilename: 'data/katecms.db',
+    d1Binding: 'DB',
   },
   media: {
     maxFileSize: 10,

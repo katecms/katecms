@@ -39,7 +39,7 @@ const db = createSqliteDb('./data/katecms.db')
 
 Postgres: `migratePostgres(url)` и `createPostgresDb(url | { connectionString } | { host, port, database, user, password } | { pool })`. Пул, который создала фабрика, закрывает `db.destroy()`. Чужой `pool` фабрика не закрывает и парсер `bigint` на нём не включает.
 
-D1: `migrateSqlite({ d1 })` и `createSqliteDb({ d1 })`. `db.transaction()` на D1 не работает: нет сессии между запросами. `PRAGMA foreign_keys` между запросами Worker тоже не держит, хотя каскады в DDL описаны.
+D1: `migrateSqlite({ d1 })` и `createSqliteDb({ d1 })`. У D1 нет сессии Kysely: `db.transaction()` выполняет statements по одному. `PRAGMA foreign_keys` между запросами Worker тоже не держит, хотя каскады в DDL описаны. Миграции режут SQL на отдельные statements: D1 отвергает `BEGIN`/`COMMIT`.
 
 Раннер применяет шаги по порядку и пишет id в `_katecms_migrations`. Повторный старт пропускает уже записанные. Первый шаг — `001_initial_schema`. Как добавить `002_…`: [схема базы](../back/07-shema.md#следующая-миграция). Дополнение передаёт свой `schemaId` и `schemaSql` в тот же раннер.
 

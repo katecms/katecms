@@ -1,5 +1,5 @@
 /** Database engine used by the CMS adapter. */
-export type DatabaseDriver = 'postgres' | 'sqlite'
+export type DatabaseDriver = 'postgres' | 'sqlite' | 'd1'
 
 /**
  * User-facing database configuration.
@@ -14,11 +14,15 @@ export type DatabaseDriver = 'postgres' | 'sqlite'
  * @example
  * // SQLite (default filename is `data/katecms.db`)
  * { sqliteFilename: 'data/katecms.db' }
+ *
+ * @example
+ * // Cloudflare D1. The adapter reads the Worker binding named `d1Binding`.
+ * { driver: 'd1', d1Binding: 'DB' }
  */
 export interface DatabaseConfig {
   /**
    * Database engine. When omitted, a non-empty `url` selects Postgres,
-   * otherwise SQLite.
+   * otherwise SQLite. `'d1'` is never selected automatically.
    */
   driver?: DatabaseDriver
   /**
@@ -32,6 +36,11 @@ export interface DatabaseConfig {
    * Default: `data/katecms.db`.
    */
   sqliteFilename?: string
+  /**
+   * Cloudflare D1 binding name on the Worker `env`.
+   * Used when `driver` is `'d1'`. Default: `DB`.
+   */
+  d1Binding?: string
 }
 
 /** Database config after defaults and trimming. */
@@ -40,4 +49,5 @@ export interface ResolvedDatabaseConfig {
   driver: DatabaseDriver | ''
   url: string
   sqliteFilename: string
+  d1Binding: string
 }

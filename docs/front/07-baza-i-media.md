@@ -26,9 +26,10 @@
 
 ```ts
 interface DatabaseConfig {
-  driver?: 'postgres' | 'sqlite'
+  driver?: 'postgres' | 'sqlite' | 'd1'
   url?: string
   sqliteFilename?: string
+  d1Binding?: string
 }
 ```
 
@@ -37,6 +38,7 @@ interface DatabaseConfig {
 1. Явный `driver` побеждает.
 2. Иначе непустой `url` выбирает Postgres.
 3. Иначе SQLite.
+4. `'d1'` сам не выбирается.
 
 Дефолт файла — `data/katecms.db` относительно `rootDir` приложения. `:memory:` и `file:` URI модуль не переписывает.
 
@@ -49,7 +51,16 @@ database: {
 }
 ```
 
-При старте Nitro модуль применяет пронумерованные миграции по журналу `_katecms_migrations` и на Postgres синхронизирует JSONB-индексы полей с `indexed: true`. Повторный старт уже записанные id пропускает. Новый шаг схемы — [следующая миграция](../back/07-shema.md#следующая-миграция).
+На Cloudflare задайте `driver: 'd1'`. Имя биндинга Worker — `d1Binding`, по умолчанию `DB`. Модуль читает биндинг из запроса и на первом запросе применяет SQLite-миграции. У D1 нет сессии Kysely: группа записей идёт statement за statement. `PRAGMA foreign_keys` между запросами Worker не держит. Варианты картинок по-прежнему требуют `sharp`, которого на Workers нет.
+
+```ts
+database: {
+  driver: 'd1',
+  d1Binding: 'DB',
+}
+```
+
+При старте Nitro модуль применяет пронумерованные миграции по журналу `_katecms_migrations` и на Postgres синхронизирует JSONB-индексы полей с `indexed: true`. Для D1 миграции ждут первый запрос: биндинг появляется только там. Повторный старт уже записанные id пропускает. Новый шаг схемы — [следующая миграция](../back/07-shema.md#следующая-миграция).
 
 SQLite-файл открывается через `better-sqlite3`, для файла включаются `busy_timeout` и WAL. Каталог родителя создаётся сам.
 

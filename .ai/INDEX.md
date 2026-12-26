@@ -4,7 +4,7 @@ Read this file first. Grep `.ai/` instead of scanning `packages/` for imports, s
 
 Refresh after code changes: `pnpm ai:index`
 
-Counts: 719 files, 1123 symbols, 73 handlers, 26 pages, 17 tables, 37 field types.
+Counts: 722 files, 1129 symbols, 73 handlers, 26 pages, 17 tables, 37 field types.
 
 ## Files
 

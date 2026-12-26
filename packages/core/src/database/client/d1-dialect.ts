@@ -106,17 +106,16 @@ class D1Driver implements Driver {
   }
 
   async beginTransaction(): Promise<void> {
-    throw new Error(
-      '[KateCMS] Kysely transactions are not supported on D1. Use a single query or D1 batch().',
-    )
+    // D1 rejects BEGIN/COMMIT. Statements in a Kysely transaction still run,
+    // one by one, without a shared commit.
   }
 
   async commitTransaction(): Promise<void> {
-    throw new Error('[KateCMS] Kysely transactions are not supported on D1.')
+    // No D1 session to commit.
   }
 
   async rollbackTransaction(): Promise<void> {
-    throw new Error('[KateCMS] Kysely transactions are not supported on D1.')
+    // Earlier statements in the group have already been applied.
   }
 
   async releaseConnection(): Promise<void> {

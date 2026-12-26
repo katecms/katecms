@@ -1,4 +1,3 @@
-import sharp from 'sharp'
 import type { Buffer } from 'node:buffer'
 import { RESERVED_SIZE_NAME } from '../config'
 import type { ResolvedImageSize, ResolvedMediaConfig } from '../config'
@@ -8,6 +7,20 @@ import { readImageSize, variantFilename } from './filename'
 
 /** Reserved `MediaVariant.size` label for the full-resolution extra-format copy. */
 export const FULL_SIZE = RESERVED_SIZE_NAME
+
+type Sharp = typeof import('sharp').default
+
+let sharpLoader: Promise<Sharp> | undefined
+
+async function loadSharp(): Promise<Sharp> {
+  sharpLoader ??= import('sharp').then(mod => mod.default).catch((cause) => {
+    throw new Error(
+      '[KateCMS] Image processing needs the `sharp` package. Cloudflare Workers cannot run sharp.',
+      { cause },
+    )
+  })
+  return sharpLoader
+}
 
 type EncodeFormat = 'original' | 'webp' | 'avif'
 
@@ -116,6 +129,7 @@ async function sourceWithinPixelLimit(data: Buffer, maxInputPixels: number): Pro
     )
   }
   const fitted = fitWithinPixelLimit(dims.width, dims.height, maxInputPixels)
+  const sharp = await loadSharp()
   const { data: raw, info } = await sharp(data, {
     failOn: 'none',
     limitInputPixels: pixels,
@@ -140,6 +154,7 @@ async function render(
   job: FormatJob,
   maxInputPixels: number,
 ): Promise<RenderResult> {
+  const sharp = await loadSharp()
   let pipeline = source.raw
     ? sharp(source.data, { raw: source.raw, failOn: 'none', limitInputPixels: false })
     : sharp(source.data, { failOn: 'none', limitInputPixels: maxInputPixels })

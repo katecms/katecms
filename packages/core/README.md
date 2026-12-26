@@ -166,9 +166,10 @@ const resolved = resolveKateCmsConfig(config)
 
 ```ts
 interface DatabaseConfig {
-  driver?: 'postgres' | 'sqlite'
+  driver?: 'postgres' | 'sqlite' | 'd1'
   url?: string
   sqliteFilename?: string // default: data/katecms.db
+  d1Binding?: string // default: DB
 }
 ```
 
@@ -177,6 +178,7 @@ interface DatabaseConfig {
 1. Явный `driver` побеждает.
 2. Иначе непустой `url` → Postgres.
 3. Иначе SQLite.
+4. `'d1'` сам не выбирается: адаптер читает биндинг Worker по имени `d1Binding`.
 
 Postgres без URL и SQLite без имени файла — ошибка. Неизвестный `driver` в `resolveDatabaseConfig` даёт warning и пустую строку драйвера; `resolveDatabaseTarget` на неизвестном драйвере бросает.
 
@@ -451,9 +453,9 @@ const users = await listUsers(db)
 await db.destroy() // биндинг D1 не закрывается
 ```
 
-В Worker не используйте `better-sqlite3`. `db.transaction()` на D1 не работает: нет сессии между запросами. Нужен один statement или `env.DB.batch()`.
+В Worker не используйте `better-sqlite3`. У D1 нет сессии Kysely: `db.transaction()` выполняет statements по одному и не откатывает уже записанное. Атомарная группа — один statement или `env.DB.batch()`.
 
-D1 **не держит** `PRAGMA foreign_keys = ON` между запросами. Каскады в схеме описаны, но Worker их не исполняет.
+D1 **не держит** `PRAGMA foreign_keys = ON` между запросами. Каскады в схеме описаны, но Worker их не исполняет. `exec()` на D1 отвергает `BEGIN`/`COMMIT`, поэтому миграции режут SQL на отдельные statements и выполняют их через `prepare()`.
 
 Выбор цели из уже резолвнутого конфига:
 
@@ -461,6 +463,9 @@ D1 **не держит** `PRAGMA foreign_keys = ON` между запросам�
 const target = resolveDatabaseTarget(resolved.database)
 if (target.driver === 'postgres') {
   await migratePostgres(target.url)
+}
+else if (target.driver === 'd1') {
+  await migrateSqlite({ d1: env[target.binding] })
 }
 else {
   await migrateSqlite(target.filename)
@@ -591,7 +596,7 @@ await migrateSqlite({ database })
 
 #### Cloudflare D1
 
-Тот же SQL. Передавайте биндинг, не путь к файлу. Запускайте в Worker / Node-совместимом runtime Cloudflare.
+Тот же SQL. Передавайте биндинг, не путь к файлу. Запускайте в Worker / Node-совместимом runtime Cloudflare. Скрипт режется на statements и выполняется через `prepare()`, без `BEGIN`/`COMMIT`.
 
 ```ts
 await migrateSqlite({ d1: env.DB })

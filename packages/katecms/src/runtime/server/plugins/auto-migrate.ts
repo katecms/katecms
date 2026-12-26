@@ -8,12 +8,13 @@ import {
   syncCollectionFieldIndexes,
 } from '@katecms/core'
 import type { Collections } from '@katecms/core'
+import { missingD1BindingError, rememberD1Binding } from '../utils/d1'
 
 function trimEnv(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-export default defineNitroPlugin(async () => {
+export default defineNitroPlugin(async (nitroApp) => {
   const katecms = useRuntimeConfig().katecms
   const database = katecms?.database
   const driver = trimEnv(database?.driver)
@@ -24,6 +25,7 @@ export default defineNitroPlugin(async () => {
     driver,
     url,
     sqliteFilename: database?.sqliteFilename,
+    d1Binding: database?.d1Binding,
   })
 
   if (target.driver === 'postgres') {
@@ -46,6 +48,19 @@ export default defineNitroPlugin(async () => {
     finally {
       await db.destroy()
     }
+    return
+  }
+
+  if (target.driver === 'd1') {
+    let pending: Promise<void> | undefined
+    nitroApp.hooks.hook('request', (event) => {
+      const d1 = rememberD1Binding(event, target.binding)
+      if (!d1) {
+        throw missingD1BindingError(target.binding)
+      }
+      pending ??= migrateSqlite({ d1 }).then(() => undefined)
+      return pending
+    })
     return
   }
 

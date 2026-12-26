@@ -16,7 +16,7 @@
 
 ## 2. Плагин миграции и заголовок админки
 
-`addServerPlugin` → `runtime/server/plugins/auto-migrate.ts`. На старте Nitro: `resolveDatabaseTarget`, `migratePostgres` или `migrateSqlite`. Для Postgres следом отдельным клиентом вызывается `syncCollectionFieldIndexes`, предупреждения индекса печатаются, клиент уничтожается. Рабочий пул запросов этот плагин не держит — его создаёт `getDb()` лениво.
+`addServerPlugin` → `runtime/server/plugins/auto-migrate.ts`. На старте Nitro: `resolveDatabaseTarget`, `migratePostgres` или `migrateSqlite`. Для Postgres следом отдельным клиентом вызывается `syncCollectionFieldIndexes`, предупреждения индекса печатаются, клиент уничтожается. Для `driver: 'd1'` плагин ждёт хук `request`: биндинг Worker есть только в запросе, миграция идёт на первом из них. Рабочий пул запросов этот плагин не держит — его создаёт `getDb()` лениво.
 
 Middleware `admin-headers` на все запросы: если путь под админкой, ставит `X-Content-Type-Options: nosniff` и `Content-Security-Policy: frame-ancestors 'none'`.
 

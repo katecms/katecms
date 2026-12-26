@@ -9,6 +9,8 @@ function requireAnchor(): string {
   return join(process.cwd(), 'package.json')
 }
 
+let cachedRequire: NodeRequire | undefined
+
 /**
  * `require` for native addons such as `better-sqlite3`.
  *
@@ -18,5 +20,11 @@ function requireAnchor(): string {
  *
  * `createRequire()` needs a *file* path as the calling module; a directory
  * path is not accepted. `package.json` is only that anchor (the file is not read).
+ *
+ * The factory stays lazy so a D1 Worker can import core without loading
+ * native addons.
  */
-export const nodeRequire = createRequire(requireAnchor())
+export function nodeRequire(id: string): unknown {
+  cachedRequire ??= createRequire(requireAnchor())
+  return cachedRequire(id)
+}

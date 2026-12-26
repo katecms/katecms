@@ -14,7 +14,7 @@
 | `dictionaries` | `Dictionaries` | `{}` | Словари. Ключ = slug = колонка `dictionaries.type` |
 | `options` | `OptionPages` | `{}` | Страницы-синглтоны. Ключ = `options.key`; язык в `options.locale` |
 | `blocks` | `Blocks` | `{}` | Реестр определений блоков |
-| `database` | `DatabaseConfig` | SQLite `data/katecms.db` | Подключение |
+| `database` | `DatabaseConfig` | SQLite `data/katecms.db` | Подключение: Postgres, файл SQLite или Cloudflare D1 |
 | `media` | `MediaConfig` | см. [базу и медиа](07-baza-i-media.md) | Лимиты и пресеты картинок |
 | `roles` | `Roles` | поверх встроенных | Новые роли, замена прав, скрытие |
 | `form` | `FormConfig` | см. ниже | Каталог вложений форм, лимит байт, брейкпоинты конструктора |

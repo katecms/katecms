@@ -179,6 +179,7 @@
 {"n":"CreateSqliteDbOptions","k":"iface","p":"packages/core/src/database/client/sqlite.ts"}
 {"n":"createUser","k":"fn","p":"packages/core/src/database/queries/users.ts"}
 {"n":"createWindowRateLimiter","k":"fn","p":"packages/core/src/auth/rate-limit.ts"}
+{"n":"currentD1Binding","k":"fn","p":"packages/katecms/src/runtime/server/utils/d1.ts"}
 {"n":"customErrorText","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"D1Database","k":"iface","p":"packages/core/src/database/client/d1-dialect.ts"}
 {"n":"D1Dialect","k":"class","p":"packages/core/src/database/client/d1-dialect.ts"}
@@ -463,6 +464,8 @@
 {"n":"isCollectionPublic","k":"fn","p":"packages/core/src/rewrite.ts"}
 {"n":"isCollectionQueryOrderBy","k":"fn","p":"packages/core/src/database/queries/collections.ts"}
 {"n":"isColorArrayValue","k":"fn","p":"packages/core/src/fields/values.ts"}
+{"n":"isD1Driver","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/db.ts"}
+{"n":"isD1Driver","k":"fn","p":"packages/katecms-seo/src/runtime/server/utils/db.ts"}
 {"n":"isDictionaryPublic","k":"fn","p":"packages/core/src/rewrite.ts"}
 {"n":"isDisallowedAddress","k":"fn","p":"packages/core/src/oembed.ts"}
 {"n":"isFieldContainer","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
@@ -685,6 +688,7 @@
 {"n":"miraiCmsFieldErrorsKey","k":"const","p":"packages/katecms/src/runtime/utils/field-errors.ts"}
 {"n":"miraiCmsFieldValuesKey","k":"const","p":"packages/katecms/src/runtime/utils/field-values.ts"}
 {"n":"MiraiSeoHeadInput","k":"iface","p":"packages/katecms-seo/src/runtime/composables/useMiraiSeoHead.ts"}
+{"n":"missingD1BindingError","k":"fn","p":"packages/katecms/src/runtime/server/utils/d1.ts"}
 {"n":"missingForm","k":"fn","p":"packages/katecms-form-builder/src/runtime/server/utils/submissions.ts"}
 {"n":"monthKey","k":"fn","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
 {"n":"monthLabel","k":"fn","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
@@ -697,7 +701,7 @@
 {"n":"NewMedia","k":"type","p":"packages/core/src/database/queries/media.ts"}
 {"n":"NewUser","k":"type","p":"packages/core/src/database/queries/users.ts"}
 {"n":"nl2br","k":"fn","p":"packages/core/src/text.ts"}
-{"n":"nodeRequire","k":"const","p":"packages/core/src/database/client/node-require.ts"}
+{"n":"nodeRequire","k":"fn","p":"packages/core/src/database/client/node-require.ts"}
 {"n":"normalizeFormContent","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
 {"n":"normalizeIcon","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/text-options.ts"}
 {"n":"normalizeIndexExpression","k":"fn","p":"packages/core/src/indexes/definitions.ts"}
@@ -857,6 +861,7 @@
 {"n":"RelationTermSource","k":"iface","p":"packages/core/src/fields/relation.ts"}
 {"n":"RelationTermsResponse","k":"iface","p":"packages/katecms/src/runtime/utils/relation.ts"}
 {"n":"RelationTermValue","k":"iface","p":"packages/core/src/config/types/fields.ts"}
+{"n":"rememberD1Binding","k":"fn","p":"packages/katecms/src/runtime/server/utils/d1.ts"}
 {"n":"removeField","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
 {"n":"renderTitle","k":"fn","p":"packages/katecms-seo/src/runtime/utils/title.ts"}
 {"n":"reorderSteps","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
@@ -993,6 +998,7 @@
 {"n":"slugify","k":"fn","p":"packages/katecms-form-builder/src/runtime/form/model.ts"}
 {"n":"slugify","k":"fn","p":"packages/katecms/src/runtime/utils/slugify.ts"}
 {"n":"splitPublicLocale","k":"fn","p":"packages/core/src/config/locales.ts"}
+{"n":"splitSqliteStatements","k":"fn","p":"packages/core/src/database/migrations/sqlite/split-sql.ts"}
 {"n":"SPREADSHEET_MIME_TYPES","k":"const","p":"packages/katecms/src/runtime/utils/media-library-query.ts"}
 {"n":"sql","k":"const","p":"packages/core/src/database/migrations/postgres/001_initial_schema.ts"}
 {"n":"sql","k":"const","p":"packages/core/src/database/migrations/sqlite/001_initial_schema.ts"}

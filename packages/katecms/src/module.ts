@@ -178,11 +178,14 @@ export default defineNuxtModule<KateCmsConfig>({
       ...options,
       database: {
         driver: options.database?.driver
-          ?? (existingDatabase?.driver === 'postgres' || existingDatabase?.driver === 'sqlite'
+          ?? (existingDatabase?.driver === 'postgres'
+            || existingDatabase?.driver === 'sqlite'
+            || existingDatabase?.driver === 'd1'
             ? existingDatabase.driver
             : undefined),
         url: options.database?.url ?? existingDatabase?.url,
         sqliteFilename: options.database?.sqliteFilename ?? existingDatabase?.sqliteFilename,
+        d1Binding: options.database?.d1Binding ?? existingDatabase?.d1Binding,
       },
       media: {
         ...options.media,

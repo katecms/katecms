@@ -346,6 +346,7 @@ describe('resolveKateCmsConfig', () => {
       driver: '',
       url: '',
       sqliteFilename: defaults.database?.sqliteFilename,
+      d1Binding: defaults.database?.d1Binding,
     })
     expect(resolveKateCmsConfig({
       database: {
@@ -356,6 +357,13 @@ describe('resolveKateCmsConfig', () => {
       driver: 'postgres',
       url: 'postgres://postgres:admin@127.0.0.1:5432/katecms',
       sqliteFilename: defaults.database?.sqliteFilename,
+      d1Binding: defaults.database?.d1Binding,
+    })
+    expect(resolveKateCmsConfig({
+      database: { driver: 'd1', d1Binding: 'CMS' },
+    }).database).toMatchObject({
+      driver: 'd1',
+      d1Binding: 'CMS',
     })
   })
 })

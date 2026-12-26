@@ -1,29 +1,32 @@
 import type { DatabaseDriver } from '../../config'
 
 export interface ResolveDatabaseTargetInput {
-  /** `postgres` or `sqlite`. When omitted, a non-empty `url` selects Postgres. */
+  /** `postgres`, `sqlite`, or `d1`. When omitted, a non-empty `url` selects Postgres. */
   driver?: string | null
   /** PostgreSQL connection string. */
   url?: string | null
   /** SQLite file path, `:memory:`, or `file:` URI. */
   sqliteFilename?: string | null
+  /** Cloudflare D1 binding name. Used when `driver` is `d1`. Default `DB`. */
+  d1Binding?: string | null
 }
 
 export type DatabaseTarget
   = | { driver: 'postgres', url: string }
     | { driver: 'sqlite', filename: string }
+    | { driver: 'd1', binding: string }
 
 function trim(value: string | null | undefined): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
 function parseDriver(value: string): DatabaseDriver | '' {
-  if (value === 'postgres' || value === 'sqlite') {
+  if (value === 'postgres' || value === 'sqlite' || value === 'd1') {
     return value
   }
   if (value) {
     throw new Error(
-      `[KateCMS] Unknown database driver "${value}". Use "postgres" or "sqlite".`,
+      `[KateCMS] Unknown database driver "${value}". Use "postgres", "sqlite", or "d1".`,
     )
   }
   return ''
@@ -37,6 +40,7 @@ export function resolveDatabaseTarget(input: ResolveDatabaseTargetInput): Databa
   const driver = parseDriver(trim(input.driver))
   const url = trim(input.url)
   const sqliteFilename = trim(input.sqliteFilename)
+  const d1Binding = trim(input.d1Binding) || 'DB'
   const resolvedDriver: DatabaseDriver = driver || (url ? 'postgres' : 'sqlite')
 
   if (resolvedDriver === 'postgres') {
@@ -46,6 +50,10 @@ export function resolveDatabaseTarget(input: ResolveDatabaseTargetInput): Databa
       )
     }
     return { driver: 'postgres', url }
+  }
+
+  if (resolvedDriver === 'd1') {
+    return { driver: 'd1', binding: d1Binding }
   }
 
   if (!sqliteFilename) {

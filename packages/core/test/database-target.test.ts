@@ -69,6 +69,24 @@ describe('resolveDatabaseTarget', () => {
     expect(() => resolveDatabaseTarget({
       driver: 'mysql',
       sqliteFilename: '/data/katecms.db',
-    })).toThrow('[KateCMS] Unknown database driver "mysql". Use "postgres" or "sqlite".')
+    })).toThrow('[KateCMS] Unknown database driver "mysql". Use "postgres", "sqlite", or "d1".')
+  })
+
+  it('selects D1 only when driver is d1', () => {
+    expect(resolveDatabaseTarget({
+      driver: 'd1',
+      url: 'postgres://postgres:admin@127.0.0.1:5432/katecms',
+      sqliteFilename: '/data/katecms.db',
+    })).toEqual({
+      driver: 'd1',
+      binding: 'DB',
+    })
+    expect(resolveDatabaseTarget({
+      driver: 'd1',
+      d1Binding: ' CMS ',
+    })).toEqual({
+      driver: 'd1',
+      binding: 'CMS',
+    })
   })
 })

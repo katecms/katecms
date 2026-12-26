@@ -8,8 +8,7 @@ import {
 } from '../plan'
 import type { SqlMigration } from '../plan'
 import { migrations as coreMigrations } from './migrations'
-
-const require = nodeRequire
+import { splitSqliteStatements } from './split-sql'
 
 interface MigrationResult {
   applied: string[]
@@ -35,7 +34,7 @@ interface D1PreparedStatement {
 
 interface D1Database {
   prepare: (query: string) => D1PreparedStatement
-  exec: (query: string) => Promise<unknown>
+  exec?: (query: string) => Promise<unknown>
 }
 
 interface MigrateSqliteOptions {
@@ -130,7 +129,11 @@ function adaptD1(d1: D1Database): SqliteDriver {
   return {
     sessionTransaction: false,
     async exec(sql: string) {
-      await d1.exec(sql)
+      // D1 rejects BEGIN/COMMIT and `prepare()` accepts one statement.
+      // Split trigger bodies ourselves instead of sending the script to exec().
+      for (const statement of splitSqliteStatements(sql)) {
+        await d1.prepare(statement).run()
+      }
     },
     async all<T>(sql: string, params: unknown[] = []) {
       const stmt = params.length > 0 ? d1.prepare(sql).bind(...params) : d1.prepare(sql)
@@ -177,7 +180,7 @@ function fileHandle(db: SqliteDatabase): { driver: SqliteDriver, close: () => vo
 
 function openWithBetterSqlite(path: string): { driver: SqliteDriver, close: () => void } {
   try {
-    const Database = require('better-sqlite3') as new (file: string) => SqliteDatabase
+    const Database = nodeRequire('better-sqlite3') as new (file: string) => SqliteDatabase
     return fileHandle(new Database(path))
   }
   catch (error) {
@@ -254,16 +257,8 @@ async function loadAppliedIds(driver: SqliteDriver): Promise<Set<string>> {
 }
 
 async function applyOne(driver: SqliteDriver, id: string, sql: string): Promise<void> {
-  if (driver.sessionTransaction) {
-    await driver.exec(sql)
-    await driver.run(`INSERT INTO ${LEDGER_TABLE} (id) VALUES (?)`, [id])
-    return
-  }
-
-  const escapedId = id.replaceAll('\'', '\'\'')
-  await driver.exec(
-    `BEGIN IMMEDIATE;\n${sql}\nINSERT INTO ${LEDGER_TABLE} (id) VALUES ('${escapedId}');\nCOMMIT;`,
-  )
+  await driver.exec(sql)
+  await driver.run(`INSERT INTO ${LEDGER_TABLE} (id) VALUES (?)`, [id])
 }
 
 async function recordApplied(driver: SqliteDriver, id: string): Promise<void> {
@@ -365,16 +360,8 @@ export async function migrateSqlite(input: string | MigrateSqliteOptions): Promi
 }
 
 async function undoOne(driver: SqliteDriver, id: string, down: string): Promise<void> {
-  if (driver.sessionTransaction) {
-    await driver.exec(down)
-    await driver.run(`DELETE FROM ${LEDGER_TABLE} WHERE id = ?`, [id])
-    return
-  }
-
-  const escapedId = id.replaceAll('\'', '\'\'')
-  await driver.exec(
-    `BEGIN IMMEDIATE;\n${down}\nDELETE FROM ${LEDGER_TABLE} WHERE id = '${escapedId}';\nCOMMIT;`,
-  )
+  await driver.exec(down)
+  await driver.run(`DELETE FROM ${LEDGER_TABLE} WHERE id = ?`, [id])
 }
 
 export async function rollbackSqlite(input: string | MigrateSqliteOptions): Promise<{ rolledBack: string }> {

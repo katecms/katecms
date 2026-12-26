@@ -275,17 +275,19 @@ Each content language has its own homepage. Settings → Homepage follows the he
 
 ```ts
 interface DatabaseConfig {
-  driver?: 'postgres' | 'sqlite'
+  driver?: 'postgres' | 'sqlite' | 'd1'
   url?: string
   sqliteFilename?: string
+  d1Binding?: string
 }
 ```
 
 | Field | Meaning |
 |---|---|
-| `driver` | Explicit engine. With no driver, a non-empty `url` selects Postgres, otherwise SQLite |
+| `driver` | Explicit engine. With no driver, a non-empty `url` selects Postgres, otherwise SQLite. `'d1'` is never selected automatically |
 | `url` | Postgres connection string, for example `postgres://postgres:admin@127.0.0.1:5432/katecms` |
 | `sqliteFilename` | SQLite file, `:memory:`, or a `file:` URI. A relative path is resolved from `rootDir`. Default `data/katecms.db` |
+| `d1Binding` | Cloudflare D1 binding name on the Worker `env`. Used when `driver` is `'d1'`. Default `DB` |
 
 PostgreSQL **15+** is required. If `driver: 'postgres'` and `url` is empty, the adapter reads `DATABASE_URL`.
 
@@ -293,6 +295,15 @@ PostgreSQL **15+** is required. If `driver: 'postgres'` and `url` is empty, the 
 database: {
   driver: 'postgres',
   url: 'postgres://postgres:admin@127.0.0.1:5432/katecms',
+}
+```
+
+On Cloudflare, set `driver: 'd1'` and bind the database in Wrangler as `DB`, or set `d1Binding` to the binding name. The module reads the binding from the request and applies SQLite migrations on the first request. D1 has no Kysely session: grouped writes run statement by statement. Image variants still need `sharp`, which Workers cannot load; store originals or generate sizes elsewhere. Local disk media also needs a Node filesystem, so a Worker deployment should use R2.
+
+```ts
+database: {
+  driver: 'd1',
+  d1Binding: 'DB',
 }
 ```
 

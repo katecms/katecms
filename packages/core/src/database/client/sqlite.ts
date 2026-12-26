@@ -7,8 +7,6 @@ import type { D1Database } from './d1-dialect'
 import type { Database } from './schema'
 import { SqliteValuePlugin } from './values'
 
-const require = nodeRequire
-
 export interface CreateSqliteDbOptions {
   filename?: string
   /** Existing better-sqlite3 connection. `db.destroy()` does not close it. */
@@ -25,7 +23,7 @@ function resolveOptions(input: string | CreateSqliteDbOptions): CreateSqliteDbOp
 }
 
 function openBetterSqlite(path: string): SqliteDatabase {
-  const Database = require('better-sqlite3') as new (file: string) => SqliteDatabase
+  const Database = nodeRequire('better-sqlite3') as new (file: string) => SqliteDatabase
   return new Database(path)
 }
 

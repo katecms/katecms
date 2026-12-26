@@ -1,40 +1,17 @@
 import { useRuntimeConfig } from '#imports'
-import {
-  createPostgresDb,
-  createSqliteDb,
-  resolveDatabaseTarget,
-} from '@katecms/core'
-
-let db: ReturnType<typeof createSqliteDb> | undefined
-
-function trimEnv(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
+import { getDb } from 'katecms/server'
 
 export function isPostgresDriver(): boolean {
-  return trimEnv(useRuntimeConfig().katecms?.database?.driver) === 'postgres'
+  const driver = useRuntimeConfig().katecms?.database?.driver
+  return typeof driver === 'string' && driver.trim() === 'postgres'
+}
+
+export function isD1Driver(): boolean {
+  const driver = useRuntimeConfig().katecms?.database?.driver
+  return typeof driver === 'string' && driver.trim() === 'd1'
 }
 
 /** Kysely client for the SEO addon. Uses the same database as KateCMS. */
-export function getSeoDb(): ReturnType<typeof createSqliteDb> {
-  if (db) {
-    return db
-  }
-
-  const database = useRuntimeConfig().katecms?.database
-  const driver = trimEnv(database?.driver)
-  const url = trimEnv(database?.url)
-    || (driver === 'postgres' ? trimEnv(process.env.DATABASE_URL) : '')
-
-  const target = resolveDatabaseTarget({
-    driver,
-    url,
-    sqliteFilename: database?.sqliteFilename,
-  })
-
-  db = target.driver === 'postgres'
-    ? createPostgresDb(target.url)
-    : createSqliteDb({ filename: target.filename })
-
-  return db
+export function getSeoDb(): ReturnType<typeof getDb> {
+  return getDb()
 }

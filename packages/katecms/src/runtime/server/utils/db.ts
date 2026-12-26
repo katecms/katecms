@@ -4,6 +4,7 @@ import {
   createSqliteDb,
   resolveDatabaseTarget,
 } from '@katecms/core'
+import { currentD1Binding, missingD1BindingError } from './d1'
 
 let db: ReturnType<typeof createSqliteDb> | undefined
 
@@ -26,11 +27,23 @@ export function getDb(): ReturnType<typeof createSqliteDb> {
     driver,
     url,
     sqliteFilename: database?.sqliteFilename,
+    d1Binding: database?.d1Binding,
   })
 
-  db = target.driver === 'postgres'
-    ? createPostgresDb(target.url)
-    : createSqliteDb({ filename: target.filename })
+  if (target.driver === 'postgres') {
+    db = createPostgresDb(target.url)
+    return db
+  }
 
+  if (target.driver === 'd1') {
+    const d1 = currentD1Binding(target.binding)
+    if (!d1) {
+      throw missingD1BindingError(target.binding)
+    }
+    db = createSqliteDb({ d1 })
+    return db
+  }
+
+  db = createSqliteDb({ filename: target.filename })
   return db
 }

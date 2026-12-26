@@ -17,12 +17,12 @@ export function resolveDatabaseConfig(config?: DatabaseConfig): ResolveDatabaseR
   const driverRaw = trim(database.driver)
   let driver: DatabaseDriver | '' = ''
   if (driverRaw) {
-    if (driverRaw === 'postgres' || driverRaw === 'sqlite') {
+    if (driverRaw === 'postgres' || driverRaw === 'sqlite' || driverRaw === 'd1') {
       driver = driverRaw
     }
     else {
       warnings.push(
-        `Unknown database driver "${driverRaw}". Use "postgres" or "sqlite".`,
+        `Unknown database driver "${driverRaw}". Use "postgres", "sqlite", or "d1".`,
       )
     }
   }
@@ -32,6 +32,7 @@ export function resolveDatabaseConfig(config?: DatabaseConfig): ResolveDatabaseR
       driver,
       url: trim(database.url),
       sqliteFilename: trim(database.sqliteFilename) || defaults.database.sqliteFilename,
+      d1Binding: trim(database.d1Binding) || defaults.database.d1Binding,
     },
     warnings,
   }

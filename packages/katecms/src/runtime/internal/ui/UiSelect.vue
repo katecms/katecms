@@ -1078,14 +1078,14 @@ $root: ".katecms-select";
 
   &.below {
     #{$root}__dropdown {
-      top: calc(100% + 5px);
+      inset-block-start: calc(100% + 5px);
       box-shadow: 0 8px 15px rgba(20, 26, 42, 0.1);
     }
   }
 
   &.above {
     #{$root}__dropdown {
-      bottom: calc(100% + 5px);
+      inset-block-end: calc(100% + 5px);
       box-shadow: 0 -8px 15px rgba(20, 26, 42, 0.1);
     }
   }
@@ -1132,7 +1132,7 @@ $root: ".katecms-select";
     flex-basis: 0;
     flex-grow: 1;
     max-width: 100%;
-    text-align: left;
+    text-align: start;
     line-height: 1.5;
     display: flex;
     flex-wrap: wrap;
@@ -1260,7 +1260,7 @@ $root: ".katecms-select";
     background-color: $color-surface;
     border: 1px solid $color-border;
     border-radius: $border-radius;
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     max-height: v-bind(dropdownMaxHeight);
     display: none;
@@ -1292,8 +1292,8 @@ $root: ".katecms-select";
 
     &-clear {
       position: absolute;
-      top: 50%;
-      right: 15px;
+      inset-block-start: 50%;
+      inset-inline-end: 15px;
       transform: translateY(-50%);
       width: 20px;
       height: 20px;
@@ -1336,7 +1336,7 @@ $root: ".katecms-select";
 
   &__optgroup {
     &:not(:last-child) {
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
 
     &-title {
@@ -1348,7 +1348,7 @@ $root: ".katecms-select";
       color: $color-ink;
 
       &:not(:last-child) {
-        border-bottom: 1px solid $color-border;
+        border-block-end: 1px solid $color-border;
       }
     }
 
@@ -1362,7 +1362,7 @@ $root: ".katecms-select";
     min-height: math-rem(34);
     border: none;
     background-color: transparent;
-    text-align: left;
+    text-align: start;
     padding-block: 0;
     padding-inline: 10px;
     display: flex;
@@ -1386,15 +1386,21 @@ $root: ".katecms-select";
     }
 
     &:not(:last-child) {
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
 
     &:first-child {
-      border-radius: 3px 3px 0 0;
+      border-start-start-radius: 3px;
+      border-start-end-radius: 3px;
+      border-end-end-radius: 0;
+      border-end-start-radius: 0;
     }
 
     &:last-child {
-      border-radius: 0 0 3px 3px;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 3px;
+      border-end-start-radius: 3px;
     }
 
     &[aria-selected="true"] {
@@ -1419,7 +1425,7 @@ $root: ".katecms-select";
 
     &:hover:not([aria-selected="true"]):not([disabled]) {
       background-color: $color-accent-wash;
-      border-bottom-color: $color-accent-wash;
+      border-block-end-color: $color-accent-wash;
     }
 
     > span {

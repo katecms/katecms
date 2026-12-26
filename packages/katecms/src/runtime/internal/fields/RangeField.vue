@@ -47,8 +47,8 @@ $root: '.katecms-range-field';
 #{$root} {
   &__value {
     position: absolute;
-    top: 0;
-    left: 50%;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
     transform: translateX(-50%);
     font-variant-numeric: tabular-nums;
     font-size: math-rem(11);

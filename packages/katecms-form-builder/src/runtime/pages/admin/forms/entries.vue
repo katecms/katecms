@@ -156,10 +156,10 @@ $root: '.katecms-form-entries';
       grid-template-columns: minmax(math-rem(180), 0.7fr) minmax(math-rem(200), 1.6fr) math-rem(100);
       align-items: center;
       min-width: math-rem(560);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
 
       &:last-child {
-        border-bottom: 0;
+        border-block-end: 0;
       }
 
       > [role='columnheader'],

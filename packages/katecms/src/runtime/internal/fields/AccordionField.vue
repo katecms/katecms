@@ -175,10 +175,10 @@ $root: '.katecms-accordion-field';
   }
 
   &__item {
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
 
     &:last-child {
-      border-bottom: 0;
+      border-block-end: 0;
     }
 
     &.is-open #{$root}__header {
@@ -205,7 +205,7 @@ $root: '.katecms-accordion-field';
     font: inherit;
     font-size: math-rem(13);
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background-color 0.15s ease;
 
@@ -231,8 +231,8 @@ $root: '.katecms-accordion-field';
     flex-shrink: 0;
     width: 8px;
     height: 8px;
-    border-right: 2px solid $color-muted;
-    border-bottom: 2px solid $color-muted;
+    border-inline-end: 2px solid $color-muted;
+    border-block-end: 2px solid $color-muted;
     transform: rotate(45deg);
     transition: transform 0.15s ease;
   }
@@ -240,7 +240,7 @@ $root: '.katecms-accordion-field';
   &__body {
     padding-block: math-rem(12);
     padding-inline: math-rem(8);
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
   }
 
   &__fields {

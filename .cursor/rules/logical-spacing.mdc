@@ -1,35 +1,60 @@
 ---
-description: Use CSS logical margin and padding instead of physical sides
+description: Use CSS logical properties instead of physical sides
 globs: packages/katecms/**/*.{vue,scss,css},packages/katecms-form-builder/**/*.{vue,scss,css},packages/katecms-seo/**/*.{vue,scss,css},playground/**/*.{vue,scss,css}
 alwaysApply: false
 ---
 
-# Logical margin and padding
+# Logical CSS properties
 
-In authored CMS styles, write `margin` and `padding` with logical properties for `writing-mode: horizontal-tb`. Do not leave physical `margin-top/right/bottom/left` or `padding-top/right/bottom/left` in the result.
+In authored CMS styles, write spacing, inset, borders, text alignment, and corner radii with logical properties for `writing-mode: horizontal-tb`. Leave physical `margin-*`, `padding-*`, `left`/`right`, `border-left`/`border-right`/`border-top`/`border-bottom`, `text-align: left`/`right`, and physical `border-*-radius` out of the result.
 
 Map one-to-one:
 
-- `margin-top` → `margin-block-start`
-- `margin-bottom` → `margin-block-end`
-- `margin-left` → `margin-inline-start`
-- `margin-right` → `margin-inline-end`
-- `padding-top` → `padding-block-start`
-- `padding-bottom` → `padding-block-end`
-- `padding-left` → `padding-inline-start`
-- `padding-right` → `padding-inline-end`
+| Physical | Logical |
+| --- | --- |
+| `margin-top` | `margin-block-start` |
+| `margin-bottom` | `margin-block-end` |
+| `margin-left` | `margin-inline-start` |
+| `margin-right` | `margin-inline-end` |
+| `padding-top` | `padding-block-start` |
+| `padding-bottom` | `padding-block-end` |
+| `padding-left` | `padding-inline-start` |
+| `padding-right` | `padding-inline-end` |
+| `top` | `inset-block-start` |
+| `bottom` | `inset-block-end` |
+| `left` | `inset-inline-start` |
+| `right` | `inset-inline-end` |
+| `border-left` | `border-inline-start` |
+| `border-right` | `border-inline-end` |
+| `border-top` | `border-block-start` |
+| `border-bottom` | `border-block-end` |
+| `text-align: left` | `text-align: start` |
+| `text-align: right` | `text-align: end` |
+| `border-top-left-radius` | `border-start-start-radius` |
+| `border-top-right-radius` | `border-start-end-radius` |
+| `border-bottom-left-radius` | `border-end-start-radius` |
+| `border-bottom-right-radius` | `border-end-end-radius` |
+
+The same mapping applies to matching longhands: `border-left-width` → `border-inline-start-width`, `border-top-color` → `border-block-start-color`, and so on.
 
 Shorthand:
 
 - `margin: <block> <inline>` → `margin-block: <block>; margin-inline: <inline>;`
 - `padding: <block> <inline>` → `padding-block: <block>; padding-inline: <inline>;`
+- `inset: <block> <inline>` → `inset-block: <block>; inset-inline: <inline>;`
 - `margin: <value>` may stay, or become `margin-block` plus `margin-inline` when the file already uses logical spacing
 - Four different values expand to the four logical sides, in this order: block-start, inline-end, block-end, inline-start
+- `border-radius` with one to four physical corners expands to the matching logical corners
 
 ```scss
 // physical
 margin: 8px 12px 4px 16px;
 padding: 0 10px;
+left: 0;
+border-left: 1px solid #ccc;
+text-align: left;
+border-top-left-radius: 4px;
+border-top-right-radius: 8px;
 
 // logical
 margin-block-start: 8px;
@@ -38,6 +63,11 @@ margin-block-end: 4px;
 margin-inline-start: 16px;
 padding-block: 0;
 padding-inline: 10px;
+inset-inline-start: 0;
+border-inline-start: 1px solid #ccc;
+text-align: start;
+border-start-start-radius: 4px;
+border-start-end-radius: 8px;
 ```
 
 Keep centering with `auto`: `margin: 0 auto` → `margin-inline: auto`. If the block margin was not `0`, also set `margin-block`.

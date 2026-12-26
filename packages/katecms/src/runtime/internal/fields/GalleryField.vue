@@ -651,8 +651,8 @@ $root: '.katecms-gallery-field';
 
   &__remove {
     position: absolute;
-    top: math-rem(6);
-    right: math-rem(6);
+    inset-block-start: math-rem(6);
+    inset-inline-end: math-rem(6);
     opacity: 0;
     visibility: hidden;
     transition: opacity .2s, visibility .2s;

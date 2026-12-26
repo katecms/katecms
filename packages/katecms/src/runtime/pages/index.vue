@@ -218,7 +218,7 @@ $root: '.katecms';
       grid-template-columns: 0 minmax(0, 1fr);
 
       #{$root}-sidebar {
-        border-right-width: 0;
+        border-inline-end-width: 0;
       }
     }
 
@@ -230,7 +230,7 @@ $root: '.katecms';
       gap: math-rem(12);
       padding-block: 0;
       padding-inline: math-rem(12);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
       box-shadow: $shadow-sm;
       min-height: $topbar-h;
 
@@ -248,7 +248,7 @@ $root: '.katecms';
       grid-area: sidebar;
       min-width: 0;
       overflow: hidden;
-      border-right: 1px solid $color-border;
+      border-inline-end: 1px solid $color-border;
       background-color: $color-bg;
 
       &-wrap {

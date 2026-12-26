@@ -508,8 +508,8 @@ $root: '.katecms-date-time-control';
   &__popup {
     position: absolute;
     z-index: 100;
-    top: calc(100% + 4px);
-    left: 0;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: 0;
     width: 280px;
     padding: 10px;
     background-color: $color-surface;
@@ -522,13 +522,13 @@ $root: '.katecms-date-time-control';
     }
 
     &.is-drop-up {
-      top: auto;
-      bottom: calc(100% + 4px);
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 4px);
     }
 
     &.is-align-right {
-      left: auto;
-      right: 0;
+      inset-inline-start: auto;
+      inset-inline-end: 0;
     }
   }
 
@@ -630,12 +630,12 @@ $root: '.katecms-date-time-control';
     gap: 6px;
     margin-block-start: 10px;
     padding-block-start: 10px;
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
 
     &.is-standalone {
       margin-block-start: 0;
       padding-block-start: 0;
-      border-top: 0;
+      border-block-start: 0;
     }
 
     &-label {
@@ -655,7 +655,7 @@ $root: '.katecms-date-time-control';
     gap: 8px;
     margin-block-start: 8px;
     padding-block-start: 8px;
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
   }
 }
 </style>

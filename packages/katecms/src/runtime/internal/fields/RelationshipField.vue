@@ -513,7 +513,7 @@ $root: '.katecms-relationship-field';
       font-weight: 600;
       color: $color-muted;
       background: $color-bg;
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
   }
 
@@ -540,7 +540,7 @@ $root: '.katecms-relationship-field';
     border-radius: $border-radius-inter;
     background: transparent;
     color: $color-ink;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
     &:hover:not(:disabled) {

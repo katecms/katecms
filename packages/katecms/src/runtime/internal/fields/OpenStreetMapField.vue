@@ -816,14 +816,17 @@ $marker: '.katecms-osm-marker';
 
     #{$marker}__pin {
       position: absolute;
-      left: 50%;
-      bottom: 0;
+      inset-inline-start: 50%;
+      inset-block-end: 0;
       width: 22px;
       height: 22px;
-      margin-left: -11px;
+      margin-inline-start: -11px;
       background: $color-accent;
       border: 3px solid #fff;
-      border-radius: 50% 50% 50% 0;
+      border-start-start-radius: 50%;
+      border-start-end-radius: 50%;
+      border-end-end-radius: 50%;
+      border-end-start-radius: 0;
       box-shadow: $shadow-sm;
       transform: rotate(-45deg);
     }
@@ -841,11 +844,11 @@ $marker: '.katecms-osm-marker';
       #{$marker}__pulse {
         display: block;
         position: absolute;
-        left: 50%;
-        bottom: 4px;
+        inset-inline-start: 50%;
+        inset-block-end: 4px;
         width: 18px;
         height: 18px;
-        margin-left: -9px;
+        margin-inline-start: -9px;
         border-radius: 50%;
         background: color-alpha($color-accent, 0.35);
         animation: katecms-osm-marker-pulse 1.4s ease-out infinite;

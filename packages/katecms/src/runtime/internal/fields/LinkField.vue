@@ -287,7 +287,7 @@ $root: '.katecms-link-field';
       justify-content: space-between;
       padding-block: math-rem(14);
       padding-inline: math-rem(18);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
 
     &-title {
@@ -310,7 +310,7 @@ $root: '.katecms-link-field';
       gap: math-rem(8);
       padding-block: math-rem(14);
       padding-inline: math-rem(18);
-      border-top: 1px solid $color-border;
+      border-block-start: 1px solid $color-border;
     }
   }
 

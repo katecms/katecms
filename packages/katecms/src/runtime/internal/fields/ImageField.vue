@@ -721,8 +721,8 @@ $root: '.katecms-image-field';
 
     &:not(#{$root}__actions--icon) {
       position: absolute;
-      right: math-rem(8);
-      top: math-rem(8);
+      inset-inline-end: math-rem(8);
+      inset-block-start: math-rem(8);
       opacity: 0;
       visibility: hidden;
       transition: opacity .2s, visibility .2s;

@@ -1879,14 +1879,14 @@ $root: '.katecms-form-builder';
   min-height: 0;
   min-width: 0;
   outline: none;
-  border-top: 1px solid $color-border;
+  border-block-start: 1px solid $color-border;
 
   &__modes {
     display: flex;
     gap: math-rem(6);
     padding-block: math-rem(8);
     padding-inline: 0;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__workspace {
@@ -1901,13 +1901,13 @@ $root: '.katecms-form-builder';
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    border-right: 1px solid $color-border;
+    border-inline-end: 1px solid $color-border;
     background: $color-surface;
   }
 
   &__tabs {
     display: flex;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__tab {
@@ -1919,7 +1919,7 @@ $root: '.katecms-form-builder';
     padding-block: math-rem(8);
     padding-inline: math-rem(4);
     border: 0;
-    border-bottom: 3px solid transparent;
+    border-block-end: 3px solid transparent;
     background: transparent;
     color: $color-muted;
     font: inherit;
@@ -1932,7 +1932,7 @@ $root: '.katecms-form-builder';
 
     &.is-active {
       color: $color-accent;
-      border-bottom-color: $color-accent;
+      border-block-end-color: $color-accent;
     }
   }
 
@@ -1985,7 +1985,7 @@ $root: '.katecms-form-builder';
       min-height: 0;
       overflow: auto;
       padding: math-rem(8);
-      border-right: 1px solid $color-border;
+      border-inline-end: 1px solid $color-border;
       background: $color-surface;
     }
 
@@ -2000,7 +2000,7 @@ $root: '.katecms-form-builder';
     font: inherit;
       font-size: math-rem(13);
       line-height: 1.4;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
       &.is-active {
@@ -2051,7 +2051,7 @@ $root: '.katecms-form-builder';
     gap: math-rem(8);
     padding: math-rem(8);
     background: $color-surface;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__breakpoints {
@@ -2089,7 +2089,7 @@ $root: '.katecms-form-builder';
     gap: math-rem(6);
     padding: math-rem(8);
     background: $color-surface;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__step {
@@ -2153,8 +2153,8 @@ $root: '.katecms-form-builder';
     border: 1px solid $color-border;
       border-radius: $border-radius-inter;
       transition: border .2s;
-      top: math-rem(4);
-      right: math-rem(8);
+      inset-block-start: math-rem(4);
+      inset-inline-end: math-rem(8);
 
       &:hover {
         border-color: $color-muted;
@@ -2170,8 +2170,8 @@ $root: '.katecms-form-builder';
 
     &-options {
       position: absolute;
-      top: calc(100% + #{math-rem(4)});
-      right: 0;
+      inset-block-start: calc(100% + #{math-rem(4)});
+      inset-inline-end: 0;
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -2195,7 +2195,7 @@ $root: '.katecms-form-builder';
         color: $color-ink;
         font: inherit;
         font-size: math-rem(13);
-        text-align: left;
+        text-align: start;
         cursor: pointer;
 
         &:hover:not(:disabled) {
@@ -2216,8 +2216,8 @@ $root: '.katecms-form-builder';
       cursor: grab;
       width: 20px;
       height: 20px;
-      top: math-rem(5);
-      left: math-rem(8);
+      inset-block-start: math-rem(5);
+      inset-inline-start: math-rem(8);
     }
 
     &.is-floating {
@@ -2480,7 +2480,7 @@ $root: '.katecms-form-builder';
       align-items: center;
       justify-content: center;
       position: absolute;
-      top: 50%;
+      inset-block-start: 50%;
       transform: translateY(-50%);
       z-index: 2;
       width: math-rem(12);
@@ -2497,11 +2497,11 @@ $root: '.katecms-form-builder';
       }
 
       &--left {
-        left: -6px;
+        inset-inline-start: -6px;
       }
 
       &--right {
-        right: -6px;
+        inset-inline-end: -6px;
       }
     }
   }

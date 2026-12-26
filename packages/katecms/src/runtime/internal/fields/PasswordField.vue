@@ -100,8 +100,11 @@ $root: '.katecms-password-field';
   padding: 0;
   background-color: $color-bg;
   border: 1px solid $color-border;
-  border-left: 0;
-  border-radius: 0 $border-radius-inter $border-radius-inter 0;
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: $border-radius-inter;
+  border-end-end-radius: $border-radius-inter;
+  border-end-start-radius: 0;
   color: $color-ink;
   cursor: pointer;
 

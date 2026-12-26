@@ -592,10 +592,10 @@ $root: '.katecms-seo-settings';
       grid-template-columns: math-rem(48) minmax(math-rem(192), 1.4fr) minmax(math-rem(160), 1fr) minmax(math-rem(160), 1fr) math-rem(148);
       align-items: center;
       min-width: math-rem(736);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
 
       &:last-child {
-        border-bottom: 0;
+        border-block-end: 0;
       }
 
       > [role='columnheader'],

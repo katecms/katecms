@@ -311,12 +311,15 @@ $root: '.katecms-form-builder';
 #{$root}__item-actions {
   display: none;
   position: absolute;
-  top: math-rem(-14);
-  right: math-rem(-1);
+  inset-block-start: math-rem(-14);
+  inset-inline-end: math-rem(-1);
   z-index: 99;
   align-items: center;
   background-color: $color-accent-wash;
-  border-radius: $border-radius $border-radius 0 $border-radius;
+  border-start-start-radius: $border-radius;
+  border-start-end-radius: $border-radius;
+  border-end-end-radius: 0;
+  border-end-start-radius: $border-radius;
 }
 
 #{$root}__item-action {
@@ -335,7 +338,10 @@ $root: '.katecms-form-builder';
   border-radius: 0;
 
   &:nth-child(1) {
-    border-radius: $border-radius-inter 0 0 $border-radius-inter;
+    border-start-start-radius: $border-radius-inter;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: $border-radius-inter;
   }
 
   svg {
@@ -354,15 +360,18 @@ $root: '.katecms-form-builder';
   position: relative;
 
   #{$root}__item-action {
-    border-radius: 0 $border-radius-inter $border-radius-inter 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: $border-radius-inter;
+    border-end-end-radius: $border-radius-inter;
+    border-end-start-radius: 0;
   }
 }
 
 #{$root}__item-menu {
   position: absolute;
   z-index: 6;
-  top: 100%;
-  left: 0;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
   display: flex;
   flex-direction: column;
   min-width: math-rem(168);
@@ -374,16 +383,16 @@ $root: '.katecms-form-builder';
   box-shadow: $shadow-md;
 
   &.is-left {
-    left: auto;
-    right: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
 
   &::before {
     content: '';
     position: absolute;
-    top: math-rem(-8);
-    right: 0;
-    left: 0;
+    inset-block-start: math-rem(-8);
+    inset-inline-end: 0;
+    inset-inline-start: 0;
     height: math-rem(8);
   }
 
@@ -400,7 +409,7 @@ $root: '.katecms-form-builder';
     color: $color-ink;
     font: inherit;
     font-size: math-rem(13);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
     &:hover {
@@ -415,9 +424,9 @@ $root: '.katecms-form-builder';
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 100%;
+    inset-block-start: 0;
+    inset-block-end: 0;
+    inset-inline-end: 100%;
     width: math-rem(12);
   }
 
@@ -446,7 +455,7 @@ $root: '.katecms-form-builder';
       color: $color-ink;
       font: inherit;
       font-size: math-rem(13);
-      text-align: left;
+      text-align: start;
       cursor: pointer;
 
       &:hover {

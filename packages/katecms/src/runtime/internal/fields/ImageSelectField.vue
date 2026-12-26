@@ -205,7 +205,7 @@ $root: '.katecms-image-select-field';
     line-height: 1.2;
     color: $color-ink;
     background: $color-surface;
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

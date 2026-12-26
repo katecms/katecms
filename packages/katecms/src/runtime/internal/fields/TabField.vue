@@ -158,14 +158,14 @@ $root: '.katecms-tab-field';
     display: flex;
     flex-shrink: 0;
     background-color: $color-bg;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
   &--left {
     #{$root}__nav {
       flex-direction: column;
       width: math-rem(160);
-      border-bottom: 0;
-      border-right: 1px solid $color-border;
+      border-block-end: 0;
+      border-inline-end: 1px solid $color-border;
     }
   }
 
@@ -173,18 +173,18 @@ $root: '.katecms-tab-field';
     padding-block: math-rem(10);
     padding-inline: math-rem(14);
     border: 0;
-    border-right: 1px solid $color-border;
+    border-inline-end: 1px solid $color-border;
     background: transparent;
     color: $color-muted;
     font: inherit;
     font-size: math-rem(13);
     font-weight: 500;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     &:last-child {
-      border-right: 0;
+      border-inline-end: 0;
     }
 
     &:hover {
@@ -209,11 +209,11 @@ $root: '.katecms-tab-field';
   }
   &--left {
     #{$root}__tab {
-      border-right: 0;
-      border-bottom: 1px solid $color-border;
+      border-inline-end: 0;
+      border-block-end: 1px solid $color-border;
 
       &:last-child {
-        border-bottom: 0;
+        border-block-end: 0;
       }
 
       &.is-active {

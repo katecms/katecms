@@ -382,26 +382,26 @@ $root: '.katecms-image-cropper';
     border-radius: 50%;
 
     &--nw {
-      top: -6px;
-      left: -6px;
+      inset-block-start: -6px;
+      inset-inline-start: -6px;
       cursor: nwse-resize;
     }
 
     &--ne {
-      top: -6px;
-      right: -6px;
+      inset-block-start: -6px;
+      inset-inline-end: -6px;
       cursor: nesw-resize;
     }
 
     &--sw {
-      bottom: -6px;
-      left: -6px;
+      inset-block-end: -6px;
+      inset-inline-start: -6px;
       cursor: nesw-resize;
     }
 
     &--se {
-      bottom: -6px;
-      right: -6px;
+      inset-block-end: -6px;
+      inset-inline-end: -6px;
       cursor: nwse-resize;
     }
   }
@@ -412,7 +412,7 @@ $root: '.katecms-image-cropper';
     gap: math-rem(8);
     padding-block: math-rem(14);
     padding-inline: math-rem(16);
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
   }
 }
 </style>

@@ -94,7 +94,7 @@ $root: '.katecms-true-false-field';
 
       #{$root} {
         &__slider {
-          left: calc(50% + 2px);
+          inset-inline-start: calc(50% + 2px);
         }
         &__on,
         &__off {
@@ -118,14 +118,14 @@ $root: '.katecms-true-false-field';
 
   &__slider {
     position: absolute;
-    top: 2px;
-    bottom: 2px;
-    left: 2px;
+    inset-block-start: 2px;
+    inset-block-end: 2px;
+    inset-inline-start: 2px;
     width: calc(50% - 4px);
     background-color: $color-on-accent;
     border: 1px solid $color-border;
     border-radius: $border-radius-inter;
-    transition: left 0.3s ease;
+    transition: inset-inline-start 0.3s ease;
     z-index: 2;
   }
 
@@ -154,12 +154,12 @@ $root: '.katecms-true-false-field';
     &:before {
       content: '';
       position: absolute;
-      top: 2px;
-      left: 2px;
+      inset-block-start: 2px;
+      inset-inline-start: 2px;
       width: math-rem(19);
       height: math-rem(19);
       border-radius: 50%;
-      transition: left .3s;
+      transition: inset-inline-start .3s;
       background-color: $color-on-accent;
     }
 
@@ -167,7 +167,7 @@ $root: '.katecms-true-false-field';
       background-color: $color-accent;
 
       &:before {
-        left: 23px;
+        inset-inline-start: 23px;
       }
     }
   }

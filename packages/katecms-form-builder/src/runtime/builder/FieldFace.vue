@@ -699,7 +699,7 @@ $root: '.katecms-field-face';
 
   &__divider {
     width: 100%;
-    border-top: 1px solid currentColor;
+    border-block-start: 1px solid currentColor;
   }
 
   &__spacer {

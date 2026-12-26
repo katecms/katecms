@@ -199,8 +199,8 @@ $root: '.katecms-notice';
     &--fixed {
       position: fixed;
       // top: calc(#{$topbar-h} + #{math-rem(12)});
-      bottom: math-rem(12);
-      right: math-rem(16);
+      inset-block-end: math-rem(12);
+      inset-inline-end: math-rem(16);
       z-index: 10000;
       width: min(math-rem(360), calc(100vw - #{math-rem(32)}));
       box-shadow: $shadow-md;

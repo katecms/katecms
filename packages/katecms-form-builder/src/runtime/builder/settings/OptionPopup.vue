@@ -120,7 +120,7 @@ $root: '.katecms-option-popup';
     gap: math-rem(12);
     padding-block: math-rem(14);
     padding-inline: math-rem(16);
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__title {

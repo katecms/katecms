@@ -155,7 +155,7 @@ $root: '.katecms-user';
       border-radius: $border-radius;
       background: transparent;
       color: inherit;
-      text-align: left;
+      text-align: start;
       font: inherit;
       cursor: pointer;
 
@@ -218,9 +218,9 @@ $root: '.katecms-user';
 
     &__menu {
       position: absolute;
-      top: calc(100% + math-rem(4));
-      right: 0;
-      left: 0;
+      inset-block-start: calc(100% + math-rem(4));
+      inset-inline-end: 0;
+      inset-inline-start: 0;
       z-index: 20;
       display: flex;
       flex-direction: column;
@@ -239,7 +239,7 @@ $root: '.katecms-user';
         border-radius: $border-radius-inter;
         background: transparent;
         color: $color-ink;
-        text-align: left;
+        text-align: start;
         text-decoration: none;
         font: inherit;
         font-size: math-rem(14);

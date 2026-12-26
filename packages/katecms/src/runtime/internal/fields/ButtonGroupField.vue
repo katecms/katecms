@@ -83,10 +83,16 @@ $root: '.katecms-button-group-field';
     #{$root} {
       &__btn {
         &:first-child {
-          border-radius: $border-radius-inter 0 0 $border-radius-inter;
+          border-start-start-radius: $border-radius-inter;
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+          border-end-start-radius: $border-radius-inter;
         }
         &:last-child {
-          border-radius: 0 $border-radius-inter $border-radius-inter 0;
+          border-start-start-radius: 0;
+          border-start-end-radius: $border-radius-inter;
+          border-end-end-radius: $border-radius-inter;
+          border-end-start-radius: 0;
         }
       }
     }
@@ -102,10 +108,16 @@ $root: '.katecms-button-group-field';
           margin-block-start: -1px;
         }
         &:first-child {
-          border-radius: $border-radius-inter $border-radius-inter 0 0;
+          border-start-start-radius: $border-radius-inter;
+          border-start-end-radius: $border-radius-inter;
+          border-end-end-radius: 0;
+          border-end-start-radius: 0;
         }
         &:last-child {
-          border-radius: 0 0 $border-radius-inter $border-radius-inter;
+          border-start-start-radius: 0;
+          border-start-end-radius: 0;
+          border-end-end-radius: $border-radius-inter;
+          border-end-start-radius: $border-radius-inter;
         }
       }
     }

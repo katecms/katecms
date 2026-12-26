@@ -329,7 +329,7 @@ $root: '.katecms-dictionary-entry';
       overflow: auto;
       padding: math-rem(16);
       background: $color-bg;
-      border-left: 1px solid $color-border;
+      border-inline-start: 1px solid $color-border;
     }
   }
 }

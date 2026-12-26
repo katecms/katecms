@@ -119,7 +119,7 @@ $root: '.katecms-option-accordion';
     font: inherit;
     font-size: math-rem(13);
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 
     &:disabled {
@@ -132,8 +132,8 @@ $root: '.katecms-option-accordion';
     flex-shrink: 0;
     width: 8px;
     height: 8px;
-    border-right: 2px solid $color-muted;
-    border-bottom: 2px solid $color-muted;
+    border-inline-end: 2px solid $color-muted;
+    border-block-end: 2px solid $color-muted;
     transform: rotate(45deg);
     transition: transform 0.15s ease;
   }
@@ -150,7 +150,7 @@ $root: '.katecms-option-accordion';
     padding-block-start: 0;
     padding-inline: math-rem(12);
     padding-block-end: math-rem(12);
-    border-top: 1px solid $color-border;
+    border-block-start: 1px solid $color-border;
   }
 }
 </style>

@@ -772,7 +772,7 @@ $root: '.katecms-wysiwyg-field';
 
   &__tabs {
     display: flex;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__tab {
@@ -780,7 +780,7 @@ $root: '.katecms-wysiwyg-field';
     padding-inline: 14px;
     background-color: $color-bg;
     border: 0;
-    border-right: 1px solid $color-border;
+    border-inline-end: 1px solid $color-border;
     color: $color-muted;
     cursor: pointer;
 
@@ -803,7 +803,7 @@ $root: '.katecms-wysiwyg-field';
     gap: 4px;
     padding: 6px;
     background-color: $color-bg;
-    border-bottom: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
   }
 
   &__group {
@@ -893,7 +893,7 @@ $root: '.katecms-wysiwyg-field';
       gap: 6px;
       padding: 8px;
       background: $color-bg;
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
 
     &-label {
@@ -969,7 +969,7 @@ $root: '.katecms-wysiwyg-field';
       blockquote {
         margin: 0;
         padding-inline-start: 0.9em;
-        border-left: 3px solid $color-border;
+        border-inline-start: 3px solid $color-border;
         color: $color-muted;
       }
 
@@ -1022,7 +1022,7 @@ $root: '.katecms-wysiwyg-field';
       th {
         background: $color-bg;
         font-weight: 600;
-        text-align: left;
+        text-align: start;
       }
 
       .selectedCell::after {
@@ -1036,9 +1036,9 @@ $root: '.katecms-wysiwyg-field';
 
       .column-resize-handle {
         position: absolute;
-        right: -2px;
-        top: 0;
-        bottom: 0;
+        inset-inline-end: -2px;
+        inset-block-start: 0;
+        inset-block-end: 0;
         width: 4px;
         background: $color-accent;
         pointer-events: none;

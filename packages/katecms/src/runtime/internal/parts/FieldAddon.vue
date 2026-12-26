@@ -51,13 +51,19 @@ $root: '.katecms-field-addon';
   white-space: nowrap;
 
   &--prepend {
-    border-right: 0;
-    border-radius: $border-radius-inter 0 0 $border-radius-inter;
+    border-inline-end: 0;
+    border-start-start-radius: $border-radius-inter;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: $border-radius-inter;
   }
 
   &--append {
-    border-left: 0;
-    border-radius: 0 $border-radius-inter $border-radius-inter 0;
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: $border-radius-inter;
+    border-end-end-radius: $border-radius-inter;
+    border-end-start-radius: 0;
   }
 }
 </style>

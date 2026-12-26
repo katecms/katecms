@@ -234,10 +234,10 @@ $root: '.katecms-form-list';
       grid-template-columns: minmax(math-rem(160), 1.4fr) minmax(math-rem(140), 1fr) minmax(math-rem(160), 1fr) math-rem(280);
       align-items: center;
       min-width: math-rem(760);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
 
       &:last-child {
-        border-bottom: 0;
+        border-block-end: 0;
       }
 
       > [role='columnheader'],

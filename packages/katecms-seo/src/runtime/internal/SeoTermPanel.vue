@@ -42,7 +42,7 @@ $root: '.katecms-seo-panel';
   padding-block-start: math-rem(20);
   padding-inline: 0;
   padding-block-end: 0;
-  border-top: 1px solid $color-border;
+  border-block-start: 1px solid $color-border;
 
   &__title {
     padding-block-start: 0;

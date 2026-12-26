@@ -162,7 +162,7 @@ $root: '.katecms-form-step-settings';
     gap: math-rem(8);
     margin-inline-start: math-rem(12);
     padding-inline-start: math-rem(12);
-    border-left: 1px solid $color-border;
+    border-inline-start: 1px solid $color-border;
   }
 
   &__list {
@@ -190,7 +190,7 @@ $root: '.katecms-form-step-settings';
     color: $color-ink;
     font: inherit;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 

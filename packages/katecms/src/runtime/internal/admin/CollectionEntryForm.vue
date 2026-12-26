@@ -929,7 +929,7 @@ $root: '.katecms-collection-form';
 
     &__sidebar {
       background: $color-bg;
-      border-left: 1px solid $color-border;
+      border-inline-start: 1px solid $color-border;
       padding-block: math-rem(16);
       padding-inline: 0;
       display: flex;
@@ -952,13 +952,13 @@ $root: '.katecms-collection-form';
 
     &__tabs {
       position: sticky;
-      top: 0;
+      inset-block-start: 0;
       z-index: 2;
       display: flex;
       flex-shrink: 0;
       overflow-x: auto;
       background: $color-bg;
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
 
       &-item {
         flex: 1 0 auto;
@@ -967,7 +967,7 @@ $root: '.katecms-collection-form';
         padding-block: math-rem(12);
         padding-inline: math-rem(14);
         border: 0;
-        border-right: 1px solid $color-border;
+        border-inline-end: 1px solid $color-border;
         background: transparent;
         color: $color-muted;
         font: inherit;
@@ -978,7 +978,7 @@ $root: '.katecms-collection-form';
         cursor: pointer;
 
         &:last-child {
-          border-right: 0;
+          border-inline-end: 0;
         }
 
         &:hover {
@@ -1041,7 +1041,7 @@ $root: '.katecms-collection-form';
 
       &:not(:last-child) {
         padding-block-end: math-rem(16);
-        border-bottom: 1px solid $color-border;
+        border-block-end: 1px solid $color-border;
       }
 
       &-title {

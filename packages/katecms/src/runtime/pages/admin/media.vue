@@ -979,8 +979,8 @@ $root: '.katecms-media';
     &__check {
       position: absolute;
       z-index: 1;
-      top: math-rem(8);
-      left: math-rem(8);
+      inset-block-start: math-rem(8);
+      inset-inline-start: math-rem(8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1044,7 +1044,7 @@ $root: '.katecms-media';
       width: math-rem(14);
       height: math-rem(14);
       border: 2px solid color-alpha($color-on-accent, 0.4);
-      border-top-color: $color-on-accent;
+      border-block-start-color: $color-on-accent;
       border-radius: 50%;
       animation: katecms-media-spin 0.7s linear infinite;
     }
@@ -1115,7 +1115,7 @@ $root: '.katecms-media';
         justify-content: space-between;
         padding-block: math-rem(14);
         padding-inline: math-rem(16);
-        border-bottom: 1px solid $color-border;
+        border-block-end: 1px solid $color-border;
       }
 
       &-title {
@@ -1211,7 +1211,7 @@ $root: '.katecms-media';
       flex-direction: column;
       gap: math-rem(12);
       padding-block-start: math-rem(16);
-      border-top: 1px solid $color-border;
+      border-block-start: 1px solid $color-border;
     }
   }
 }

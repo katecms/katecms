@@ -470,8 +470,8 @@ $root: '.katecms-file-field';
 
   &__actions {
     position: absolute;
-    right: math-rem(8);
-    top: math-rem(8);
+    inset-inline-end: math-rem(8);
+    inset-block-start: math-rem(8);
     display: flex;
     gap: math-rem(6);
     opacity: 0;

@@ -856,8 +856,11 @@ $root: '.katecms-repeater-field';
     &-options {
       flex: 0 0 32px;
       background-color: $color-bg;
-      border-left: 1px solid $color-border;
-      border-radius: 0 $border-radius $border-radius 0;
+      border-inline-start: 1px solid $color-border;
+      border-start-start-radius: 0;
+      border-start-end-radius: $border-radius;
+      border-end-end-radius: $border-radius;
+      border-end-start-radius: 0;
 
       &-wrap {
         display: flex;
@@ -865,12 +868,15 @@ $root: '.katecms-repeater-field';
         height: 100%;
         max-height: 90px;
         position: sticky;
-        top: 0;
+        inset-block-start: 0;
 
         > #{$root} {
           &__btn {
             &:first-child {
-              border-radius: 0 $border-radius-inter 0 0;
+              border-start-start-radius: 0;
+              border-start-end-radius: $border-radius-inter;
+              border-end-end-radius: 0;
+              border-end-start-radius: 0;
             }
           }
         }
@@ -898,10 +904,13 @@ $root: '.katecms-repeater-field';
     justify-content: center;
     align-items: center;
     border: 0;
-    border-right: 1px solid $color-border;
+    border-inline-end: 1px solid $color-border;
     padding: 0;
     margin: 0;
-    border-radius: $border-radius-inter 0 0 $border-radius-inter;
+    border-start-start-radius: $border-radius-inter;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: $border-radius-inter;
   }
 
   &__btn {
@@ -918,7 +927,7 @@ $root: '.katecms-repeater-field';
     cursor: pointer;
 
     &:not(:last-child) {
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
     }
 
     &[disabled] {
@@ -942,8 +951,8 @@ $root: '.katecms-repeater-field';
 
   &__toggle {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     width: 32px;
     height: 32px;
     display: flex;
@@ -951,10 +960,13 @@ $root: '.katecms-repeater-field';
     justify-content: center;
     padding: 0;
     margin: 0;
-    border-radius: $border-radius-inter 0 0 0;
+    border-start-start-radius: $border-radius-inter;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-end-start-radius: 0;
     border: 0;
-    border-bottom: 1px solid $color-border;
-    border-right: 1px solid $color-border;
+    border-block-end: 1px solid $color-border;
+    border-inline-end: 1px solid $color-border;
     background-color: $color-bg;
     z-index: 5;
     cursor: pointer;

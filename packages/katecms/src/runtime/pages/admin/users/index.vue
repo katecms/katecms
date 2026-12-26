@@ -288,7 +288,7 @@ $root: '.katecms-users';
       &--head {
         flex-shrink: 0;
         background: $color-bg;
-        border-bottom: 1px solid $color-border;
+        border-block-end: 1px solid $color-border;
 
         > [role='columnheader'] {
           font-size: math-rem(12);
@@ -307,10 +307,10 @@ $root: '.katecms-users';
       overflow-y: auto;
 
       #{$root}__columns {
-        border-bottom: 1px solid $color-border;
+        border-block-end: 1px solid $color-border;
 
         &:last-child {
-          border-bottom: none;
+          border-block-end: none;
         }
       }
     }

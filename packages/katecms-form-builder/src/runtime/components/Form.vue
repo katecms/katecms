@@ -646,7 +646,7 @@ function formatBytes(size: number): string {
               </template>
               <div
                 v-else-if="cell.field.type === 'divider'"
-                style="width: 100%; border-top: 1px solid currentColor"
+                style="width: 100%; border-block-start: 1px solid currentColor"
               />
               <div
                 v-else-if="cell.field.type === 'spacer'"

@@ -716,7 +716,7 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     border-radius: $border-radius;
     background-color: $color-surface;
     cursor: pointer;
-    text-align: left;
+    text-align: start;
 
     &:focus-visible {
       outline: 2px solid $color-accent;
@@ -780,8 +780,8 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
   &__popup {
     position: absolute;
     z-index: 1000;
-    top: calc(100% + 6px);
-    left: 0;
+    inset-block-start: calc(100% + 6px);
+    inset-inline-start: 0;
     width: 224px;
     padding: 8px;
     background: $color-surface;
@@ -790,8 +790,8 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     box-shadow: $shadow-md;
 
     &.is-drop-up {
-      top: auto;
-      bottom: calc(100% + 6px);
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 6px);
     }
   }
 
@@ -843,7 +843,7 @@ $checker: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' v
     //pointer-events: none;
 
     &--slider {
-      top: 50%;
+      inset-block-start: 50%;
       width: 15px;
       height: 15px;
     }

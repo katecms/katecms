@@ -253,10 +253,10 @@ $root: '.katecms-translations';
       min-width: min-content;
       padding-block: math-rem(10);
       padding-inline: math-rem(14);
-      border-bottom: 1px solid $color-border;
+      border-block-end: 1px solid $color-border;
 
       &:last-child {
-        border-bottom: none;
+        border-block-end: none;
       }
 
       &--head {

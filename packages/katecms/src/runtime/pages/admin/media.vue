@@ -837,7 +837,7 @@ watch(contentLocale, () => {
                   <div :class="`${rootClass}__variants`">
                     <div
                       v-for="variant in selected.variants"
-                      :key="variant.filename"
+                      :key="`${variant.size}-${variant.format}-${variant.filename}`"
                     >
                       <a
                         :href="variant.url"

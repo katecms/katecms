@@ -219,20 +219,32 @@ export async function generateVariants(options: GenerateVariantsOptions): Promis
   }
 
   const variants: StoredMediaVariant[] = []
-  const written: string[] = []
+  const written = new Set<string>()
 
   try {
     const source = await sourceWithinPixelLimit(data, config.maxInputPixels)
+    const sourceSize = source.raw ?? readImageSize(data)
     for (const { size, job } of tasks) {
       const out = await render(source, size, job, config.maxInputPixels)
+      // `withoutEnlargement` keeps a small source at its own pixels. Every
+      // larger size would then share one `name-WxH.ext` file and one URL.
+      if (
+        size
+        && sourceSize
+        && out.width === sourceSize.width
+        && out.height === sourceSize.height
+      ) {
+        continue
+      }
+
       const variantKey = variantFilename(key, out.width, out.height, job.ext, size === null)
 
-      if (variantKey === key) {
+      if (variantKey === key || written.has(variantKey)) {
         continue
       }
 
       await storage.put(variantKey, out.data)
-      written.push(variantKey)
+      written.add(variantKey)
       variants.push({
         size: size?.name ?? FULL_SIZE,
         format: job.subtype,
@@ -244,7 +256,7 @@ export async function generateVariants(options: GenerateVariantsOptions): Promis
     }
   }
   catch (error) {
-    await Promise.all(written.map(k => storage.delete(k).catch(() => {})))
+    await Promise.all([...written].map(k => storage.delete(k).catch(() => {})))
     throw error
   }
 

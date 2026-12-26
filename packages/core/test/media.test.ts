@@ -299,6 +299,36 @@ describe('generateVariants', () => {
     expect(storage.files.has('hero.png')).toBe(false)
   })
 
+  it('skips named sizes that cannot shrink a small source', async () => {
+    const png = await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 20, g: 40, b: 60 } },
+    }).png().toBuffer()
+
+    const { media } = resolveMediaConfig({
+      webp: { quality: 80 },
+      imageSizes: [
+        { name: 'thumb', width: 16, height: 16, crop: true },
+        { name: 'large', width: 64, height: 64, crop: true },
+      ],
+    })
+    const storage = memoryStorage()
+    const variants = await generateVariants({
+      storage,
+      key: 'small.png',
+      mimeType: 'image/png',
+      data: png,
+      config: media,
+    })
+
+    expect(variants.map(variant => variant.filename).sort()).toEqual([
+      'small-16x16.png',
+      'small-16x16.webp',
+      'small.webp',
+    ])
+    expect(variants.some(variant => variant.size === 'large')).toBe(false)
+    expect(new Set(variants.map(variant => variant.filename)).size).toBe(variants.length)
+  })
+
   it('scales a source above maxInputPixels and rejects a pixel bomb', async () => {
     const png = await sharp({
       create: { width: 64, height: 64, channels: 3, background: { r: 20, g: 40, b: 60 } },

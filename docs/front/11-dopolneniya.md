@@ -95,9 +95,9 @@ SCSS-вход для пакетов дополнений:
 | `data-step` | Номер шага |
 | `data-required`, `data-invalid`, `data-hidden` | Флаги |
 | `data-x`, `data-y`, `data-w`, `data-h` | Базовый брейкпоинт (в дефолте desktop), координаты с нуля |
-| `data-x-phone`, `data-y-tablet`, … | Остальные брейкпоинты из `katecms.form.breakpoints` |
+| `data-x-phone`, `data-y-tablet`, … | Остальные брейкпоинты из `katecmsFormBuilder.breakpoints` |
 
-Вложенные классы: `mirai-form__alert` (`data-alert="error|success"`), `__step`, `__step-header`, `__grid`, `__cell`, `__label`. Стили пишет хост. Подключение брейкпоинтов и лимит вложений — ключ `katecms.form` в [конфиге](02-konfig-modulya.md).
+Вложенные классы: `mirai-form__alert` (`data-alert="error|success"`), `__step`, `__step-header`, `__grid`, `__cell`, `__label`. Стили пишет хост. Подключение брейкпоинтов и лимит вложений — ключ `katecmsFormBuilder` в [конфиге](02-konfig-modulya.md).
 
 Типы полей конструктора (это не типы полей коллекции): `text`, `textarea`, `email`, `phone`, `number`, `password`, `range`, `url`, `color`, `rating`, `select`, `image_select`, `radio`, `checkbox`, `decision_box`, `title`, `image`, `divider`, `spacer`, `date`, `time`, `datetime`, `week`, `month`, `file`, `hidden`, `html`, `button`, `repeater`, `section`.
 

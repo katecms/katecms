@@ -344,3 +344,15 @@ CREATE TABLE IF NOT EXISTS string_translations (
   msgstr TEXT NOT NULL,
   PRIMARY KEY (domain, locale, msgid)
 );
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  CONSTRAINT password_resets_id_positive CHECK (id > 0)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS password_resets_token_hash_unique ON password_resets (token_hash);
+CREATE INDEX IF NOT EXISTS password_resets_user_id ON password_resets (user_id);
+CREATE INDEX IF NOT EXISTS password_resets_expires_at ON password_resets (expires_at);

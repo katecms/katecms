@@ -67,6 +67,14 @@ export function translateAdminSource(text: string, locale = activeLocale): strin
   if (password) {
     return translateAdminText('Password must be at least {count} characters.', { count: password[1]! }, locale)
   }
+  const passwordMax = /^Password must not exceed (\d+) characters\.$/.exec(text)
+  if (passwordMax) {
+    return translateAdminText('Password must not exceed {count} characters.', { count: passwordMax[1]! }, locale)
+  }
+  const tooMany = /^Too many attempts\. Try again in (\d+) sec\.$/.exec(text)
+  if (tooMany) {
+    return translateAdminText('Too many attempts. Try again in {count} sec.', { count: tooMany[1]! }, locale)
+  }
   return text
 }
 

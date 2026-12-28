@@ -9,7 +9,7 @@
 
 ## Старт модуля
 
-`src/module.ts` не имеет своего `configKey`. Каталог вложений, лимит байт и брейкпоинты читаются из `runtimeConfig.katecms.form`, который заполнило ядро.
+`src/module.ts` читает ключ `katecmsFormBuilder`. Каталог вложений, лимит байт и брейкпоинты нормализует `src/config.ts` и кладёт в `runtimeConfig.katecmsFormBuilder`. На клиент уходят только брейкпоинты: `public.katecmsFormBuilder.breakpoints`.
 
 Плагины:
 
@@ -81,6 +81,6 @@
 
 `runtime/builder/FormBuilder.vue` — холст. Вокруг него `FieldItemMenu`, `FieldSettings`, `StepSettings`, `IconPicker`, набор `builder/settings/*` (текст, выборы, рейтинг, условия, аккордеон опций). Лица полей на холсте — `FieldFace.vue`.
 
-Иконки шагов — `runtime/form/icons.ts`. Маски и раскладка инпутов публичной формы — `runtime/form/text-options.ts`. Имена брейкпоинтов на клиенте дублирует `runtime/form/runtime-config.ts`: он читает `public.katecms.form.breakpoints`, который модуль положил туда при старте.
+Иконки шагов — `runtime/form/icons.ts`. Маски и раскладка инпутов публичной формы — `runtime/form/text-options.ts`. Имена брейкпоинтов на клиенте дублирует `runtime/form/runtime-config.ts`: он читает `public.katecmsFormBuilder.breakpoints`, который модуль положил туда при старте.
 
 Права `forms` в ядре — отдельный ресурс `RoleRights.forms`, не скоуп по id. Встроенные owner, admin и editor получают его целиком. Author и subscriber — нет, пока роль не переопределена.

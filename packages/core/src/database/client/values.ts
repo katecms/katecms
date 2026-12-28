@@ -33,6 +33,7 @@ const TIMESTAMP_COLUMNS = new Set([
   'updated_at',
   'published_at',
   'applied_at',
+  'expires_at',
 ])
 
 function readColumnName(node: OperationNode | undefined): string | undefined {

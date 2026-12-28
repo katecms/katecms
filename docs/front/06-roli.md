@@ -41,7 +41,7 @@
 node scripts/reset-password.mjs --db playground/data/katecms.db --email owner@example.com --password "New-password-123"
 ```
 
-Для Postgres вместо `--db` — `--url`. Письма для сброса нет. Скрипт лежит в корне репозитория и вызывает собранный `@katecms/core`.
+Для Postgres вместо `--db` — `--url`. Со страницы входа можно запросить письмо со ссылкой сброса. Скрипт остаётся запасным путём: он лежит в корне репозитория и вызывает собранный `@katecms/core`.
 
 ## Пример
 

@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "dev:prepare": "nuxt-module-build prepare",
-    "test": "node --experimental-strip-types --test test/model.test.ts"
+    "test": "node --experimental-strip-types --test test/model.test.ts test/config.test.ts"
   },
   "dependencies": {
     "@katecms/core": "workspace:^",

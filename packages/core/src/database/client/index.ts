@@ -11,6 +11,7 @@ export type {
   MediaTranslationsTable,
   StringTranslationsTable,
   OptionsTable,
+  PasswordResetsTable,
   UsersTable,
   UserStatus,
 } from './schema'

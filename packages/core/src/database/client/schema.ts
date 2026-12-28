@@ -7,9 +7,9 @@ export type { MediaVariantsStatus }
  * Kysely types for the CMS tables.
  *
  * Canonical DDL starts at `migrations/postgres/001_initial_schema.ts` and
- * `migrations/sqlite/001_initial_schema.ts`. Later changes are new numbered files
- * registered in `migrations.ts`. The `.sql` files are readable copies of the initial
- * step. Keep the SQL, the `.sql` copy, and this file in sync.
+ * `migrations/sqlite/001_initial_schema.ts`. While the package is beta, later
+ * changes go into those files and the `.sql` copies. Keep the SQL, the `.sql`
+ * copy, and this file in sync.
  *
  * Select types describe the shared JS shape: `Date`, parsed JSON, `boolean`.
  * SQLite/D1 store dates as ISO text and JSON as text; `createSqliteDb()` maps
@@ -142,6 +142,14 @@ export interface MigrationsTable {
   applied_at: Timestamp
 }
 
+export interface PasswordResetsTable {
+  id: Generated<number>
+  user_id: number
+  token_hash: string
+  expires_at: Timestamp
+  created_at: Timestamp
+}
+
 export interface Database {
   users: UsersTable
   collections: CollectionsTable
@@ -153,5 +161,6 @@ export interface Database {
   options: OptionsTable
   media_translations: MediaTranslationsTable
   string_translations: StringTranslationsTable
+  password_resets: PasswordResetsTable
   _katecms_migrations: MigrationsTable
 }

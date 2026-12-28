@@ -14,9 +14,11 @@ Postgres дополнительно создаёт функции `cms_set_updat
 
 ## Следующая миграция
 
-Раннер не ищет файлы по имени. Новый шаг — пара файлов и строка в обоих списках. Уже выполненный `001_initial_schema` не правят: на базе, где этот id записан, его SQL больше не запустится.
+Пока пакет в бете, изменения схемы ядра дописывают в `001_initial_schema` обоих движков и в копии `sqlite.sql` / `postgres.sql`. Отдельные `002_` не заводят. Раннер не ищет файлы по имени. На базе, где `001_initial_schema` уже записан, его SQL больше не запустится: новую таблицу или колонку на такой базе добавляют вручную.
 
-Имена, один и тот же номер в обоих движках:
+Если меняется форма строки, правьте `packages/core/src/database/client/schema.ts`. Затем `pnpm --filter @katecms/core test`.
+
+После беты новый шаг снова будет парой файлов и строкой в обоих списках. Имена, один и тот же номер в обоих движках:
 
 - `packages/core/src/database/migrations/sqlite/002_add_user_locale.ts`
 - `packages/core/src/database/migrations/postgres/002_add_user_locale.ts`
@@ -50,9 +52,7 @@ export const migrations = [
 ]
 ```
 
-При старте сервера и при вызове `migrateSqlite` / `migratePostgres` выполнятся id, которых ещё нет в `_katecms_migrations`. Повторный старт их пропустит.
-
-Если меняется форма строки, правьте `packages/core/src/database/client/schema.ts`. Файлы `sqlite.sql` и `postgres.sql` остаются копией только первого шага, `002` в них не дописывают. Затем `pnpm --filter @katecms/core test`.
+При старте сервера и при вызове `migrateSqlite` / `migratePostgres` выполнятся id, которых ещё нет в `_katecms_migrations`. Повторный старт их пропустит. Файлы `sqlite.sql` и `postgres.sql` остаются копией только первого шага, следующие миграции в них не дописывают.
 
 `schemaId` дополнения не должен совпадать с id шага ядра и со старым id `katecms`.
 
@@ -122,6 +122,10 @@ PK `(collection_id, dictionary_id)`. Отдельной уникальности
 
 PK `(key, locale)`. `value` — любой JSON, в том числе не объект. Схема полей в строке не хранится. `locale` — пустая строка, пока `katecms.locales` не задавали; если задан один язык — его код; если языков два и больше — код языка контента. Служебный ключ `katecms.homepage` пишется с пустым `locale`.
 
+### `password_resets`
+
+`id`, `user_id`, `token_hash`, `expires_at`, `created_at`. В строке лежит SHA-256 хеш токена, не сам токен из ссылки. У пользователя одна живая строка: новый запрос сброса удаляет прежние. Срок — один час. Успешная смена пароля удаляет строки этого пользователя. Удаление пользователя снимает их каскадом.
+
 ## Таблицы форм
 
 Их создаёт `ensureFormTables` в `packages/katecms-form-builder/src/runtime/server/utils/schema.ts` при старте серверного плагина, отдельным SQL для Postgres и SQLite. В журнал ядра эти `CREATE TABLE IF NOT EXISTS` не завязаны на версию колонок: повтор безопасен, смена колонки — нет.
@@ -133,7 +137,7 @@ PK `(key, locale)`. `value` — любой JSON, в том числе не об�
 | `katecms_form_submission_values` | `id`, `submission_id`, `field_key`, `value` |
 | `katecms_form_mail` | Одна строка `id = 1`: `host`, `port`, `encryption` (`none`, `starttls`, `ssl`), `username`, `password`, `from_email`, `from_name` |
 
-Файлы заявок лежат в каталоге `katecms.form.uploadDir`, не в таблице. В значении хранится ссылка, скачивание идёт отдельной ручкой с проверкой права.
+Файлы заявок лежат в каталоге `katecmsFormBuilder.uploadDir`, не в таблице. В значении хранится ссылка, скачивание идёт отдельной ручкой с проверкой права.
 
 ## Таблицы SEO
 

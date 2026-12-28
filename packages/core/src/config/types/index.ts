@@ -76,9 +76,7 @@ export type {
 } from './roles'
 export type { Dictionaries, DictionaryDefinition, DictionaryLabels, LocalizedDictionaryLabels } from './dictionary'
 export type {
-  FormBreakpointConfig,
-  FormConfig,
-  ResolvedFormBreakpoint,
-  ResolvedFormConfig,
-} from './form'
+  MailConfig,
+  ResolvedMailConfig,
+} from './mail'
 export type { OptionField, OptionFields, OptionPageDefinition, OptionPages } from './option'

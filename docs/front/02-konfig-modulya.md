@@ -17,15 +17,15 @@
 | `database` | `DatabaseConfig` | SQLite `data/katecms.db` | Подключение: Postgres, файл SQLite или Cloudflare D1 |
 | `media` | `MediaConfig` | см. [базу и медиа](07-baza-i-media.md) | Лимиты и пресеты картинок |
 | `roles` | `Roles` | поверх встроенных | Новые роли, замена прав, скрытие |
-| `form` | `FormConfig` | см. ниже | Каталог вложений форм, лимит байт, брейкпоинты конструктора |
+| `mail` | `MailConfig` | пустой host | SMTP для писем CMS, включая сброс пароля. Пустой `host` отключает отправку |
 
 Каталог загрузок модуль задаёт сам: `<rootDir>/public/uploads`. Поле `media.dir` в пользовательском конфиге не используется как путь сайта.
 
 Относительный `database.sqliteFilename` модуль резолвит от `rootDir`. Значения `:memory:`, абсолютный путь и URI `file:` остаются как есть.
 
-## `form`
+## `katecmsFormBuilder`
 
-Читается, когда установлен `katecms-form-builder`. Отдельного ключа у модуля форм нет.
+Ключ модуля `katecms-form-builder`. Ядро его не читает.
 
 | Поле | Дефолт | Смысл |
 | --- | --- | --- |
@@ -34,15 +34,17 @@
 | `breakpoints` | phone 390, tablet 768, desktop без потолка | Имена попадают в data-атрибуты `KateCmsForm` и в холст конструктора |
 
 ```ts
-form: {
-  uploadDir: '',
-  maxFileBytes: 10 * 1024 * 1024,
-  breakpoints: [
-    { name: 'phone', label: 'Phone', maxWidth: 390 },
-    { name: 'tablet', label: 'Tablet', maxWidth: 768 },
-    { name: 'desktop', label: 'Desktop', maxWidth: null },
-  ],
-}
+export default defineNuxtConfig({
+  katecmsFormBuilder: {
+    uploadDir: '',
+    maxFileBytes: 10 * 1024 * 1024,
+    breakpoints: [
+      { name: 'phone', label: 'Phone', maxWidth: 390 },
+      { name: 'tablet', label: 'Tablet', maxWidth: 768 },
+      { name: 'desktop', label: 'Desktop', maxWidth: null },
+    ],
+  },
+})
 ```
 
 `name` брейкпоинта хранится в JSON формы. Базовый брейкпоинт для вёрстки — последний в списке с `maxWidth: null`, в дефолте это `desktop`.

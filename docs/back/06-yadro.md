@@ -36,7 +36,7 @@
 
 `resolveMediaConfig` выбрасывает пресет с именем `full`, чинит quality, предупреждает про `maxFileSize <= 0`.
 
-`resolveFormConfig` заполняет брейкпоинты и `maxFileBytes`. Пустой `uploadDir` дополнение форм само заменяет на каталог данных.
+Конфиг форм в ядро не входит. Его нормализует `katecms-form-builder`: пустой `uploadDir` дополнение само заменяет на каталог данных.
 
 ## Запросы и JSON
 

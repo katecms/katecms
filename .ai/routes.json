@@ -61,6 +61,11 @@
       "p": "packages/katecms/src/runtime/pages/admin/dictionaries/[id].vue"
     },
     {
+      "n": "admin-forgot",
+      "path": "/{adminPath}/forgot",
+      "p": "packages/katecms/src/runtime/pages/admin/forgot.vue"
+    },
+    {
       "n": "admin-forms",
       "path": "/{adminPath}/forms",
       "p": "packages/katecms-form-builder/src/runtime/pages/admin/forms/index.vue"
@@ -94,6 +99,11 @@
       "n": "admin-options",
       "path": "/{adminPath}/options/:page",
       "p": "packages/katecms/src/runtime/pages/admin/options/[page].vue"
+    },
+    {
+      "n": "admin-reset",
+      "path": "/{adminPath}/reset",
+      "p": "packages/katecms/src/runtime/pages/admin/reset.vue"
     },
     {
       "n": "admin-seo",
@@ -144,6 +154,11 @@
     },
     {
       "m": "POST",
+      "path": "/api/_katecms/auth/forgot",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/auth/forgot.post.ts"
+    },
+    {
+      "m": "POST",
       "path": "/api/_katecms/auth/login",
       "p": "packages/katecms/src/runtime/server/api/_katecms/auth/login.post.ts"
     },
@@ -156,6 +171,11 @@
       "m": "POST",
       "path": "/api/_katecms/auth/register",
       "p": "packages/katecms/src/runtime/server/api/_katecms/auth/register.post.ts"
+    },
+    {
+      "m": "POST",
+      "path": "/api/_katecms/auth/reset",
+      "p": "packages/katecms/src/runtime/server/api/_katecms/auth/reset.post.ts"
     },
     {
       "m": "GET",

@@ -1,19 +1,36 @@
 import { computed, watch } from 'vue'
-import { $fetch, useState } from '#imports'
+import { $fetch, useRoute, useRuntimeConfig, useState } from '#imports'
 import { readNamedLabels, translateText } from '@katecms/core'
 import type { TranslationCatalog } from '@katecms/core'
 import { useAdminI18n } from './useAdminI18n'
 import { useContentLocale } from './useContentLocale'
+import { cmsAdminChildPath } from '../utils/cms-paths'
+
+function isPublicAuthPath(path: string): boolean {
+  const config = useRuntimeConfig().public.katecms
+  const adminPath = config?.adminPath || 'admin'
+  const current = path.length > 1 ? path.replace(/\/+$/, '') : path
+  return current === cmsAdminChildPath(adminPath, config?.loginPath || 'login')
+    || current === cmsAdminChildPath(adminPath, config?.registerPath || 'register')
+    || current === cmsAdminChildPath(adminPath, 'forgot')
+    || current === cmsAdminChildPath(adminPath, 'reset')
+}
 
 /** Translations saved for strings registered with `__()` . */
 export function useConfigTranslations() {
   const { locale: adminLocale } = useAdminI18n()
   const { locales } = useContentLocale()
+  const route = useRoute()
   const catalog = useState<TranslationCatalog>('katecms-string-catalog', () => ({}))
   const loadedLocale = useState<string>('katecms-string-catalog-locale', () => '')
 
   async function refresh() {
     const code = adminLocale.value
+    if (isPublicAuthPath(route.path)) {
+      catalog.value = {}
+      loadedLocale.value = code
+      return
+    }
     try {
       const res = await $fetch<{ catalog: TranslationCatalog }>('/api/_katecms/translations', {
         query: { locale: code },

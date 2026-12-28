@@ -3,16 +3,16 @@ import { mergeKateCmsConfig } from './merge'
 import { resolveDatabaseConfig } from './resolve-database'
 import { resolveMediaConfig } from './resolve-media'
 import { resolveRoles } from './resolve-roles'
-import { resolveFormConfig } from './resolve-form'
+import { resolveMailConfig } from './resolve-mail'
 import { resolveAdminLocale, resolveLocalesConfig } from './locales'
 
-/** Merge user CMS config with defaults, then resolve roles, media, database, and forms. */
+/** Merge user CMS config with defaults, then resolve roles, media, and database. */
 export function resolveKateCmsConfig(config: KateCmsConfig = {}): ResolvedKateCmsConfig {
   const merged = mergeKateCmsConfig(config)
   const roles = resolveRoles(merged.roles)
   const media = resolveMediaConfig(merged.media)
   const database = resolveDatabaseConfig(merged.database)
-  const form = resolveFormConfig(merged.form)
+  const mail = resolveMailConfig(merged.mail)
   const adminLocale = resolveAdminLocale(merged.adminLocale)
   const locales = resolveLocalesConfig(merged.locales)
 
@@ -30,12 +30,12 @@ export function resolveKateCmsConfig(config: KateCmsConfig = {}): ResolvedKateCm
     database: database.database,
     media: media.media,
     roles: roles.roles,
-    form: form.form,
+    mail: mail.mail,
     warnings: [
       ...roles.warnings,
       ...media.warnings,
       ...database.warnings,
-      ...form.warnings,
+      ...mail.warnings,
       ...adminLocale.warnings,
       ...locales.warnings,
     ],

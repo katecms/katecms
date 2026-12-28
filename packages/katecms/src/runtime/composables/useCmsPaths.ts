@@ -22,5 +22,7 @@ export function useCmsPaths() {
     translations: `${admin}/translations`,
     login: cmsAdminChildPath(config?.adminPath || 'admin', config?.loginPath || 'login'),
     register: cmsAdminChildPath(config?.adminPath || 'admin', config?.registerPath || 'register'),
+    forgot: cmsAdminChildPath(config?.adminPath || 'admin', 'forgot'),
+    reset: cmsAdminChildPath(config?.adminPath || 'admin', 'reset'),
   }
 }

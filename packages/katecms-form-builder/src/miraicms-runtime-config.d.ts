@@ -19,29 +19,40 @@ interface KateCmsPublicConfig {
     label: string
     icon: string
   }>
-  form: {
-    breakpoints: Array<{
-      name: string
-      label: string
-      maxWidth: number | null
-    }>
-  }
+}
+
+interface FormBuilderRuntimeConfig {
+  uploadDir: string
+  maxFileBytes: number
+  breakpoints: Array<{
+    name: string
+    label: string
+    maxWidth: number | null
+  }>
 }
 
 declare module '@nuxt/schema' {
   interface RuntimeConfig {
     katecms: ResolvedKateCmsConfig
+    katecmsFormBuilder: FormBuilderRuntimeConfig
   }
   interface PublicRuntimeConfig {
     katecms: KateCmsPublicConfig
+    katecmsFormBuilder: {
+      breakpoints: FormBuilderRuntimeConfig['breakpoints']
+    }
   }
 }
 
 declare module 'nuxt/schema' {
   interface RuntimeConfig {
     katecms: ResolvedKateCmsConfig
+    katecmsFormBuilder: FormBuilderRuntimeConfig
   }
   interface PublicRuntimeConfig {
     katecms: KateCmsPublicConfig
+    katecmsFormBuilder: {
+      breakpoints: FormBuilderRuntimeConfig['breakpoints']
+    }
   }
 }

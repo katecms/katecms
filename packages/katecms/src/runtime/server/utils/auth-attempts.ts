@@ -17,7 +17,7 @@ export interface AuthAttemptKeys {
  * Empty addresses and emails share an `unknown` bucket.
  */
 export function authAttemptKeys(
-  action: 'login' | 'register',
+  action: 'login' | 'register' | 'forgot' | 'reset',
   ip: string,
   email: string,
 ): AuthAttemptKeys {

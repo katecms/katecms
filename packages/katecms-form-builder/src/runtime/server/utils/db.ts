@@ -17,7 +17,7 @@ export function getFormDb(): ReturnType<typeof getDb> {
 }
 
 export function maxFileBytes(): number {
-  const configured = Number(useRuntimeConfig().katecms?.form?.maxFileBytes)
+  const configured = Number(useRuntimeConfig().katecmsFormBuilder?.maxFileBytes)
   if (Number.isFinite(configured) && configured > 0) {
     return configured
   }

@@ -13,9 +13,9 @@ const FALLBACK_BREAKPOINTS: ClientFormBreakpoint[] = [
   { name: 'desktop', label: 'Desktop', maxWidth: null },
 ]
 
-/** Apply `katecms.form.breakpoints` and return the list used by the builder. */
+/** Apply `katecmsFormBuilder.breakpoints` and return the list used by the builder. */
 export function clientFormBreakpoints(): ClientFormBreakpoint[] {
-  const items = useRuntimeConfig().public.katecms?.form?.breakpoints
+  const items = useRuntimeConfig().public.katecmsFormBuilder?.breakpoints
   if (!Array.isArray(items) || !items.length) {
     setFormBreakpoints(FALLBACK_BREAKPOINTS.map(item => item.name))
     return FALLBACK_BREAKPOINTS

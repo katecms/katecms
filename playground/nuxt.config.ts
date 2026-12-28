@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   compatibilityDate: 'latest',
   katecms: {
     registration: true,
-    adminLocale: 'en',
+    adminLocale: 'ru',
     locales: [
       {
         name: __('English', 'local'),

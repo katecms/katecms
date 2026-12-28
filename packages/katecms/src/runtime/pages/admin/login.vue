@@ -127,6 +127,12 @@ async function submit() {
         {{ t('Error: {message}', { message: error }) }}
       </div>
 
+      <div :class="`${rootClass}__footer`">
+        <NuxtLink :to="paths.forgot">
+          {{ t('Forgot password?') }}
+        </NuxtLink>
+      </div>
+
       <div
         v-if="registrationOpen"
         :class="`${rootClass}__footer`"

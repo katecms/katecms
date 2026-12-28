@@ -82,11 +82,10 @@ interface PublicKateCms {
     icon: string
   }>
   options: Record<string, { label: string, icon: string }>
-  form: {
-    breakpoints: Array<{ name: string, label: string, maxWidth: number | null }>
-  }
 }
 ```
+
+Брейкпоинты форм модуль кладёт отдельно: `public.katecmsFormBuilder.breakpoints`.
 
 Поля, rewrite коллекций, роли, URL базы и каталог медиа в `public` не кладутся. Схему полей страница сайта не читает из конфига: значения приходят внутри записи из composable.
 

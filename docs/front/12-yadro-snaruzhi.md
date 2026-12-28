@@ -41,7 +41,7 @@ Postgres: `migratePostgres(url)` и `createPostgresDb(url | { connectionString }
 
 D1: `migrateSqlite({ d1 })` и `createSqliteDb({ d1 })`. У D1 нет сессии Kysely: `db.transaction()` выполняет statements по одному. `PRAGMA foreign_keys` между запросами Worker тоже не держит, хотя каскады в DDL описаны. Миграции режут SQL на отдельные statements: D1 отвергает `BEGIN`/`COMMIT`.
 
-Раннер применяет шаги по порядку и пишет id в `_katecms_migrations`. Повторный старт пропускает уже записанные. Первый шаг — `001_initial_schema`. Как добавить `002_…`: [схема базы](../back/07-shema.md#следующая-миграция). Дополнение передаёт свой `schemaId` и `schemaSql` в тот же раннер.
+Раннер применяет шаги по порядку и пишет id в `_katecms_migrations`. Повторный старт пропускает уже записанные. Первый шаг — `001_initial_schema`. Пока пакет в бете, схему ядра правят в этом шаге: [схема базы](../back/07-shema.md#следующая-миграция). Дополнение передаёт свой `schemaId` и `schemaSql` в тот же раннер.
 
 Канонический DDL первого шага — `packages/core/src/database/migrations/postgres/001_initial_schema.ts` и `.../sqlite/001_initial_schema.ts`. Файлы `.sql` рядом — копия для чтения, раннер их не выполняет.
 

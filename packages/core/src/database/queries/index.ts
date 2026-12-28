@@ -10,6 +10,14 @@ export {
 } from './users'
 export type { NewUser, User, UserUpdate } from './users'
 
+export {
+  deleteExpiredPasswordResets,
+  deletePasswordResetsForUser,
+  findPasswordResetByHash,
+  replacePasswordReset,
+} from './password-resets'
+export type { NewPasswordReset, PasswordReset } from './password-resets'
+
 export { isUniqueConstraintError } from './errors'
 
 export {

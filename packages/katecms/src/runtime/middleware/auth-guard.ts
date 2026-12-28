@@ -17,13 +17,18 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const adminPath = paths?.adminPath || 'admin'
   const login = cmsAdminChildPath(adminPath, paths?.loginPath || 'login')
   const register = cmsAdminChildPath(adminPath, paths?.registerPath || 'register')
+  const forgot = cmsAdminChildPath(adminPath, 'forgot')
+  const reset = cmsAdminChildPath(adminPath, 'reset')
 
   const path = to.path.length > 1 ? to.path.replace(/\/+$/, '') : to.path
   const isLogin = path === login
   const isRegister = path === register
-  const isAdmin = isCmsAdminPath(path, adminPath) && !isLogin && !isRegister
+  const isForgot = path === forgot
+  const isReset = path === reset
+  const isPublicAuth = isLogin || isRegister || isForgot || isReset
+  const isAdmin = isCmsAdminPath(path, adminPath) && !isPublicAuth
 
-  if (!isLogin && !isRegister && !isAdmin) {
+  if (!isPublicAuth && !isAdmin) {
     return
   }
 
@@ -49,6 +54,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
     if (isLogin || isRegister) {
       return navigateTo(admin)
     }
+    if (isForgot || isReset) {
+      return
+    }
     const translations = cmsAdminChildPath(adminPath, 'translations')
     if (path === translations && !isMultilingualLocales(paths?.locales)) {
       return navigateTo(admin)
@@ -66,6 +74,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return navigateTo(login)
   }
   if (isLogin && !hasUsers) {
+    return navigateTo(register)
+  }
+  if ((isForgot || isReset) && !hasUsers) {
     return navigateTo(register)
   }
 })

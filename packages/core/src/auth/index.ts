@@ -9,6 +9,12 @@ export type { ValidationFailure, ValidationResult, ValidationSuccess } from './a
 export type { AuthState, SafeUser } from './types'
 export { hashPassword, verifyPassword } from './password'
 export {
+  PASSWORD_RESET_TTL_MS,
+  createPasswordResetToken,
+  hashPasswordResetToken,
+} from './password-reset'
+export type { PasswordResetToken } from './password-reset'
+export {
   DEFAULT_AUTH_RATE_LIMIT,
   DEFAULT_WINDOW_RATE_LIMIT,
   createAuthRateLimiter,

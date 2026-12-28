@@ -49,7 +49,10 @@ const paths = useCmsPaths()
 const rootClass = 'katecms'
 const isAuthPage = computed(() => {
   const path = route.path.length > 1 ? route.path.replace(/\/+$/, '') : route.path
-  return path === paths.login || path === paths.register
+  return path === paths.login
+    || path === paths.register
+    || path === paths.forgot
+    || path === paths.reset
 })
 
 const sidebarHidden = useCookie<boolean>('katecms-sidebar-hidden', {

@@ -72,6 +72,31 @@ function cdnConfigFromEnv(config: CdnMediaConfig | undefined): CdnMediaConfig {
   }
 }
 
+function envPort(name: string): number | undefined {
+  const value = envText(name)
+  if (!value) {
+    return undefined
+  }
+  const port = Number(value)
+  return Number.isFinite(port) ? port : undefined
+}
+
+function mailConfigFromEnv(config: KateCmsConfig['mail']): KateCmsConfig['mail'] {
+  const encryption = config?.encryption || envText('SMTP_ENCRYPTION')
+  return {
+    ...config,
+    host: config?.host || envText('SMTP_HOST'),
+    port: config?.port ?? envPort('SMTP_PORT'),
+    encryption: encryption === 'none' || encryption === 'ssl' || encryption === 'starttls'
+      ? encryption
+      : config?.encryption,
+    username: config?.username || envText('SMTP_USERNAME'),
+    password: config?.password || envText('SMTP_PASSWORD'),
+    fromEmail: config?.fromEmail || envText('MAIL_FROM'),
+    fromName: config?.fromName || envText('MAIL_FROM_NAME'),
+  }
+}
+
 function resolveModuleSqliteFilename(rootDir: string, filename: string): string {
   const value = filename.trim()
   if (value === ':memory:' || isAbsolute(value) || value.startsWith('file:')) {
@@ -193,6 +218,7 @@ export default defineNuxtModule<KateCmsConfig>({
         r2: r2ConfigFromEnv(options.media?.r2),
         cdn: cdnConfigFromEnv(options.media?.cdn),
       },
+      mail: mailConfigFromEnv(options.mail),
     })
     const resolved = resolveKateCmsConfig(config)
 
@@ -237,9 +263,6 @@ export default defineNuxtModule<KateCmsConfig>({
       collections: toPublicCollections(resolved.collections, resolved.locales.default),
       dictionaries: toPublicDictionaries(resolved.dictionaries, resolved.locales.default),
       options: toPublicOptions(resolved.options, resolved.locales.default),
-      form: {
-        breakpoints: resolved.form.breakpoints,
-      },
     }
 
     addNitroPlugin(resolver.resolve('./runtime/server/plugins/auto-migrate'))
@@ -390,6 +413,16 @@ export default defineNuxtModule<KateCmsConfig>({
       route: '/api/_katecms/auth/register',
       method: 'post',
       handler: resolver.resolve('./runtime/server/api/_katecms/auth/register.post'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/auth/forgot',
+      method: 'post',
+      handler: resolver.resolve('./runtime/server/api/_katecms/auth/forgot.post'),
+    })
+    addServerHandler({
+      route: '/api/_katecms/auth/reset',
+      method: 'post',
+      handler: resolver.resolve('./runtime/server/api/_katecms/auth/reset.post'),
     })
     addServerHandler({
       route: '/api/_katecms/auth/logout',
@@ -620,6 +653,16 @@ export default defineNuxtModule<KateCmsConfig>({
               file: resolver.resolve('./runtime/pages/admin/register.vue'),
             },
             {
+              name: 'admin-forgot',
+              path: 'forgot',
+              file: resolver.resolve('./runtime/pages/admin/forgot.vue'),
+            },
+            {
+              name: 'admin-reset',
+              path: 'reset',
+              file: resolver.resolve('./runtime/pages/admin/reset.vue'),
+            },
+            {
               name: 'admin-media',
               path: 'media',
               file: resolver.resolve('./runtime/pages/admin/media.vue'),
@@ -725,13 +768,6 @@ declare module '@nuxt/schema' {
         labelLocales: unknown
         icon: string
       }>
-      form: {
-        breakpoints: Array<{
-          name: string
-          label: string
-          maxWidth: number | null
-        }>
-      }
     }
   }
 }
@@ -769,13 +805,6 @@ declare module 'nuxt/schema' {
         labelLocales: unknown
         icon: string
       }>
-      form: {
-        breakpoints: Array<{
-          name: string
-          label: string
-          maxWidth: number | null
-        }>
-      }
     }
   }
 }

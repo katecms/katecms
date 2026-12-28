@@ -397,7 +397,7 @@ Kysely, миграции, запросы. Подключение передаё�
 
 Уникальность среди соседей: коллекции и словари — `(type, parent_id, slug)` (Postgres `NULLS NOT DISTINCT`, SQLite `COALESCE(parent_id, 0)`). Email пользователя и `media.filename` уникальны. Циклы `parent_id` на коллекциях и словарях режет триггер в БД (на D1 FK/триггеры между запросами не держатся).
 
-Типы таблиц — `database/client/schema.ts`. Первый шаг — `migrations/*/001_initial_schema.ts`, список шагов — `migrations.ts` рядом. Файлы `.sql` — копия первого шага для чтения; раннер их не выполняет. Новое изменение схемы — следующий номер в обоих движках и типы Kysely.
+Типы таблиц — `database/client/schema.ts`. Первый шаг — `migrations/*/001_initial_schema.ts`, список шагов — `migrations.ts` рядом. Файлы `.sql` — копия первого шага для чтения; раннер их не выполняет. Пока пакет в бете, новое изменение схемы дописывают в `001_initial_schema` обоих движков, в `.sql` и в типы Kysely.
 
 JSON-колонки всегда через `JSON.stringify` / `JSON.parse`, поэтому `false`, числа и строки одинаковы на SQLite и Postgres. Даты в JS — `Date`. Не оборачивайте `Json<T>` в `Generated<>`: `Selectable` снимает только один `ColumnType`.
 
@@ -526,9 +526,9 @@ const db = createSqliteDb({ d1: env.DB })
 
 #### Следующий шаг
 
-Раннер не ищет файлы по имени. Уже выполненный `001_initial_schema` не правят. Новый шаг — файл в каждом движке и строка в его `migrations.ts`.
+Раннер не ищет файлы по имени. Пока пакет в бете, уже выполненный `001_initial_schema` правят вместе с `.sql`. После беты новый шаг — файл в каждом движке и строка в его `migrations.ts`.
 
-`migrations/sqlite/002_add_user_locale.ts` и `migrations/postgres/002_add_user_locale.ts`. `id` равен имени файла: три цифры, подчёркивание, дальше `a-z`, цифры и `_`. Номер больше предыдущего. Один и тот же `id` в обоих движках, SQL внутри свой.
+После беты: `migrations/sqlite/002_add_user_locale.ts` и `migrations/postgres/002_add_user_locale.ts`. `id` равен имени файла: три цифры, подчёркивание, дальше `a-z`, цифры и `_`. Номер больше предыдущего. Один и тот же `id` в обоих движках, SQL внутри свой.
 
 ```ts
 export const id = '002_add_user_locale'

@@ -73,8 +73,9 @@ Put a `.env` file next to `nuxt.config.ts`. Nuxt loads it. `@katecms/core` does 
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Fill empty `media.s3` fields when `driver` is `s3`. `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are fallbacks for the two keys. Region defaults to `us-east-1` |
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` | Fill empty `media.r2` fields when `driver` is `r2`. Without a public URL and without `CDN_BASE_URL`, the driver stays `local` |
 | `CDN_BASE_URL` | Fills an empty `media.cdn.baseUrl`. Must be an absolute `http://` or `https://` URL |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME` | Fill empty `mail` fields. Password reset mail is sent only when host and from address are set |
 
-S3, R2, and CDN variables do not select `media.driver`. Set the driver in config. Form SMTP is stored in the database, not in `.env`.
+S3, R2, and CDN variables do not select `media.driver`. Set the driver in config. Form SMTP is stored in the database, not in `.env`. CMS mail for password reset uses `katecms.mail` or the SMTP variables above.
 
 ```env
 # Copy to .env next to nuxt.config.ts. Nuxt loads that file.
@@ -117,6 +118,16 @@ R2_PUBLIC_URL=
 
 # Public file origin. Absolute http:// or https:// URL. Bytes stay on the driver.
 CDN_BASE_URL=
+
+# CMS mail for password reset. Fills empty katecms.mail fields.
+# SMTP_ENCRYPTION is none, ssl, or starttls. Default starttls, port 587.
+SMTP_HOST=
+SMTP_PORT=
+SMTP_ENCRYPTION=
+SMTP_USERNAME=
+SMTP_PASSWORD=
+MAIL_FROM=
+MAIL_FROM_NAME=
 ```
 
 ## Contents
@@ -341,13 +352,15 @@ media: {
 
 Built-in roles: `owner`, `admin`, `editor`, `author`, `subscriber`. The `roles` map adds a role, fully replaces a built-in, or hides one (`author: false`). `subscriber` has no resource rights by default: the admin list, drafts, and collections with `public: false` are closed to that role. The front still serves published public entries without a login.
 
-A user changes their own password only together with the current one. A role with `users: update` can set someone else's password, except an `owner` account. If the password is forgotten and nobody can sign in, on a server that can reach the database:
+A user changes their own password only together with the current one. A role with `users: update` can set someone else's password, except an `owner` account. The login page has **Forgot password?**. The reset link lasts one hour and works once. Configure `katecms.mail` or the SMTP environment variables so the message can be sent. In development the same link is printed in the server log and shown on the forgot-password screen.
+
+If nobody can sign in and mail is unavailable, on a server that can reach the database:
 
 ```bash
 node scripts/reset-password.mjs --db data/katecms.db --email owner@example.com --password "New-password-123"
 ```
 
-For Postgres, pass `--url` instead of `--db`. The script can change the owner password. There is no reset email.
+For Postgres, pass `--url` instead of `--db`. The script can change the owner password.
 
 - `owner` is reserved. A config entry is ignored.
 - `admin` cannot be hidden (`admin: false` is ignored). A `Role` definition replaces its rights.

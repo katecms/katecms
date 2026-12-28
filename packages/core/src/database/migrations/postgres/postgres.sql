@@ -222,3 +222,15 @@ CREATE TABLE IF NOT EXISTS string_translations (
   msgstr text NOT NULL,
   PRIMARY KEY (domain, locale, msgid)
 );
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         bigserial PRIMARY KEY,
+  user_id    bigint NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  token_hash text NOT NULL,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT password_resets_id_positive CHECK (id > 0)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS password_resets_token_hash_unique ON password_resets (token_hash);
+CREATE INDEX IF NOT EXISTS password_resets_user_id ON password_resets (user_id);
+CREATE INDEX IF NOT EXISTS password_resets_expires_at ON password_resets (expires_at);

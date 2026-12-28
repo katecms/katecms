@@ -1,20 +1,44 @@
-import type { FormBreakpointConfig, FormConfig, ResolvedFormBreakpoint, ResolvedFormConfig } from './types'
-import { defaults } from './defaults'
+/** One form layout breakpoint. `name` is stored on the form and used in data attributes. */
+export interface FormBreakpointConfig {
+  name: string
+  label?: string
+  /** Builder canvas max width in pixels. `null` or omit for the full stage. */
+  maxWidth?: number | null
+}
+
+/** Settings for the `katecmsFormBuilder` Nuxt module key. */
+export interface FormBuilderConfig {
+  /** Absolute directory for files submitted through forms. Empty uses `data/katecms-form`. */
+  uploadDir?: string
+  /** Largest accepted upload, in bytes. */
+  maxFileBytes?: number
+  breakpoints?: FormBreakpointConfig[]
+}
+
+export interface ResolvedFormBreakpoint {
+  name: string
+  label: string
+  maxWidth: number | null
+}
+
+export interface ResolvedFormBuilderConfig {
+  uploadDir: string
+  maxFileBytes: number
+  breakpoints: ResolvedFormBreakpoint[]
+}
 
 const BREAKPOINT_NAME = /^[a-z][a-z0-9-]{0,31}$/
 const DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024
 
-export interface ResolveFormResult {
-  form: ResolvedFormConfig
-  warnings: string[]
-}
+const DEFAULT_BREAKPOINTS: ResolvedFormBreakpoint[] = [
+  { name: 'phone', label: 'Phone', maxWidth: 390 },
+  { name: 'tablet', label: 'Tablet', maxWidth: 768 },
+  { name: 'desktop', label: 'Desktop', maxWidth: null },
+]
 
-function defaultBreakpoints(): ResolvedFormBreakpoint[] {
-  return defaults.form.breakpoints.map(item => ({
-    name: item.name,
-    label: item.label,
-    maxWidth: item.maxWidth,
-  }))
+export interface ResolveFormBuilderResult {
+  config: ResolvedFormBuilderConfig
+  warnings: string[]
 }
 
 function breakpointLabel(name: string, label: string | undefined): string {
@@ -28,9 +52,9 @@ function breakpointLabel(name: string, label: string | undefined): string {
 function resolveBreakpoints(input: FormBreakpointConfig[] | undefined, warnings: string[]): ResolvedFormBreakpoint[] {
   if (!input?.length) {
     if (input) {
-      warnings.push('katecms.form.breakpoints is empty. Using phone, tablet, and desktop.')
+      warnings.push('katecmsFormBuilder.breakpoints is empty. Using phone, tablet, and desktop.')
     }
-    return defaultBreakpoints()
+    return DEFAULT_BREAKPOINTS.map(item => ({ ...item }))
   }
   const seen = new Set<string>()
   const next: ResolvedFormBreakpoint[] = []
@@ -63,27 +87,27 @@ function resolveBreakpoints(input: FormBreakpointConfig[] | undefined, warnings:
   }
   if (!next.length) {
     warnings.push('No usable form breakpoints were configured. Using phone, tablet, and desktop.')
-    return defaultBreakpoints()
+    return DEFAULT_BREAKPOINTS.map(item => ({ ...item }))
   }
   return next
 }
 
-/** Normalise `katecms.form`. */
-export function resolveFormConfig(form: FormConfig | undefined): ResolveFormResult {
+/** Normalise `katecmsFormBuilder` from `nuxt.config`. */
+export function resolveFormBuilderConfig(input: FormBuilderConfig | undefined): ResolveFormBuilderResult {
   const warnings: string[] = []
-  const uploadDir = typeof form?.uploadDir === 'string' ? form.uploadDir.trim() : ''
-  const rawMax = form?.maxFileBytes
+  const uploadDir = typeof input?.uploadDir === 'string' ? input.uploadDir.trim() : ''
+  const rawMax = input?.maxFileBytes
   const maxFileBytes = typeof rawMax === 'number' && Number.isFinite(rawMax) && rawMax > 0
     ? Math.floor(rawMax)
     : DEFAULT_MAX_FILE_BYTES
   if (rawMax != null && maxFileBytes === DEFAULT_MAX_FILE_BYTES && rawMax !== DEFAULT_MAX_FILE_BYTES) {
-    warnings.push('katecms.form.maxFileBytes must be a positive number. Using 10MB.')
+    warnings.push('katecmsFormBuilder.maxFileBytes must be a positive number. Using 10MB.')
   }
   return {
-    form: {
+    config: {
       uploadDir,
       maxFileBytes,
-      breakpoints: resolveBreakpoints(form?.breakpoints, warnings),
+      breakpoints: resolveBreakpoints(input?.breakpoints, warnings),
     },
     warnings,
   }

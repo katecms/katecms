@@ -5,7 +5,7 @@ import type { MediaConfig, ResolvedMediaConfig } from './media'
 import type { OptionPages } from './option'
 import type { ResolvedRole, Roles } from './roles'
 import type { Dictionaries } from './dictionary'
-import type { FormConfig, ResolvedFormConfig } from './form'
+import type { MailConfig, ResolvedMailConfig } from './mail'
 import type { LocalesConfig, ResolvedLocales } from '../locales'
 
 /** User-facing CMS configuration (framework-agnostic). */
@@ -53,10 +53,10 @@ export interface KateCmsConfig {
    */
   roles?: Roles
   /**
-   * Form addon. Breakpoints, upload directory, and the max upload size.
-   * Used when `katecms-form-builder` is installed.
+   * SMTP for CMS mail, including password reset.
+   * Empty `host` leaves sending off. Development still logs the reset link.
    */
-  form?: FormConfig
+  mail?: MailConfig
 }
 
 /** CMS config after defaults, role merge, media and database normalisation. */
@@ -74,6 +74,6 @@ export interface ResolvedKateCmsConfig {
   database: ResolvedDatabaseConfig
   media: ResolvedMediaConfig
   roles: Record<string, ResolvedRole>
-  form: ResolvedFormConfig
+  mail: ResolvedMailConfig
   warnings: string[]
 }

@@ -7,12 +7,33 @@ import {
   defineNuxtModule,
   extendPages,
 } from '@nuxt/kit'
+import { resolveFormBuilderConfig } from './config'
+import type { FormBuilderConfig, ResolvedFormBuilderConfig } from './config'
 
-export default defineNuxtModule({
+export default defineNuxtModule<FormBuilderConfig>({
   meta: {
     name: 'katecms-form-builder',
+    configKey: 'katecmsFormBuilder',
   },
-  setup(_options, nuxt) {
+  defaults: {
+    uploadDir: '',
+    maxFileBytes: 10 * 1024 * 1024,
+    breakpoints: [
+      { name: 'phone', label: 'Phone', maxWidth: 390 },
+      { name: 'tablet', label: 'Tablet', maxWidth: 768 },
+      { name: 'desktop', label: 'Desktop', maxWidth: null },
+    ],
+  },
+  setup(options, nuxt) {
+    const resolved = resolveFormBuilderConfig(options)
+    for (const warning of resolved.warnings) {
+      console.warn(`[katecms-form-builder] ${warning}`)
+    }
+    nuxt.options.runtimeConfig.katecmsFormBuilder = resolved.config
+    nuxt.options.runtimeConfig.public = nuxt.options.runtimeConfig.public || {}
+    nuxt.options.runtimeConfig.public.katecmsFormBuilder = {
+      breakpoints: resolved.config.breakpoints,
+    }
     const resolver = createResolver(import.meta.url)
     const adminPath = String(nuxt.options.runtimeConfig.katecms?.adminPath || 'admin')
       .replace(/^\/+|\/+$/g, '') || 'admin'
@@ -129,3 +150,31 @@ export default defineNuxtModule({
     })
   },
 })
+
+declare module '@nuxt/schema' {
+  interface NuxtConfig {
+    katecmsFormBuilder?: FormBuilderConfig
+  }
+  interface RuntimeConfig {
+    katecmsFormBuilder: ResolvedFormBuilderConfig
+  }
+  interface PublicRuntimeConfig {
+    katecmsFormBuilder: {
+      breakpoints: ResolvedFormBuilderConfig['breakpoints']
+    }
+  }
+}
+
+declare module 'nuxt/schema' {
+  interface NuxtConfig {
+    katecmsFormBuilder?: FormBuilderConfig
+  }
+  interface RuntimeConfig {
+    katecmsFormBuilder: ResolvedFormBuilderConfig
+  }
+  interface PublicRuntimeConfig {
+    katecmsFormBuilder: {
+      breakpoints: ResolvedFormBuilderConfig['breakpoints']
+    }
+  }
+}

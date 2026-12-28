@@ -14,7 +14,7 @@ export type { AuthAttemptKeys }
 
 export function getAuthAttemptKeys(
   event: H3Event,
-  action: 'login' | 'register',
+  action: 'login' | 'register' | 'forgot' | 'reset',
   email: string,
 ): AuthAttemptKeys {
   return authAttemptKeys(action, eventClientAddress(event), email)

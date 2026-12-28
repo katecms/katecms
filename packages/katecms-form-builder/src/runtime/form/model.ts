@@ -12,7 +12,7 @@ const DEFAULT_BREAKPOINT_NAMES = ['phone', 'tablet', 'desktop'] as const
 
 let activeBreakpoints: string[] = [...DEFAULT_BREAKPOINT_NAMES]
 
-/** Layout keys currently in use. Defaults match `katecms.form.breakpoints`. */
+/** Layout keys currently in use. Defaults match `katecmsFormBuilder.breakpoints`. */
 export function formBreakpoints(): readonly string[] {
   return activeBreakpoints
 }

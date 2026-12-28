@@ -17,4 +17,6 @@ Leave these as real elements:
 - Media: `img`, `picture`, `source`, `svg` and SVG children
 - Vue: `template`, `slot`, `component`, `Teleport`
 
+Admin templates still use `KateCmsUiButton`, `KateCmsUiSelect`, and the field widgets from the CMS controls rule. Native form controls stay inside those widgets.
+
 Do not rewrite authored HTML (wysiwyg values, `v-html`) or third-party DOM (Leaflet) into `div`/`span`.

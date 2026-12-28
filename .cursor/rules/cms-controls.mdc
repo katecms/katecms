@@ -1,0 +1,84 @@
+---
+description: Use KateCMS UI components and fields instead of native form controls
+globs: packages/katecms/**/*.vue,packages/katecms-form-builder/**/*.vue,packages/katecms-seo/**/*.vue
+alwaysApply: false
+---
+
+# CMS controls
+
+In admin templates, use the registered `KateCms*` widgets. Do not add native `select`, `button`, or one-off styled controls when a CMS component already covers that job.
+
+`addAdminComponents` registers files under `packages/katecms/src/runtime/internal` with the `KateCms` prefix. Field widgets live in `internal/fields`, shared controls in `internal/ui` and `internal/parts`.
+
+## Buttons
+
+Use `KateCmsUiButton` for actions, toolbar buttons, icon buttons, and link-looking buttons. Do not write a native `<button>` or a custom button class.
+
+```vue
+<KateCmsUiButton
+  tag="button"
+  variant="secondary"
+  :disabled="saving"
+  @click="save"
+>
+  Save
+</KateCmsUiButton>
+```
+
+`tag="button"` for actions. Pass `link` when the control navigates. Variants: default accent, `secondary`, `tertiary`, `red`, `small`, `icon`, `full`.
+
+## Selects
+
+Use `KateCmsUiSelect` for a compact dropdown without a field label. Use `KateCmsSelectField` when the control needs a label, instructions, or field config.
+
+```vue
+<KateCmsUiSelect
+  v-model="status"
+  :choices="statusChoices"
+  aria-label="Status"
+/>
+
+<KateCmsSelectField
+  v-model="status"
+  field-key="entry-status"
+  :field="{ type: 'select', label: 'Status', choices: statusChoices }"
+/>
+```
+
+Do not write native `<select>`, `<option>`, or `<optgroup>` in admin templates.
+
+## Fields instead of native inputs
+
+When the control is a labeled form value, use the matching field widget with `v-model`, `field-key`, and `:field`.
+
+| Native control | Use |
+| --- | --- |
+| `input type="text"` | `KateCmsTextField` |
+| `input type="email"` | `KateCmsEmailField` |
+| `input type="url"` | `KateCmsUrlField` |
+| `input type="password"` | `KateCmsPasswordField` |
+| `input type="number"` | `KateCmsNumberField` |
+| `input type="range"` | `KateCmsRangeField` |
+| `textarea` | `KateCmsTextareaField` |
+| checkbox group | `KateCmsCheckboxField` |
+| radio group | `KateCmsRadioField` |
+| boolean / switch | `KateCmsTrueFalseField` |
+| date | `KateCmsDatePickerField` |
+| date and time | `KateCmsDateTimePickerField` |
+| time | `KateCmsTimePickerField` |
+| color | `KateCmsColorPickerField` |
+| file | `KateCmsFileField` |
+| image | `KateCmsImageField` |
+
+For a compact unlabeled text or number input, use `KateCmsInputControl`. For a compact date, datetime, or time picker, use `KateCmsDateTimeControl`. Wrap a custom control in `KateCmsFieldWrapper` when it still needs the CMS label, instructions, and error.
+
+Other field types (`wysiwyg`, `gallery`, `repeater`, `relationship`, `user`, `dictionary`, and the rest) are listed in `.ai/domain.json`.
+
+## Leave native elements here
+
+- Inside the CMS widgets themselves: `UiSelect`, `UiButton`, `InputControl`, field components, and other `internal/ui` or `internal/parts` files
+- Hidden `<input type="file">` used only to open the file picker
+- Compact row or card selection checkboxes in tables and the media grid
+- The public unstyled form in `packages/katecms-form-builder/src/runtime/components/Form.vue`
+- Builder field-face previews of public form controls
+- Third-party DOM such as Leaflet
